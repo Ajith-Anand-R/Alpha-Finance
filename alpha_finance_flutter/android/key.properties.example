@@ -1,0 +1,7 @@
+# Copy this file to android/key.properties (NEVER commit key.properties or *.jks!)
+# Generate keystore:
+#   keytool -genkey -v -keystore alpha-finance-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias alpha_finance
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=alpha_finance
+storeFile=C:/path/to/alpha-finance-release.jks

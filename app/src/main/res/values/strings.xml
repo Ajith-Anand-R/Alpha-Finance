@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Alpha Finance</string>
+    <string name="widget_name">Alpha Finance Summary</string>
+    <string name="widget_description">Live Net Worth, Cash in Hand and Monthly Spending</string>
+</resources>

@@ -1,0 +1,4 @@
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class com.alphafinance.core.** { *; }
+-keep class kotlinx.serialization.** { *; }
+-dontwarn com.google.mlkit.**

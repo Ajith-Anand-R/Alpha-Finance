@@ -1,0 +1,968 @@
+{
+  ".github/workflows/alpha_finance_ci.yml": {
+    "mtime": 1797763341.048816,
+    "seen": 1797779077.8991494,
+    "ast_hash": "35ae37db5eed1d0a745b98cc7e19220c",
+    "semantic_hash": "35ae37db5eed1d0a745b98cc7e19220c"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1797763329.4924996,
+    "seen": 1797779077.8991494,
+    "ast_hash": "edcea4e2efd52eef416f70d7269ed6e9",
+    "semantic_hash": "edcea4e2efd52eef416f70d7269ed6e9"
+  },
+  "alpha_finance_flutter/analysis_options.yaml": {
+    "mtime": 1797758911.1832597,
+    "seen": 1797779077.8991494,
+    "ast_hash": "6b329a7ef42d44daaecce92f583f8e4e",
+    "semantic_hash": "6b329a7ef42d44daaecce92f583f8e4e"
+  },
+  "alpha_finance_flutter/android/app/build.gradle.kts": {
+    "mtime": 1797779614.6343484,
+    "seen": 1797783112.0838225,
+    "ast_hash": "10197a5bd2bdb4a25b96500250d12934",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/kotlin/com/alphafinance/alpha_finance/MainActivity.kt": {
+    "mtime": 1797779568.775908,
+    "seen": 1797783112.0838225,
+    "ast_hash": "db15f51320a518d836a5c90c0ba2bbe4",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/build.gradle.kts": {
+    "mtime": 1797758911.2227294,
+    "seen": 1797779077.8991494,
+    "ast_hash": "803fe22651fbe96ed401eb0b66a492d1",
+    "semantic_hash": "803fe22651fbe96ed401eb0b66a492d1"
+  },
+  "alpha_finance_flutter/android/settings.gradle.kts": {
+    "mtime": 1797758911.511843,
+    "seen": 1797779077.8991494,
+    "ast_hash": "a34513cd87cef855195771f6a457a218",
+    "semantic_hash": "a34513cd87cef855195771f6a457a218"
+  },
+  "alpha_finance_flutter/lib/core/domain.dart": {
+    "mtime": 1797760494.1417866,
+    "seen": 1797779077.8991494,
+    "ast_hash": "25eae0f74b51873ff8244e8e927eaa88",
+    "semantic_hash": "25eae0f74b51873ff8244e8e927eaa88"
+  },
+  "alpha_finance_flutter/lib/core/double_entry_engine.dart": {
+    "mtime": 1797759592.5839643,
+    "seen": 1797779077.8991494,
+    "ast_hash": "b56dfd8278de08aa6dfdbafd30e8a2a5",
+    "semantic_hash": "b56dfd8278de08aa6dfdbafd30e8a2a5"
+  },
+  "alpha_finance_flutter/lib/core/file_security_validator.dart": {
+    "mtime": 1797781601.7731214,
+    "seen": 1797783112.0838225,
+    "ast_hash": "45780a83bccaf55592812f4f39a823a3",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/core/money.dart": {
+    "mtime": 1797758969.7241666,
+    "seen": 1797779077.8991494,
+    "ast_hash": "75b24c17e03a6daf9c0c0e5191ec6d00",
+    "semantic_hash": "75b24c17e03a6daf9c0c0e5191ec6d00"
+  },
+  "alpha_finance_flutter/lib/core/nl_tx_parser.dart": {
+    "mtime": 1797783402.1427865,
+    "seen": 1797783503.3704906,
+    "ast_hash": "9e177b50bbac87bb479c65e826f49245",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/core/privacy_engine.dart": {
+    "mtime": 1797779578.7083385,
+    "seen": 1797783112.0838225,
+    "ast_hash": "cf7bcccb5cac22c511b81fad989cb20c",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/core/sensitive_data_guard.dart": {
+    "mtime": 1797758970.0848565,
+    "seen": 1797779077.8991494,
+    "ast_hash": "81379eca58ea7358d3176e29337fff3e",
+    "semantic_hash": "81379eca58ea7358d3176e29337fff3e"
+  },
+  "alpha_finance_flutter/lib/core/splitwise_engine.dart": {
+    "mtime": 1797763027.8276002,
+    "seen": 1797779077.8991494,
+    "ast_hash": "bea805feea2e068d95d7887f25d5ba9b",
+    "semantic_hash": "bea805feea2e068d95d7887f25d5ba9b"
+  },
+  "alpha_finance_flutter/lib/core/supabase_config.dart": {
+    "mtime": 1797779688.9942474,
+    "seen": 1797783112.0838225,
+    "ast_hash": "d8661287dcfad40911325259a9fdce2e",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/core/untrusted_document_sanitizer.dart": {
+    "mtime": 1797760457.34815,
+    "seen": 1797779077.8991494,
+    "ast_hash": "15ac79546d17a2ba8e00577bfa62a339",
+    "semantic_hash": "15ac79546d17a2ba8e00577bfa62a339"
+  },
+  "alpha_finance_flutter/lib/data/app_database.dart": {
+    "mtime": 1797784002.3777473,
+    "seen": 1797784177.7041612,
+    "ast_hash": "f6f93a08de452f2e1b0eee510ee17186",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/data/app_database.g.dart": {
+    "mtime": 1797784146.6759138,
+    "seen": 1797784177.7041612,
+    "ast_hash": "4c459d7c32ea3ac101751252a4c1db96",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/data/finance_repository.dart": {
+    "mtime": 1797784083.4895575,
+    "seen": 1797784177.7041612,
+    "ast_hash": "32d11045440e354d5d584b82305157e8",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/main.dart": {
+    "mtime": 1797781057.055285,
+    "seen": 1797783112.0838225,
+    "ast_hash": "21ab53fc89974c8ed5c5a5cd84092311",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/services/ai_service.dart": {
+    "mtime": 1797783572.3982656,
+    "seen": 1797783603.801052,
+    "ast_hash": "0ded0bf17c8024a130658a5b8b178da7",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/services/background_service.dart": {
+    "mtime": 1797759045.0059123,
+    "seen": 1797779077.8991494,
+    "ast_hash": "186cd52303715765bbca00811c753ea1",
+    "semantic_hash": "186cd52303715765bbca00811c753ea1"
+  },
+  "alpha_finance_flutter/lib/services/export_service.dart": {
+    "mtime": 1797763058.067601,
+    "seen": 1797779077.8991494,
+    "ast_hash": "6cdafc1b152ec4fb9b8b1b8b3a58ae60",
+    "semantic_hash": "6cdafc1b152ec4fb9b8b1b8b3a58ae60"
+  },
+  "alpha_finance_flutter/lib/services/ocr_service.dart": {
+    "mtime": 1797759044.0139492,
+    "seen": 1797779077.8991494,
+    "ast_hash": "45f115118fb7be762a37902b17beea22",
+    "semantic_hash": "45f115118fb7be762a37902b17beea22"
+  },
+  "alpha_finance_flutter/lib/services/security_service.dart": {
+    "mtime": 1797760535.5793245,
+    "seen": 1797779077.8991494,
+    "ast_hash": "8fc76154491649c4873a59672903cc52",
+    "semantic_hash": "8fc76154491649c4873a59672903cc52"
+  },
+  "alpha_finance_flutter/lib/services/statement_parser.dart": {
+    "mtime": 1797781627.7091997,
+    "seen": 1797783112.0838225,
+    "ast_hash": "b9f61163260af6eda4cf751e11d6a675",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/services/supabase_service.dart": {
+    "mtime": 1797784002.3787467,
+    "seen": 1797784177.7041612,
+    "ast_hash": "3c5d9be519cd6967d63810ea8ff326e2",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/services/vault_service.dart": {
+    "mtime": 1797781601.915144,
+    "seen": 1797783112.0838225,
+    "ast_hash": "cfcdf0e1a10472485a4a0d63bf09ccff",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/state/app_controller.dart": {
+    "mtime": 1797784083.502513,
+    "seen": 1797784177.7041612,
+    "ast_hash": "991b56f13a32d4b86e7172b95ae664e7",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/home_screen.dart": {
+    "mtime": 1797784002.3807466,
+    "seen": 1797784177.7041612,
+    "ast_hash": "9c042daae5da0da49d77d5711fb64011",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/household_hub_screen.dart": {
+    "mtime": 1797783922.2232819,
+    "seen": 1797784177.7041612,
+    "ast_hash": "481b43c1aa66ffa508f4fd413f04db54",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/import_screen.dart": {
+    "mtime": 1797781627.8536596,
+    "seen": 1797783112.0838225,
+    "ast_hash": "5ad9ed9d06fef2757440347e62d0a028",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/insights_screen.dart": {
+    "mtime": 1797779634.52316,
+    "seen": 1797783112.0838225,
+    "ast_hash": "90a7dc88e1d0dc9e8edfece7d7a89916",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/ledger_screen.dart": {
+    "mtime": 1797781099.852529,
+    "seen": 1797783112.0838225,
+    "ast_hash": "1338053cef8139fb53871632a030fbda",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/lock_screen.dart": {
+    "mtime": 1797781077.3570294,
+    "seen": 1797783112.0838225,
+    "ast_hash": "183f468eb4bb7ccbbd2dfbad9bb0268e",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/onboarding_screen.dart": {
+    "mtime": 1797781077.16192,
+    "seen": 1797783112.0838225,
+    "ast_hash": "1b11dd77dfe919cd1e23b2e7dd51b2b3",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/splitwise_screen.dart": {
+    "mtime": 1797779614.515114,
+    "seen": 1797783112.0838225,
+    "ast_hash": "4b56ef81d5ad30231d747651b54bd970",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/screens/vault_screen.dart": {
+    "mtime": 1797763073.9275813,
+    "seen": 1797779077.8991494,
+    "ast_hash": "cfaf02e826b82730f0ac7f4400e7e782",
+    "semantic_hash": "cfaf02e826b82730f0ac7f4400e7e782"
+  },
+  "alpha_finance_flutter/lib/ui/theme.dart": {
+    "mtime": 1797781028.471906,
+    "seen": 1797783112.0838225,
+    "ast_hash": "ac7ef28550cbc3b393a57ace27eead39",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/widgets/charts.dart": {
+    "mtime": 1797759113.8700137,
+    "seen": 1797779077.8991494,
+    "ast_hash": "cc5efa2e36480e74a6d32d69d10659e3",
+    "semantic_hash": "cc5efa2e36480e74a6d32d69d10659e3"
+  },
+  "alpha_finance_flutter/lib/ui/widgets/quick_add_sheet.dart": {
+    "mtime": 1797781627.9962797,
+    "seen": 1797783112.0838225,
+    "ast_hash": "324f77744f516e2b873574250fd7a937",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/pubspec.yaml": {
+    "mtime": 1797763389.9881325,
+    "seen": 1797779077.8991494,
+    "ast_hash": "ba31c3b7517653d31939c6a334e81185",
+    "semantic_hash": "ba31c3b7517653d31939c6a334e81185"
+  },
+  "alpha_finance_flutter/test/alpha_finance_audit_test.dart": {
+    "mtime": 1797761261.030984,
+    "seen": 1797779077.8991494,
+    "ast_hash": "aa89896347a1c8fc6292a0eab7d4f66e",
+    "semantic_hash": "aa89896347a1c8fc6292a0eab7d4f66e"
+  },
+  "alpha_finance_flutter/test/alpha_finance_intelligence_test.dart": {
+    "mtime": 1797783572.399265,
+    "seen": 1797783603.801052,
+    "ast_hash": "7989e722796a6634607dfcde8e985b44",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/test/alpha_finance_platform_test.dart": {
+    "mtime": 1797763113.0984073,
+    "seen": 1797779077.8991494,
+    "ast_hash": "bf1b20d94c5f9e1de2d026c59087eca3",
+    "semantic_hash": "bf1b20d94c5f9e1de2d026c59087eca3"
+  },
+  "alpha_finance_flutter/test/alpha_finance_privacy_test.dart": {
+    "mtime": 1797762856.1219213,
+    "seen": 1797779077.8991494,
+    "ast_hash": "9f3e164d1a1c6e92f07074ae5493351e",
+    "semantic_hash": "9f3e164d1a1c6e92f07074ae5493351e"
+  },
+  "alpha_finance_flutter/test/alpha_finance_scale_test.dart": {
+    "mtime": 1797779634.636696,
+    "seen": 1797783112.0918224,
+    "ast_hash": "c8c9f155d6aaab7de2e4ac915e940c34",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/test/alpha_finance_security_test.dart": {
+    "mtime": 1797761261.2450447,
+    "seen": 1797779077.8991494,
+    "ast_hash": "d8c8a83e9c934384a158c424af2c0edd",
+    "semantic_hash": "d8c8a83e9c934384a158c424af2c0edd"
+  },
+  "alpha_finance_flutter/test/alpha_finance_test.dart": {
+    "mtime": 1797759169.3475513,
+    "seen": 1797779077.8991494,
+    "ast_hash": "42bf3e0e6862b22c11518a48b6ded74a",
+    "semantic_hash": "42bf3e0e6862b22c11518a48b6ded74a"
+  },
+  "app/build.gradle.kts": {
+    "mtime": 1797758160.6433804,
+    "seen": 1797779077.8991494,
+    "ast_hash": "46ed6e1a75fa81420e6cedaed00f5801",
+    "semantic_hash": "46ed6e1a75fa81420e6cedaed00f5801"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/AlphaFinanceApp.kt": {
+    "mtime": 1797758212.6843286,
+    "seen": 1797779077.8991494,
+    "ast_hash": "a56647cf1cfc4ea006f2643a3c05966e",
+    "semantic_hash": "a56647cf1cfc4ea006f2643a3c05966e"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/MainActivity.kt": {
+    "mtime": 1797758421.0688956,
+    "seen": 1797779077.8991494,
+    "ast_hash": "38bd827a51fcccf48bd80e3d05923d2f",
+    "semantic_hash": "38bd827a51fcccf48bd80e3d05923d2f"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/data/AlphaRepository.kt": {
+    "mtime": 1797758213.1528153,
+    "seen": 1797779077.8991494,
+    "ast_hash": "a2a900d1d59a8ab61cb93bf0af4f1d1b",
+    "semantic_hash": "a2a900d1d59a8ab61cb93bf0af4f1d1b"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/data/OnDeviceOcrEngine.kt": {
+    "mtime": 1797758212.990378,
+    "seen": 1797779077.8991494,
+    "ast_hash": "71cc512937f7bad1f60681979639266c",
+    "semantic_hash": "71cc512937f7bad1f60681979639266c"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/di/AppModule.kt": {
+    "mtime": 1797758212.8233182,
+    "seen": 1797779077.8991494,
+    "ast_hash": "688f9d8646f8f1ba5a91475c7bce83bb",
+    "semantic_hash": "688f9d8646f8f1ba5a91475c7bce83bb"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/AlphaViewModel.kt": {
+    "mtime": 1797758274.4331717,
+    "seen": 1797779077.8991494,
+    "ast_hash": "8d22bf7637e05e73dc1090f27b3c9da8",
+    "semantic_hash": "8d22bf7637e05e73dc1090f27b3c9da8"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/components/Charts.kt": {
+    "mtime": 1797758248.1190896,
+    "seen": 1797779077.8991494,
+    "ast_hash": "ad87951691b425b5f42ea576d390995d",
+    "semantic_hash": "ad87951691b425b5f42ea576d390995d"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/components/CommonComponents.kt": {
+    "mtime": 1797758248.3131258,
+    "seen": 1797779077.8991494,
+    "ast_hash": "d78b8df8e0561f9a29cf7f2073c59255",
+    "semantic_hash": "d78b8df8e0561f9a29cf7f2073c59255"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/AccountsScreen.kt": {
+    "mtime": 1797758403.833605,
+    "seen": 1797779077.8991494,
+    "ast_hash": "6d2ce5221012635be0de27542b57cf17",
+    "semantic_hash": "6d2ce5221012635be0de27542b57cf17"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/AssistantScreen.kt": {
+    "mtime": 1797758403.369706,
+    "seen": 1797779077.8991494,
+    "ast_hash": "49a55143a13b5fe7af1fb5372a154ee8",
+    "semantic_hash": "49a55143a13b5fe7af1fb5372a154ee8"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/CashManagementScreen.kt": {
+    "mtime": 1797758403.5046523,
+    "seen": 1797779077.8991494,
+    "ast_hash": "986057abae3ed5465fa26bb550cceafa",
+    "semantic_hash": "986057abae3ed5465fa26bb550cceafa"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/FamilyScreen.kt": {
+    "mtime": 1797758403.676275,
+    "seen": 1797779077.8991494,
+    "ast_hash": "cf2a9c5fb506281bc32c900aff553f1c",
+    "semantic_hash": "cf2a9c5fb506281bc32c900aff553f1c"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/HomeScreen.kt": {
+    "mtime": 1797758318.2448964,
+    "seen": 1797779077.8991494,
+    "ast_hash": "2da187d269f1b518ebaadb7c90338d09",
+    "semantic_hash": "2da187d269f1b518ebaadb7c90338d09"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/ImportScreen.kt": {
+    "mtime": 1797758762.8685718,
+    "seen": 1797779077.8991494,
+    "ast_hash": "349681a8b91290c347a598f0c315b344",
+    "semantic_hash": "349681a8b91290c347a598f0c315b344"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/InsightsScreen.kt": {
+    "mtime": 1797758365.3165786,
+    "seen": 1797779077.8991494,
+    "ast_hash": "a585312ffa54983076d1da44bad08702",
+    "semantic_hash": "a585312ffa54983076d1da44bad08702"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/LedgerScreen.kt": {
+    "mtime": 1797758318.3811572,
+    "seen": 1797779077.8991494,
+    "ast_hash": "9f65c59dabad64ae6a44a684ee2b6c7c",
+    "semantic_hash": "9f65c59dabad64ae6a44a684ee2b6c7c"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/MoreScreen.kt": {
+    "mtime": 1797758365.4760706,
+    "seen": 1797779077.8991494,
+    "ast_hash": "b23229792426d3587ebef9cc4d7c14ea",
+    "semantic_hash": "b23229792426d3587ebef9cc4d7c14ea"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/OnboardingScreen.kt": {
+    "mtime": 1797758317.7460458,
+    "seen": 1797779077.8991494,
+    "ast_hash": "f15b97333a1ed2e0ea12d19e8235c771",
+    "semantic_hash": "f15b97333a1ed2e0ea12d19e8235c771"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/SecurityBackupScreen.kt": {
+    "mtime": 1797758404.0357273,
+    "seen": 1797779077.8991494,
+    "ast_hash": "60fab20a4942b36d3bd4aa3b77ee8ef1",
+    "semantic_hash": "60fab20a4942b36d3bd4aa3b77ee8ef1"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/screens/SecurityLockScreen.kt": {
+    "mtime": 1797758317.9097023,
+    "seen": 1797779077.8991494,
+    "ast_hash": "c7da80574f07972f5777be2c1e608a4a",
+    "semantic_hash": "c7da80574f07972f5777be2c1e608a4a"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/ui/theme/AlphaTheme.kt": {
+    "mtime": 1797758247.9615455,
+    "seen": 1797779077.8991494,
+    "ast_hash": "91ac59efe829d6ba407bdce3c66c35d4",
+    "semantic_hash": "91ac59efe829d6ba407bdce3c66c35d4"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/widget/AlphaWidget.kt": {
+    "mtime": 1797758213.4423168,
+    "seen": 1797779077.8991494,
+    "ast_hash": "6e9dde200bb02a12667e18d03a63f137",
+    "semantic_hash": "6e9dde200bb02a12667e18d03a63f137"
+  },
+  "app/src/main/kotlin/com/alphafinance/app/workers/BackgroundWorkers.kt": {
+    "mtime": 1797758763.0603034,
+    "seen": 1797779077.8991494,
+    "ast_hash": "bc3fe122303a6774b3b25779bb6424dd",
+    "semantic_hash": "bc3fe122303a6774b3b25779bb6424dd"
+  },
+  "build.gradle.kts": {
+    "mtime": 1797757939.7322586,
+    "seen": 1797779077.8991494,
+    "ast_hash": "7385a6c928b0533372bff2cb82f4ded3",
+    "semantic_hash": "7385a6c928b0533372bff2cb82f4ded3"
+  },
+  "core/ai/bin/main/com/alphafinance/core/ai/SmartFinancialAssistant.kt": {
+    "mtime": 1797758035.786,
+    "seen": 1797779077.8991494,
+    "ast_hash": "f38048b3e330766a8284c525f1a7af13",
+    "semantic_hash": "f38048b3e330766a8284c525f1a7af13"
+  },
+  "core/ai/bin/main/com/alphafinance/core/ai/SpendingIntelligenceEngine.kt": {
+    "mtime": 1797758555.079,
+    "seen": 1797779077.8991494,
+    "ast_hash": "2cbea540d63b9afed6f9219b10e6b112",
+    "semantic_hash": "2cbea540d63b9afed6f9219b10e6b112"
+  },
+  "core/ai/bin/main/com/alphafinance/core/ai/TransactionCategorizer.kt": {
+    "mtime": 1797758035.319,
+    "seen": 1797779077.8991494,
+    "ast_hash": "dddcecb6fb8770a6dcebe495d5d38328",
+    "semantic_hash": "dddcecb6fb8770a6dcebe495d5d38328"
+  },
+  "core/ai/bin/test/com/alphafinance/core/ai/AiIntelligenceTest.kt": {
+    "mtime": 1797758443.813,
+    "seen": 1797779077.8991494,
+    "ast_hash": "86eedc82b1ed1bfe8e586cad4d9cac7e",
+    "semantic_hash": "86eedc82b1ed1bfe8e586cad4d9cac7e"
+  },
+  "core/ai/build.gradle.kts": {
+    "mtime": 1797758035.1326735,
+    "seen": 1797779077.8991494,
+    "ast_hash": "ef10f3be89fb1b2d784e7cbb23ca7a58",
+    "semantic_hash": "ef10f3be89fb1b2d784e7cbb23ca7a58"
+  },
+  "core/ai/src/main/kotlin/com/alphafinance/core/ai/SmartFinancialAssistant.kt": {
+    "mtime": 1797758035.7867205,
+    "seen": 1797779077.8991494,
+    "ast_hash": "f38048b3e330766a8284c525f1a7af13",
+    "semantic_hash": "f38048b3e330766a8284c525f1a7af13"
+  },
+  "core/ai/src/main/kotlin/com/alphafinance/core/ai/SpendingIntelligenceEngine.kt": {
+    "mtime": 1797758555.0796826,
+    "seen": 1797779077.8991494,
+    "ast_hash": "2cbea540d63b9afed6f9219b10e6b112",
+    "semantic_hash": "2cbea540d63b9afed6f9219b10e6b112"
+  },
+  "core/ai/src/main/kotlin/com/alphafinance/core/ai/TransactionCategorizer.kt": {
+    "mtime": 1797758035.3191285,
+    "seen": 1797779077.8991494,
+    "ast_hash": "dddcecb6fb8770a6dcebe495d5d38328",
+    "semantic_hash": "dddcecb6fb8770a6dcebe495d5d38328"
+  },
+  "core/ai/src/test/kotlin/com/alphafinance/core/ai/AiIntelligenceTest.kt": {
+    "mtime": 1797758443.8137562,
+    "seen": 1797779077.8991494,
+    "ast_hash": "86eedc82b1ed1bfe8e586cad4d9cac7e",
+    "semantic_hash": "86eedc82b1ed1bfe8e586cad4d9cac7e"
+  },
+  "core/common/bin/main/com/alphafinance/core/common/DomainEnums.kt": {
+    "mtime": 1797757962.871,
+    "seen": 1797779077.8991494,
+    "ast_hash": "f6113a2c2115e3479e307a9b5e415e03",
+    "semantic_hash": "f6113a2c2115e3479e307a9b5e415e03"
+  },
+  "core/common/bin/main/com/alphafinance/core/common/IndianCurrencyFormatter.kt": {
+    "mtime": 1797757962.527,
+    "seen": 1797779077.8991494,
+    "ast_hash": "1d4d2092c5d518e2c7c694d42dc26663",
+    "semantic_hash": "1d4d2092c5d518e2c7c694d42dc26663"
+  },
+  "core/common/bin/main/com/alphafinance/core/common/IndianFinancialYear.kt": {
+    "mtime": 1797757962.689,
+    "seen": 1797779077.8991494,
+    "ast_hash": "c9690628455a2f04b56ca42bd1bbde6b",
+    "semantic_hash": "c9690628455a2f04b56ca42bd1bbde6b"
+  },
+  "core/common/bin/main/com/alphafinance/core/common/Money.kt": {
+    "mtime": 1797757962.368,
+    "seen": 1797779077.8991494,
+    "ast_hash": "9d6b40b88db0cc0e93d26766d6dbfc86",
+    "semantic_hash": "9d6b40b88db0cc0e93d26766d6dbfc86"
+  },
+  "core/common/bin/main/com/alphafinance/core/common/SensitiveDataGuard.kt": {
+    "mtime": 1797757963.039,
+    "seen": 1797779077.8991494,
+    "ast_hash": "ca757d6875b1f5efaf6f86bbd4953868",
+    "semantic_hash": "ca757d6875b1f5efaf6f86bbd4953868"
+  },
+  "core/common/bin/test/com/alphafinance/core/common/CommonCoreTest.kt": {
+    "mtime": 1797758443.312,
+    "seen": 1797779077.8991494,
+    "ast_hash": "cb433d6f24f639199f63cc8948c7c781",
+    "semantic_hash": "cb433d6f24f639199f63cc8948c7c781"
+  },
+  "core/common/build.gradle.kts": {
+    "mtime": 1797757962.1983461,
+    "seen": 1797779077.8991494,
+    "ast_hash": "9e28ceee22e537f085a5fc31e6c9693e",
+    "semantic_hash": "9e28ceee22e537f085a5fc31e6c9693e"
+  },
+  "core/common/src/main/kotlin/com/alphafinance/core/common/DomainEnums.kt": {
+    "mtime": 1797757962.8716605,
+    "seen": 1797779077.8991494,
+    "ast_hash": "f6113a2c2115e3479e307a9b5e415e03",
+    "semantic_hash": "f6113a2c2115e3479e307a9b5e415e03"
+  },
+  "core/common/src/main/kotlin/com/alphafinance/core/common/IndianCurrencyFormatter.kt": {
+    "mtime": 1797757962.527874,
+    "seen": 1797779077.8991494,
+    "ast_hash": "1d4d2092c5d518e2c7c694d42dc26663",
+    "semantic_hash": "1d4d2092c5d518e2c7c694d42dc26663"
+  },
+  "core/common/src/main/kotlin/com/alphafinance/core/common/IndianFinancialYear.kt": {
+    "mtime": 1797757962.6892705,
+    "seen": 1797779077.8991494,
+    "ast_hash": "c9690628455a2f04b56ca42bd1bbde6b",
+    "semantic_hash": "c9690628455a2f04b56ca42bd1bbde6b"
+  },
+  "core/common/src/main/kotlin/com/alphafinance/core/common/Money.kt": {
+    "mtime": 1797757962.3683288,
+    "seen": 1797779077.8991494,
+    "ast_hash": "9d6b40b88db0cc0e93d26766d6dbfc86",
+    "semantic_hash": "9d6b40b88db0cc0e93d26766d6dbfc86"
+  },
+  "core/common/src/main/kotlin/com/alphafinance/core/common/SensitiveDataGuard.kt": {
+    "mtime": 1797757963.0398984,
+    "seen": 1797779077.8991494,
+    "ast_hash": "ca757d6875b1f5efaf6f86bbd4953868",
+    "semantic_hash": "ca757d6875b1f5efaf6f86bbd4953868"
+  },
+  "core/common/src/test/kotlin/com/alphafinance/core/common/CommonCoreTest.kt": {
+    "mtime": 1797758443.312781,
+    "seen": 1797779077.8991494,
+    "ast_hash": "cb433d6f24f639199f63cc8948c7c781",
+    "semantic_hash": "cb433d6f24f639199f63cc8948c7c781"
+  },
+  "core/database/build.gradle.kts": {
+    "mtime": 1797758143.700671,
+    "seen": 1797779077.8991494,
+    "ast_hash": "7b26d80385b74553d47e434b71b1c475",
+    "semantic_hash": "7b26d80385b74553d47e434b71b1c475"
+  },
+  "core/database/schemas/com.alphafinance.core.database.AlphaFinanceDatabase/1.json": {
+    "mtime": 1797758657.0073562,
+    "seen": 1797779077.8991494,
+    "ast_hash": "e224e0295d9727e6428b5404e8bd5eea",
+    "semantic_hash": "e224e0295d9727e6428b5404e8bd5eea"
+  },
+  "core/database/src/main/kotlin/com/alphafinance/core/database/AlphaFinanceDao.kt": {
+    "mtime": 1797758144.156227,
+    "seen": 1797779077.8991494,
+    "ast_hash": "e7ad0e0d2ae9b7fcfb54396059dcb6fe",
+    "semantic_hash": "e7ad0e0d2ae9b7fcfb54396059dcb6fe"
+  },
+  "core/database/src/main/kotlin/com/alphafinance/core/database/AlphaFinanceDatabase.kt": {
+    "mtime": 1797758144.3326778,
+    "seen": 1797779077.8991494,
+    "ast_hash": "e0a4206095edbd4ae51712d290009ac0",
+    "semantic_hash": "e0a4206095edbd4ae51712d290009ac0"
+  },
+  "core/database/src/main/kotlin/com/alphafinance/core/database/Entities.kt": {
+    "mtime": 1797758144.0215237,
+    "seen": 1797779077.8991494,
+    "ast_hash": "b1e9cd82403b18f2136051886a05be59",
+    "semantic_hash": "b1e9cd82403b18f2136051886a05be59"
+  },
+  "core/export/bin/main/com/alphafinance/core/export/Exporters.kt": {
+    "mtime": 1797758101.026,
+    "seen": 1797779077.8991494,
+    "ast_hash": "c6231a8e3a15ef89c53e10b8d12359c9",
+    "semantic_hash": "c6231a8e3a15ef89c53e10b8d12359c9"
+  },
+  "core/export/bin/test/com/alphafinance/core/export/ExportTest.kt": {
+    "mtime": 1797758455.408,
+    "seen": 1797779077.8991494,
+    "ast_hash": "4a5802321859b76109fe7bfb8fc4e86f",
+    "semantic_hash": "4a5802321859b76109fe7bfb8fc4e86f"
+  },
+  "core/export/build.gradle.kts": {
+    "mtime": 1797758100.846531,
+    "seen": 1797779077.8991494,
+    "ast_hash": "73ace42c88002418eee5df87ca3fb889",
+    "semantic_hash": "73ace42c88002418eee5df87ca3fb889"
+  },
+  "core/export/src/main/kotlin/com/alphafinance/core/export/Exporters.kt": {
+    "mtime": 1797758101.0262985,
+    "seen": 1797779077.8991494,
+    "ast_hash": "c6231a8e3a15ef89c53e10b8d12359c9",
+    "semantic_hash": "c6231a8e3a15ef89c53e10b8d12359c9"
+  },
+  "core/export/src/test/kotlin/com/alphafinance/core/export/ExportTest.kt": {
+    "mtime": 1797758455.408095,
+    "seen": 1797779077.8991494,
+    "ast_hash": "4a5802321859b76109fe7bfb8fc4e86f",
+    "semantic_hash": "4a5802321859b76109fe7bfb8fc4e86f"
+  },
+  "core/ledger/bin/main/com/alphafinance/core/ledger/DoubleEntryEngine.kt": {
+    "mtime": 1797757989.125,
+    "seen": 1797779077.8991494,
+    "ast_hash": "2a18bd6814aa56a684b73660104c0dad",
+    "semantic_hash": "2a18bd6814aa56a684b73660104c0dad"
+  },
+  "core/ledger/bin/main/com/alphafinance/core/ledger/LedgerModels.kt": {
+    "mtime": 1797757988.95,
+    "seen": 1797779077.8991494,
+    "ast_hash": "bd88249efc71a1a4db1c4d4ebe5d0139",
+    "semantic_hash": "bd88249efc71a1a4db1c4d4ebe5d0139"
+  },
+  "core/ledger/bin/test/com/alphafinance/core/ledger/DoubleEntryEngineTest.kt": {
+    "mtime": 1797758443.486,
+    "seen": 1797779077.8991494,
+    "ast_hash": "74a0b75efb24492ec7555feac370cad9",
+    "semantic_hash": "74a0b75efb24492ec7555feac370cad9"
+  },
+  "core/ledger/build.gradle.kts": {
+    "mtime": 1797757988.7915032,
+    "seen": 1797779077.8991494,
+    "ast_hash": "5a25ae3ea83787baae5d2720ebcda3a0",
+    "semantic_hash": "5a25ae3ea83787baae5d2720ebcda3a0"
+  },
+  "core/ledger/src/main/kotlin/com/alphafinance/core/ledger/DoubleEntryEngine.kt": {
+    "mtime": 1797757989.1255584,
+    "seen": 1797779077.8991494,
+    "ast_hash": "2a18bd6814aa56a684b73660104c0dad",
+    "semantic_hash": "2a18bd6814aa56a684b73660104c0dad"
+  },
+  "core/ledger/src/main/kotlin/com/alphafinance/core/ledger/LedgerModels.kt": {
+    "mtime": 1797757988.9508233,
+    "seen": 1797779077.8991494,
+    "ast_hash": "bd88249efc71a1a4db1c4d4ebe5d0139",
+    "semantic_hash": "bd88249efc71a1a4db1c4d4ebe5d0139"
+  },
+  "core/ledger/src/test/kotlin/com/alphafinance/core/ledger/DoubleEntryEngineTest.kt": {
+    "mtime": 1797758443.4861166,
+    "seen": 1797779077.8991494,
+    "ast_hash": "74a0b75efb24492ec7555feac370cad9",
+    "semantic_hash": "74a0b75efb24492ec7555feac370cad9"
+  },
+  "core/parser/bin/main/com/alphafinance/core/parser/CsvStatementParser.kt": {
+    "mtime": 1797758082.152,
+    "seen": 1797779077.8991494,
+    "ast_hash": "c9d5bf4449be382fcfb6aedcc9562e82",
+    "semantic_hash": "c9d5bf4449be382fcfb6aedcc9562e82"
+  },
+  "core/parser/bin/main/com/alphafinance/core/parser/DuplicateDetector.kt": {
+    "mtime": 1797758082.844,
+    "seen": 1797779077.8991494,
+    "ast_hash": "cba7a4064aef10c27352b253016047a7",
+    "semantic_hash": "cba7a4064aef10c27352b253016047a7"
+  },
+  "core/parser/bin/main/com/alphafinance/core/parser/ParserModels.kt": {
+    "mtime": 1797758081.967,
+    "seen": 1797779077.8991494,
+    "ast_hash": "87f496812b80c9a6a1520863c9c38b6a",
+    "semantic_hash": "87f496812b80c9a6a1520863c9c38b6a"
+  },
+  "core/parser/bin/main/com/alphafinance/core/parser/PdfStatementParser.kt": {
+    "mtime": 1797758082.539,
+    "seen": 1797779077.8991494,
+    "ast_hash": "714daf7405d4e84b0fcd879711067942",
+    "semantic_hash": "714daf7405d4e84b0fcd879711067942"
+  },
+  "core/parser/bin/main/com/alphafinance/core/parser/UpiReceiptOcrParser.kt": {
+    "mtime": 1797758082.68,
+    "seen": 1797779077.8991494,
+    "ast_hash": "6d475f9036ee164450571dcef4751929",
+    "semantic_hash": "6d475f9036ee164450571dcef4751929"
+  },
+  "core/parser/bin/main/com/alphafinance/core/parser/XlsxStatementParser.kt": {
+    "mtime": 1797758082.328,
+    "seen": 1797779077.8991494,
+    "ast_hash": "1a4bb348fd4d87b339e4eebd2570fa49",
+    "semantic_hash": "1a4bb348fd4d87b339e4eebd2570fa49"
+  },
+  "core/parser/bin/test/com/alphafinance/core/parser/ParserAndExportTest.kt": {
+    "mtime": 1797758455.237,
+    "seen": 1797779077.8991494,
+    "ast_hash": "0925c649cb34c7b896b9c324920a8331",
+    "semantic_hash": "0925c649cb34c7b896b9c324920a8331"
+  },
+  "core/parser/build.gradle.kts": {
+    "mtime": 1797758081.8117945,
+    "seen": 1797779077.8991494,
+    "ast_hash": "23869181edbede5e1790e90cacd8b8b1",
+    "semantic_hash": "23869181edbede5e1790e90cacd8b8b1"
+  },
+  "core/parser/src/main/kotlin/com/alphafinance/core/parser/CsvStatementParser.kt": {
+    "mtime": 1797758082.1523821,
+    "seen": 1797779077.8991494,
+    "ast_hash": "c9d5bf4449be382fcfb6aedcc9562e82",
+    "semantic_hash": "c9d5bf4449be382fcfb6aedcc9562e82"
+  },
+  "core/parser/src/main/kotlin/com/alphafinance/core/parser/DuplicateDetector.kt": {
+    "mtime": 1797758082.8447745,
+    "seen": 1797779077.8991494,
+    "ast_hash": "cba7a4064aef10c27352b253016047a7",
+    "semantic_hash": "cba7a4064aef10c27352b253016047a7"
+  },
+  "core/parser/src/main/kotlin/com/alphafinance/core/parser/ParserModels.kt": {
+    "mtime": 1797758081.9677606,
+    "seen": 1797779077.8991494,
+    "ast_hash": "87f496812b80c9a6a1520863c9c38b6a",
+    "semantic_hash": "87f496812b80c9a6a1520863c9c38b6a"
+  },
+  "core/parser/src/main/kotlin/com/alphafinance/core/parser/PdfStatementParser.kt": {
+    "mtime": 1797758082.539145,
+    "seen": 1797779077.8991494,
+    "ast_hash": "714daf7405d4e84b0fcd879711067942",
+    "semantic_hash": "714daf7405d4e84b0fcd879711067942"
+  },
+  "core/parser/src/main/kotlin/com/alphafinance/core/parser/UpiReceiptOcrParser.kt": {
+    "mtime": 1797758082.6801343,
+    "seen": 1797779077.8991494,
+    "ast_hash": "6d475f9036ee164450571dcef4751929",
+    "semantic_hash": "6d475f9036ee164450571dcef4751929"
+  },
+  "core/parser/src/main/kotlin/com/alphafinance/core/parser/XlsxStatementParser.kt": {
+    "mtime": 1797758082.3287544,
+    "seen": 1797779077.8991494,
+    "ast_hash": "1a4bb348fd4d87b339e4eebd2570fa49",
+    "semantic_hash": "1a4bb348fd4d87b339e4eebd2570fa49"
+  },
+  "core/parser/src/test/kotlin/com/alphafinance/core/parser/ParserAndExportTest.kt": {
+    "mtime": 1797758455.2375267,
+    "seen": 1797779077.8991494,
+    "ast_hash": "0925c649cb34c7b896b9c324920a8331",
+    "semantic_hash": "0925c649cb34c7b896b9c324920a8331"
+  },
+  "core/security/build.gradle.kts": {
+    "mtime": 1797758121.3912346,
+    "seen": 1797779077.8991494,
+    "ast_hash": "f6a0a6b16c96be19bf83af124f3ef5c5",
+    "semantic_hash": "f6a0a6b16c96be19bf83af124f3ef5c5"
+  },
+  "core/security/src/main/kotlin/com/alphafinance/core/security/BiometricAuthHelper.kt": {
+    "mtime": 1797758122.0269084,
+    "seen": 1797779077.8991494,
+    "ast_hash": "2842eb70370b18a7a949357f59865502",
+    "semantic_hash": "2842eb70370b18a7a949357f59865502"
+  },
+  "core/security/src/main/kotlin/com/alphafinance/core/security/KeystoreCryptoManager.kt": {
+    "mtime": 1797758121.7213676,
+    "seen": 1797779077.8991494,
+    "ast_hash": "380168ddc6a6eef7320e60a3f977c533",
+    "semantic_hash": "380168ddc6a6eef7320e60a3f977c533"
+  },
+  "core/security/src/main/kotlin/com/alphafinance/core/security/PinSecurityManager.kt": {
+    "mtime": 1797758121.87112,
+    "seen": 1797779077.8991494,
+    "ast_hash": "0f0745a6841dccdec935a562966d34d4",
+    "semantic_hash": "0f0745a6841dccdec935a562966d34d4"
+  },
+  "core/security/src/main/kotlin/com/alphafinance/core/security/SecurePrefsStore.kt": {
+    "mtime": 1797758122.1692324,
+    "seen": 1797779077.8991494,
+    "ast_hash": "f2f1600aa77e57d5530cff580f3e740b",
+    "semantic_hash": "f2f1600aa77e57d5530cff580f3e740b"
+  },
+  "settings.gradle.kts": {
+    "mtime": 1797757939.5799484,
+    "seen": 1797779077.8991494,
+    "ast_hash": "be6eb063608543f6cc689a219f75a030",
+    "semantic_hash": "be6eb063608543f6cc689a219f75a030"
+  },
+  "alpha_finance_flutter/docs/OPERATIONS_AND_COSTS.md": {
+    "mtime": 1797784083.5049095,
+    "seen": 1797784177.7041612,
+    "ast_hash": "38f7a154311975371a021718f9d77abf",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/docs/PLAY_DATA_SAFETY.md": {
+    "mtime": 1797763341.5931208,
+    "seen": 1797779077.8991494,
+    "ast_hash": "5c980a51e7679469b94ef5d3fffa6287",
+    "semantic_hash": "5c980a51e7679469b94ef5d3fffa6287"
+  },
+  "alpha_finance_flutter/docs/PRIVACY_POLICY.md": {
+    "mtime": 1797763341.3009784,
+    "seen": 1797779077.8991494,
+    "ast_hash": "f0b58e82be5b6d91364eb6e88c587b48",
+    "semantic_hash": "f0b58e82be5b6d91364eb6e88c587b48"
+  },
+  "alpha_finance_flutter/lib/ui/screens/auth_screen.dart": {
+    "mtime": 1797781191.1768498,
+    "seen": 1797783112.0838225,
+    "ast_hash": "5f2f082680339d07744effcfc7d7c945",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/lib/ui/widgets/alpha_components.dart": {
+    "mtime": 1797781028.678594,
+    "seen": 1797783112.0838225,
+    "ast_hash": "54680d105d061f047e3d7267d953451d",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/supabase/functions/delete-account/index.ts": {
+    "mtime": 1797783829.7756388,
+    "seen": 1797784177.7041612,
+    "ast_hash": "e5cbeda56d0fbbf444e8b96fbf975469",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/test/alpha_finance_reliability_test.dart": {
+    "mtime": 1797784023.4035513,
+    "seen": 1797784177.7041612,
+    "ast_hash": "559bb819660808c9ad9d5356df3e6068",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/README.md": {
+    "mtime": 1797784083.5035121,
+    "seen": 1797784177.7041612,
+    "ast_hash": "03562c6f96e065811f5f53638225a483",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/drawable/splash_logo.png": {
+    "mtime": 1797763382.663383,
+    "seen": 1797783112.1126153,
+    "ast_hash": "6e4421ddcd56701ac586198fcb2a3cd1",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+    "mtime": 1797763382.722919,
+    "seen": 1797783112.1126153,
+    "ast_hash": "44e521654dc57146e9e2102993909089",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": {
+    "mtime": 1797763382.8352876,
+    "seen": 1797783112.1126153,
+    "ast_hash": "c8420b6ab8c68e3de737368ab3ab5d49",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+    "mtime": 1797763382.7541132,
+    "seen": 1797783112.1126153,
+    "ast_hash": "db3e9f1534045d0df49342e6085e7623",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": {
+    "mtime": 1797763382.8710704,
+    "seen": 1797783112.1126153,
+    "ast_hash": "fcda0183052b97828315c77a36d0eee0",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+    "mtime": 1797763382.7389257,
+    "seen": 1797783112.1126153,
+    "ast_hash": "b5141881caf59cd8a9fadff9cecfccf3",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797763382.8552973,
+    "seen": 1797783112.1126153,
+    "ast_hash": "8bb985e4763678c5c578a593244ee3b0",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+    "mtime": 1797763382.7049248,
+    "seen": 1797783112.1126153,
+    "ast_hash": "52816769c7df1cfba895076c50a4687e",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797763382.8182888,
+    "seen": 1797783112.1126153,
+    "ast_hash": "16e92a700599e7434ffb204a85d337c5",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+    "mtime": 1797763382.6899185,
+    "seen": 1797783112.1126153,
+    "ast_hash": "6e4421ddcd56701ac586198fcb2a3cd1",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797763382.786641,
+    "seen": 1797783112.1126153,
+    "ast_hash": "5c73bbf64eccd1d78f2f66a670a86a6f",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/assets/brand/alpha_finance_logo_1024.png": {
+    "mtime": 1797763382.6441753,
+    "seen": 1797783112.1126153,
+    "ast_hash": "c1e0c41439fdf431c0628337c7f31fe8",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/supabase/migrations/001_alpha_finance_schema.sql": {
+    "mtime": 1797758947.6163218,
+    "seen": 1797783319.6065261,
+    "ast_hash": "635693fe62ddf0344209c69b1595a401",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/supabase/migrations/002_harden_rls_functions.sql": {
+    "mtime": 1797760022.1602404,
+    "seen": 1797783319.6065261,
+    "ast_hash": "7a92712b204ec437542d6f14c1145fae",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/supabase/migrations/003_security_hardening.sql": {
+    "mtime": 1797761251.06319,
+    "seen": 1797783319.6065261,
+    "ast_hash": "48d9599cf178876355dc45bbbc4bf98e",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/supabase/migrations/004_privacy_and_invitations.sql": {
+    "mtime": 1797762673.3038788,
+    "seen": 1797783319.6065261,
+    "ast_hash": "dea2d28081a75e8c347dcbfec71176d7",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/supabase/migrations/005_production_db_hardening.sql": {
+    "mtime": 1797780664.7983532,
+    "seen": 1797783319.6065261,
+    "ast_hash": "126f3c8be2b5db1ce76b8e28b810219e",
+    "semantic_hash": ""
+  },
+  "alpha_finance_flutter/docs/RELEASE_VERIFICATION.md": {
+    "mtime": 1797784123.462289,
+    "seen": 1797784177.7041612,
+    "ast_hash": "e1e343b94fab05dba0645297831ae96e",
+    "semantic_hash": ""
+  }
+}
