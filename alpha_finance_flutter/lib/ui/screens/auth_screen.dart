@@ -31,6 +31,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   bool _isSignUp = false;
   bool _obscurePass = true;
   bool _busy = false;
+  bool _googleBusy = false;
   String? _error;
   String? _info;
 
@@ -107,6 +108,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _googleBusy = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      await _ensureSupabaseReady();
+      final launched = await ref.read(supabaseProvider).signInWithGoogle();
+      if (!launched && mounted) {
+        setState(() => _error = 'Could not open Google sign-in. Please try again or use email.');
+      } else if (mounted) {
+        setState(() => _info = 'Complete sign-in in your browser to return to Alpha Finance.');
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = _friendlyAuthError(e));
+      }
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
+  }
+
   Future<void> _handleForgotPassword() async {
     final resetCtrl = TextEditingController(text: _emailCtrl.text.trim());
     final sent = await showDialog<bool>(
@@ -176,6 +200,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     if (raw.contains('already registered') || raw.contains('user already exists')) {
       return 'An account with this email already exists. Try signing in instead.';
     }
+    if (raw.contains('unsupported provider') || raw.contains('provider is not enabled')) {
+      return 'Google Sign-In is not enabled in Supabase Auth yet. Enable it in Dashboard → Authentication → Providers → Google.';
+    }
     if (raw.contains('rate limit')) {
       return 'Too many attempts. Please wait a moment and try again.';
     }
@@ -192,6 +219,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final anyBusy = _busy || _googleBusy;
+
+    // Automatically finalize onboarding transition when OAuth deep link completes
+    ref.listen<AsyncValue<String?>>(authSessionChangesProvider, (prev, next) async {
+      final userId = next.value;
+      if (userId != null && prev?.value != userId) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('af_auth_choice_done', true);
+        try {
+          await ref.read(supabaseProvider).syncWithRetry(ref.read(databaseProvider), maxAttempts: 2);
+        } catch (_) {
+          // Offline-first safe
+        }
+        if (mounted) widget.onAuthenticated();
+      }
+    });
 
     return Scaffold(
       body: Container(
@@ -393,7 +436,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed: _busy ? null : _handleForgotPassword,
+                              onPressed: anyBusy ? null : _handleForgotPassword,
                               child: const Text('Forgot password?', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                             ),
                           )
@@ -401,7 +444,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           const SizedBox(height: 14),
 
                         FilledButton(
-                          onPressed: _busy ? null : _submit,
+                          onPressed: anyBusy ? null : _submit,
                           child: _busy
                               ? const SizedBox(
                                   width: 20,
@@ -422,10 +465,39 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
+                        OutlinedButton(
+                          onPressed: anyBusy ? null : _signInWithGoogle,
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: isDark ? AlphaTheme.darkSurfaceElevated : Colors.white,
+                            foregroundColor: isDark ? Colors.white : const Color(0xFF1F1F1F),
+                            side: BorderSide(
+                              color: isDark ? const Color(0xFF3A4945) : const Color(0xFFDADCE0),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                          ),
+                          child: _googleBusy
+                              ? const SizedBox(
+                                  width: 19,
+                                  height: 19,
+                                  child: CircularProgressIndicator(strokeWidth: 2.2),
+                                )
+                              : const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _GoogleGIcon(size: 18),
+                                    SizedBox(width: 10),
+                                    Text(
+                                      'Continue with Google',
+                                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                        const SizedBox(height: 10),
                         OutlinedButton.icon(
                           icon: const Icon(Icons.offline_bolt_outlined, size: 19),
                           label: const Text('Continue Offline (Local Only)'),
-                          onPressed: _busy ? null : _continueOffline,
+                          onPressed: anyBusy ? null : _continueOffline,
                         ),
                         const SizedBox(height: 10),
                         Text(
@@ -557,4 +629,60 @@ class _FeedbackBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Crisp vector-rendered 4-color Google "G" emblem (zero network/asset dependency).
+class _GoogleGIcon extends StatelessWidget {
+  final double size;
+  const _GoogleGIcon({this.size = 18});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: const _GoogleGPainter(),
+    );
+  }
+}
+
+class _GoogleGPainter extends CustomPainter {
+  const _GoogleGPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final center = Offset(w / 2, h / 2);
+    final stroke = w * 0.21;
+    final rect = Rect.fromCircle(center: center, radius: (w - stroke) / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
+
+    // Red top arc
+    paint.color = const Color(0xFFEA4335);
+    canvas.drawArc(rect, -2.55, 1.85, false, paint);
+    // Yellow left arc
+    paint.color = const Color(0xFFFBBC05);
+    canvas.drawArc(rect, 2.35, 1.38, false, paint);
+    // Green bottom arc
+    paint.color = const Color(0xFF34A853);
+    canvas.drawArc(rect, 0.72, 1.63, false, paint);
+    // Blue right arc
+    paint.color = const Color(0xFF4285F4);
+    canvas.drawArc(rect, -0.1, 0.85, false, paint);
+
+    // Blue horizontal crossbar
+    final barPaint = Paint()
+      ..color = const Color(0xFF4285F4)
+      ..style = PaintingStyle.fill;
+    canvas.drawRect(
+      Rect.fromLTRB(w * 0.50, h * 0.405, w * 0.98, h * 0.605),
+      barPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

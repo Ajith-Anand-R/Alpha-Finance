@@ -13,4 +13,8 @@ class SupabaseConfig {
     'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: 'sb_publishable_gTTkPTLi80CcUhwM1DidBA_3WyCCzvu',
   );
+
+  /// Deep-link redirect URI registered in Supabase Auth → URL Configuration
+  /// and in AndroidManifest.xml for OAuth providers (e.g. Google Sign-In).
+  static const String oauthRedirectUrl = 'com.alphafinance.alphafinance://login-callback';
 }

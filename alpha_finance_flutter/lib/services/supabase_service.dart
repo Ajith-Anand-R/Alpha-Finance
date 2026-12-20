@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/supabase_config.dart';
 import '../data/app_database.dart';
 
 class _SecureSessionStorage extends LocalStorage {
@@ -89,6 +90,18 @@ class SupabaseSyncService {
 
   Future<AuthResponse?> signIn(String email, String password) async =>
       client?.auth.signInWithPassword(email: email.trim(), password: password);
+
+  /// Launches Google OAuth via the system browser using Supabase PKCE flow.
+  /// Returns `true` if the external auth screen was launched successfully.
+  Future<bool> signInWithGoogle() async {
+    final c = client;
+    if (c == null) throw StateError('Cloud sync is not initialized yet.');
+    return c.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: SupabaseConfig.oauthRedirectUrl,
+      authScreenLaunchMode: LaunchMode.externalApplication,
+    );
+  }
 
   Future<void> sendPasswordReset(String email) async {
     final c = client;
