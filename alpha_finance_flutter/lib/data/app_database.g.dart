@@ -9002,6 +9002,738 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocument> {
   }
 }
 
+class $ReceiptBreakdownsTable extends ReceiptBreakdowns
+    with TableInfo<$ReceiptBreakdownsTable, ReceiptBreakdown> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReceiptBreakdownsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entryIdMeta = const VerificationMeta(
+    'entryId',
+  );
+  @override
+  late final GeneratedColumn<String> entryId = GeneratedColumn<String>(
+    'entry_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES journal_entries (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _billTypeMeta = const VerificationMeta(
+    'billType',
+  );
+  @override
+  late final GeneratedColumn<String> billType = GeneratedColumn<String>(
+    'bill_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _invoiceNumberMeta = const VerificationMeta(
+    'invoiceNumber',
+  );
+  @override
+  late final GeneratedColumn<String> invoiceNumber = GeneratedColumn<String>(
+    'invoice_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _subtotalPaiseMeta = const VerificationMeta(
+    'subtotalPaise',
+  );
+  @override
+  late final GeneratedColumn<int> subtotalPaise = GeneratedColumn<int>(
+    'subtotal_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _taxPaiseMeta = const VerificationMeta(
+    'taxPaise',
+  );
+  @override
+  late final GeneratedColumn<int> taxPaise = GeneratedColumn<int>(
+    'tax_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _chargesPaiseMeta = const VerificationMeta(
+    'chargesPaise',
+  );
+  @override
+  late final GeneratedColumn<int> chargesPaise = GeneratedColumn<int>(
+    'charges_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _discountPaiseMeta = const VerificationMeta(
+    'discountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> discountPaise = GeneratedColumn<int>(
+    'discount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _roundOffPaiseMeta = const VerificationMeta(
+    'roundOffPaise',
+  );
+  @override
+  late final GeneratedColumn<int> roundOffPaise = GeneratedColumn<int>(
+    'round_off_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _grandTotalPaiseMeta = const VerificationMeta(
+    'grandTotalPaise',
+  );
+  @override
+  late final GeneratedColumn<int> grandTotalPaise = GeneratedColumn<int>(
+    'grand_total_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _componentsJsonMeta = const VerificationMeta(
+    'componentsJson',
+  );
+  @override
+  late final GeneratedColumn<String> componentsJson = GeneratedColumn<String>(
+    'components_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _metaJsonMeta = const VerificationMeta(
+    'metaJson',
+  );
+  @override
+  late final GeneratedColumn<String> metaJson = GeneratedColumn<String>(
+    'meta_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    entryId,
+    billType,
+    invoiceNumber,
+    subtotalPaise,
+    taxPaise,
+    chargesPaise,
+    discountPaise,
+    roundOffPaise,
+    grandTotalPaise,
+    componentsJson,
+    metaJson,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'receipt_breakdowns';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReceiptBreakdown> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entry_id')) {
+      context.handle(
+        _entryIdMeta,
+        entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entryIdMeta);
+    }
+    if (data.containsKey('bill_type')) {
+      context.handle(
+        _billTypeMeta,
+        billType.isAcceptableOrUnknown(data['bill_type']!, _billTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_billTypeMeta);
+    }
+    if (data.containsKey('invoice_number')) {
+      context.handle(
+        _invoiceNumberMeta,
+        invoiceNumber.isAcceptableOrUnknown(
+          data['invoice_number']!,
+          _invoiceNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('subtotal_paise')) {
+      context.handle(
+        _subtotalPaiseMeta,
+        subtotalPaise.isAcceptableOrUnknown(
+          data['subtotal_paise']!,
+          _subtotalPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tax_paise')) {
+      context.handle(
+        _taxPaiseMeta,
+        taxPaise.isAcceptableOrUnknown(data['tax_paise']!, _taxPaiseMeta),
+      );
+    }
+    if (data.containsKey('charges_paise')) {
+      context.handle(
+        _chargesPaiseMeta,
+        chargesPaise.isAcceptableOrUnknown(
+          data['charges_paise']!,
+          _chargesPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('discount_paise')) {
+      context.handle(
+        _discountPaiseMeta,
+        discountPaise.isAcceptableOrUnknown(
+          data['discount_paise']!,
+          _discountPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('round_off_paise')) {
+      context.handle(
+        _roundOffPaiseMeta,
+        roundOffPaise.isAcceptableOrUnknown(
+          data['round_off_paise']!,
+          _roundOffPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('grand_total_paise')) {
+      context.handle(
+        _grandTotalPaiseMeta,
+        grandTotalPaise.isAcceptableOrUnknown(
+          data['grand_total_paise']!,
+          _grandTotalPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_grandTotalPaiseMeta);
+    }
+    if (data.containsKey('components_json')) {
+      context.handle(
+        _componentsJsonMeta,
+        componentsJson.isAcceptableOrUnknown(
+          data['components_json']!,
+          _componentsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('meta_json')) {
+      context.handle(
+        _metaJsonMeta,
+        metaJson.isAcceptableOrUnknown(data['meta_json']!, _metaJsonMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entryId};
+  @override
+  ReceiptBreakdown map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReceiptBreakdown(
+      entryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entry_id'],
+      )!,
+      billType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bill_type'],
+      )!,
+      invoiceNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invoice_number'],
+      )!,
+      subtotalPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}subtotal_paise'],
+      )!,
+      taxPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tax_paise'],
+      )!,
+      chargesPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}charges_paise'],
+      )!,
+      discountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_paise'],
+      )!,
+      roundOffPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}round_off_paise'],
+      )!,
+      grandTotalPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}grand_total_paise'],
+      )!,
+      componentsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}components_json'],
+      )!,
+      metaJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meta_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ReceiptBreakdownsTable createAlias(String alias) {
+    return $ReceiptBreakdownsTable(attachedDatabase, alias);
+  }
+}
+
+class ReceiptBreakdown extends DataClass
+    implements Insertable<ReceiptBreakdown> {
+  final String entryId;
+  final String billType;
+  final String invoiceNumber;
+  final int subtotalPaise;
+  final int taxPaise;
+  final int chargesPaise;
+  final int discountPaise;
+  final int roundOffPaise;
+  final int grandTotalPaise;
+  final String componentsJson;
+  final String metaJson;
+  final int updatedAt;
+  const ReceiptBreakdown({
+    required this.entryId,
+    required this.billType,
+    required this.invoiceNumber,
+    required this.subtotalPaise,
+    required this.taxPaise,
+    required this.chargesPaise,
+    required this.discountPaise,
+    required this.roundOffPaise,
+    required this.grandTotalPaise,
+    required this.componentsJson,
+    required this.metaJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entry_id'] = Variable<String>(entryId);
+    map['bill_type'] = Variable<String>(billType);
+    map['invoice_number'] = Variable<String>(invoiceNumber);
+    map['subtotal_paise'] = Variable<int>(subtotalPaise);
+    map['tax_paise'] = Variable<int>(taxPaise);
+    map['charges_paise'] = Variable<int>(chargesPaise);
+    map['discount_paise'] = Variable<int>(discountPaise);
+    map['round_off_paise'] = Variable<int>(roundOffPaise);
+    map['grand_total_paise'] = Variable<int>(grandTotalPaise);
+    map['components_json'] = Variable<String>(componentsJson);
+    map['meta_json'] = Variable<String>(metaJson);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ReceiptBreakdownsCompanion toCompanion(bool nullToAbsent) {
+    return ReceiptBreakdownsCompanion(
+      entryId: Value(entryId),
+      billType: Value(billType),
+      invoiceNumber: Value(invoiceNumber),
+      subtotalPaise: Value(subtotalPaise),
+      taxPaise: Value(taxPaise),
+      chargesPaise: Value(chargesPaise),
+      discountPaise: Value(discountPaise),
+      roundOffPaise: Value(roundOffPaise),
+      grandTotalPaise: Value(grandTotalPaise),
+      componentsJson: Value(componentsJson),
+      metaJson: Value(metaJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ReceiptBreakdown.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReceiptBreakdown(
+      entryId: serializer.fromJson<String>(json['entryId']),
+      billType: serializer.fromJson<String>(json['billType']),
+      invoiceNumber: serializer.fromJson<String>(json['invoiceNumber']),
+      subtotalPaise: serializer.fromJson<int>(json['subtotalPaise']),
+      taxPaise: serializer.fromJson<int>(json['taxPaise']),
+      chargesPaise: serializer.fromJson<int>(json['chargesPaise']),
+      discountPaise: serializer.fromJson<int>(json['discountPaise']),
+      roundOffPaise: serializer.fromJson<int>(json['roundOffPaise']),
+      grandTotalPaise: serializer.fromJson<int>(json['grandTotalPaise']),
+      componentsJson: serializer.fromJson<String>(json['componentsJson']),
+      metaJson: serializer.fromJson<String>(json['metaJson']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entryId': serializer.toJson<String>(entryId),
+      'billType': serializer.toJson<String>(billType),
+      'invoiceNumber': serializer.toJson<String>(invoiceNumber),
+      'subtotalPaise': serializer.toJson<int>(subtotalPaise),
+      'taxPaise': serializer.toJson<int>(taxPaise),
+      'chargesPaise': serializer.toJson<int>(chargesPaise),
+      'discountPaise': serializer.toJson<int>(discountPaise),
+      'roundOffPaise': serializer.toJson<int>(roundOffPaise),
+      'grandTotalPaise': serializer.toJson<int>(grandTotalPaise),
+      'componentsJson': serializer.toJson<String>(componentsJson),
+      'metaJson': serializer.toJson<String>(metaJson),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  ReceiptBreakdown copyWith({
+    String? entryId,
+    String? billType,
+    String? invoiceNumber,
+    int? subtotalPaise,
+    int? taxPaise,
+    int? chargesPaise,
+    int? discountPaise,
+    int? roundOffPaise,
+    int? grandTotalPaise,
+    String? componentsJson,
+    String? metaJson,
+    int? updatedAt,
+  }) => ReceiptBreakdown(
+    entryId: entryId ?? this.entryId,
+    billType: billType ?? this.billType,
+    invoiceNumber: invoiceNumber ?? this.invoiceNumber,
+    subtotalPaise: subtotalPaise ?? this.subtotalPaise,
+    taxPaise: taxPaise ?? this.taxPaise,
+    chargesPaise: chargesPaise ?? this.chargesPaise,
+    discountPaise: discountPaise ?? this.discountPaise,
+    roundOffPaise: roundOffPaise ?? this.roundOffPaise,
+    grandTotalPaise: grandTotalPaise ?? this.grandTotalPaise,
+    componentsJson: componentsJson ?? this.componentsJson,
+    metaJson: metaJson ?? this.metaJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ReceiptBreakdown copyWithCompanion(ReceiptBreakdownsCompanion data) {
+    return ReceiptBreakdown(
+      entryId: data.entryId.present ? data.entryId.value : this.entryId,
+      billType: data.billType.present ? data.billType.value : this.billType,
+      invoiceNumber: data.invoiceNumber.present
+          ? data.invoiceNumber.value
+          : this.invoiceNumber,
+      subtotalPaise: data.subtotalPaise.present
+          ? data.subtotalPaise.value
+          : this.subtotalPaise,
+      taxPaise: data.taxPaise.present ? data.taxPaise.value : this.taxPaise,
+      chargesPaise: data.chargesPaise.present
+          ? data.chargesPaise.value
+          : this.chargesPaise,
+      discountPaise: data.discountPaise.present
+          ? data.discountPaise.value
+          : this.discountPaise,
+      roundOffPaise: data.roundOffPaise.present
+          ? data.roundOffPaise.value
+          : this.roundOffPaise,
+      grandTotalPaise: data.grandTotalPaise.present
+          ? data.grandTotalPaise.value
+          : this.grandTotalPaise,
+      componentsJson: data.componentsJson.present
+          ? data.componentsJson.value
+          : this.componentsJson,
+      metaJson: data.metaJson.present ? data.metaJson.value : this.metaJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReceiptBreakdown(')
+          ..write('entryId: $entryId, ')
+          ..write('billType: $billType, ')
+          ..write('invoiceNumber: $invoiceNumber, ')
+          ..write('subtotalPaise: $subtotalPaise, ')
+          ..write('taxPaise: $taxPaise, ')
+          ..write('chargesPaise: $chargesPaise, ')
+          ..write('discountPaise: $discountPaise, ')
+          ..write('roundOffPaise: $roundOffPaise, ')
+          ..write('grandTotalPaise: $grandTotalPaise, ')
+          ..write('componentsJson: $componentsJson, ')
+          ..write('metaJson: $metaJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    entryId,
+    billType,
+    invoiceNumber,
+    subtotalPaise,
+    taxPaise,
+    chargesPaise,
+    discountPaise,
+    roundOffPaise,
+    grandTotalPaise,
+    componentsJson,
+    metaJson,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReceiptBreakdown &&
+          other.entryId == this.entryId &&
+          other.billType == this.billType &&
+          other.invoiceNumber == this.invoiceNumber &&
+          other.subtotalPaise == this.subtotalPaise &&
+          other.taxPaise == this.taxPaise &&
+          other.chargesPaise == this.chargesPaise &&
+          other.discountPaise == this.discountPaise &&
+          other.roundOffPaise == this.roundOffPaise &&
+          other.grandTotalPaise == this.grandTotalPaise &&
+          other.componentsJson == this.componentsJson &&
+          other.metaJson == this.metaJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ReceiptBreakdownsCompanion extends UpdateCompanion<ReceiptBreakdown> {
+  final Value<String> entryId;
+  final Value<String> billType;
+  final Value<String> invoiceNumber;
+  final Value<int> subtotalPaise;
+  final Value<int> taxPaise;
+  final Value<int> chargesPaise;
+  final Value<int> discountPaise;
+  final Value<int> roundOffPaise;
+  final Value<int> grandTotalPaise;
+  final Value<String> componentsJson;
+  final Value<String> metaJson;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const ReceiptBreakdownsCompanion({
+    this.entryId = const Value.absent(),
+    this.billType = const Value.absent(),
+    this.invoiceNumber = const Value.absent(),
+    this.subtotalPaise = const Value.absent(),
+    this.taxPaise = const Value.absent(),
+    this.chargesPaise = const Value.absent(),
+    this.discountPaise = const Value.absent(),
+    this.roundOffPaise = const Value.absent(),
+    this.grandTotalPaise = const Value.absent(),
+    this.componentsJson = const Value.absent(),
+    this.metaJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReceiptBreakdownsCompanion.insert({
+    required String entryId,
+    required String billType,
+    this.invoiceNumber = const Value.absent(),
+    this.subtotalPaise = const Value.absent(),
+    this.taxPaise = const Value.absent(),
+    this.chargesPaise = const Value.absent(),
+    this.discountPaise = const Value.absent(),
+    this.roundOffPaise = const Value.absent(),
+    required int grandTotalPaise,
+    this.componentsJson = const Value.absent(),
+    this.metaJson = const Value.absent(),
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : entryId = Value(entryId),
+       billType = Value(billType),
+       grandTotalPaise = Value(grandTotalPaise),
+       updatedAt = Value(updatedAt);
+  static Insertable<ReceiptBreakdown> custom({
+    Expression<String>? entryId,
+    Expression<String>? billType,
+    Expression<String>? invoiceNumber,
+    Expression<int>? subtotalPaise,
+    Expression<int>? taxPaise,
+    Expression<int>? chargesPaise,
+    Expression<int>? discountPaise,
+    Expression<int>? roundOffPaise,
+    Expression<int>? grandTotalPaise,
+    Expression<String>? componentsJson,
+    Expression<String>? metaJson,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entryId != null) 'entry_id': entryId,
+      if (billType != null) 'bill_type': billType,
+      if (invoiceNumber != null) 'invoice_number': invoiceNumber,
+      if (subtotalPaise != null) 'subtotal_paise': subtotalPaise,
+      if (taxPaise != null) 'tax_paise': taxPaise,
+      if (chargesPaise != null) 'charges_paise': chargesPaise,
+      if (discountPaise != null) 'discount_paise': discountPaise,
+      if (roundOffPaise != null) 'round_off_paise': roundOffPaise,
+      if (grandTotalPaise != null) 'grand_total_paise': grandTotalPaise,
+      if (componentsJson != null) 'components_json': componentsJson,
+      if (metaJson != null) 'meta_json': metaJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReceiptBreakdownsCompanion copyWith({
+    Value<String>? entryId,
+    Value<String>? billType,
+    Value<String>? invoiceNumber,
+    Value<int>? subtotalPaise,
+    Value<int>? taxPaise,
+    Value<int>? chargesPaise,
+    Value<int>? discountPaise,
+    Value<int>? roundOffPaise,
+    Value<int>? grandTotalPaise,
+    Value<String>? componentsJson,
+    Value<String>? metaJson,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ReceiptBreakdownsCompanion(
+      entryId: entryId ?? this.entryId,
+      billType: billType ?? this.billType,
+      invoiceNumber: invoiceNumber ?? this.invoiceNumber,
+      subtotalPaise: subtotalPaise ?? this.subtotalPaise,
+      taxPaise: taxPaise ?? this.taxPaise,
+      chargesPaise: chargesPaise ?? this.chargesPaise,
+      discountPaise: discountPaise ?? this.discountPaise,
+      roundOffPaise: roundOffPaise ?? this.roundOffPaise,
+      grandTotalPaise: grandTotalPaise ?? this.grandTotalPaise,
+      componentsJson: componentsJson ?? this.componentsJson,
+      metaJson: metaJson ?? this.metaJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entryId.present) {
+      map['entry_id'] = Variable<String>(entryId.value);
+    }
+    if (billType.present) {
+      map['bill_type'] = Variable<String>(billType.value);
+    }
+    if (invoiceNumber.present) {
+      map['invoice_number'] = Variable<String>(invoiceNumber.value);
+    }
+    if (subtotalPaise.present) {
+      map['subtotal_paise'] = Variable<int>(subtotalPaise.value);
+    }
+    if (taxPaise.present) {
+      map['tax_paise'] = Variable<int>(taxPaise.value);
+    }
+    if (chargesPaise.present) {
+      map['charges_paise'] = Variable<int>(chargesPaise.value);
+    }
+    if (discountPaise.present) {
+      map['discount_paise'] = Variable<int>(discountPaise.value);
+    }
+    if (roundOffPaise.present) {
+      map['round_off_paise'] = Variable<int>(roundOffPaise.value);
+    }
+    if (grandTotalPaise.present) {
+      map['grand_total_paise'] = Variable<int>(grandTotalPaise.value);
+    }
+    if (componentsJson.present) {
+      map['components_json'] = Variable<String>(componentsJson.value);
+    }
+    if (metaJson.present) {
+      map['meta_json'] = Variable<String>(metaJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReceiptBreakdownsCompanion(')
+          ..write('entryId: $entryId, ')
+          ..write('billType: $billType, ')
+          ..write('invoiceNumber: $invoiceNumber, ')
+          ..write('subtotalPaise: $subtotalPaise, ')
+          ..write('taxPaise: $taxPaise, ')
+          ..write('chargesPaise: $chargesPaise, ')
+          ..write('discountPaise: $discountPaise, ')
+          ..write('roundOffPaise: $roundOffPaise, ')
+          ..write('grandTotalPaise: $grandTotalPaise, ')
+          ..write('componentsJson: $componentsJson, ')
+          ..write('metaJson: $metaJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9021,6 +9753,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WorkspaceInvitationsTable workspaceInvitations =
       $WorkspaceInvitationsTable(this);
   late final $VaultDocumentsTable vaultDocuments = $VaultDocumentsTable(this);
+  late final $ReceiptBreakdownsTable receiptBreakdowns =
+      $ReceiptBreakdownsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9040,6 +9774,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     importBatches,
     workspaceInvitations,
     vaultDocuments,
+    receiptBreakdowns,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -9112,6 +9847,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('vault_documents', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'journal_entries',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('receipt_breakdowns', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -11354,6 +12096,27 @@ final class $$JournalEntriesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ReceiptBreakdownsTable, List<ReceiptBreakdown>>
+  _receiptBreakdownsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.receiptBreakdowns,
+        aliasName: 'journal_entries__id__receipt_breakdowns__entry_id',
+      );
+
+  $$ReceiptBreakdownsTableProcessedTableManager get receiptBreakdownsRefs {
+    final manager = $$ReceiptBreakdownsTableTableManager(
+      $_db,
+      $_db.receiptBreakdowns,
+    ).filter((f) => f.entryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _receiptBreakdownsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$JournalEntriesTableFilterComposer
@@ -11509,6 +12272,31 @@ class $$JournalEntriesTableFilterComposer
           }) => $$JournalLinesTableFilterComposer(
             $db: $db,
             $table: $db.journalLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> receiptBreakdownsRefs(
+    Expression<bool> Function($$ReceiptBreakdownsTableFilterComposer f) f,
+  ) {
+    final $$ReceiptBreakdownsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.receiptBreakdowns,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReceiptBreakdownsTableFilterComposer(
+            $db: $db,
+            $table: $db.receiptBreakdowns,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -11798,6 +12586,32 @@ class $$JournalEntriesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> receiptBreakdownsRefs<T extends Object>(
+    Expression<T> Function($$ReceiptBreakdownsTableAnnotationComposer a) f,
+  ) {
+    final $$ReceiptBreakdownsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.receiptBreakdowns,
+          getReferencedColumn: (t) => t.entryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ReceiptBreakdownsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.receiptBreakdowns,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$JournalEntriesTableTableManager
@@ -11813,7 +12627,11 @@ class $$JournalEntriesTableTableManager
           $$JournalEntriesTableUpdateCompanionBuilder,
           (JournalEntry, $$JournalEntriesTableReferences),
           JournalEntry,
-          PrefetchHooks Function({bool workspaceId, bool journalLinesRefs})
+          PrefetchHooks Function({
+            bool workspaceId,
+            bool journalLinesRefs,
+            bool receiptBreakdownsRefs,
+          })
         > {
   $$JournalEntriesTableTableManager(
     _$AppDatabase db,
@@ -11937,11 +12755,16 @@ class $$JournalEntriesTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({workspaceId = false, journalLinesRefs = false}) {
+              ({
+                workspaceId = false,
+                journalLinesRefs = false,
+                receiptBreakdownsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (journalLinesRefs) db.journalLines,
+                    if (receiptBreakdownsRefs) db.receiptBreakdowns,
                   ],
                   addJoins:
                       <
@@ -11995,6 +12818,26 @@ class $$JournalEntriesTableTableManager
                           referencedColumn: 'entry_id',
                           typedResults: items,
                         ),
+                      if (receiptBreakdownsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          JournalEntry,
+                          $JournalEntriesTable,
+                          ReceiptBreakdown,
+                          $ReceiptBreakdownsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$JournalEntriesTableReferences
+                              ._receiptBreakdownsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$JournalEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).receiptBreakdownsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'entry_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -12015,7 +12858,11 @@ typedef $$JournalEntriesTableProcessedTableManager =
       $$JournalEntriesTableUpdateCompanionBuilder,
       (JournalEntry, $$JournalEntriesTableReferences),
       JournalEntry,
-      PrefetchHooks Function({bool workspaceId, bool journalLinesRefs})
+      PrefetchHooks Function({
+        bool workspaceId,
+        bool journalLinesRefs,
+        bool receiptBreakdownsRefs,
+      })
     >;
 typedef $$JournalLinesTableCreateCompanionBuilder =
     JournalLinesCompanion Function({
@@ -15796,6 +16643,483 @@ typedef $$VaultDocumentsTableProcessedTableManager =
       VaultDocument,
       PrefetchHooks Function({bool workspaceId})
     >;
+typedef $$ReceiptBreakdownsTableCreateCompanionBuilder =
+    ReceiptBreakdownsCompanion Function({
+      required String entryId,
+      required String billType,
+      Value<String> invoiceNumber,
+      Value<int> subtotalPaise,
+      Value<int> taxPaise,
+      Value<int> chargesPaise,
+      Value<int> discountPaise,
+      Value<int> roundOffPaise,
+      required int grandTotalPaise,
+      Value<String> componentsJson,
+      Value<String> metaJson,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ReceiptBreakdownsTableUpdateCompanionBuilder =
+    ReceiptBreakdownsCompanion Function({
+      Value<String> entryId,
+      Value<String> billType,
+      Value<String> invoiceNumber,
+      Value<int> subtotalPaise,
+      Value<int> taxPaise,
+      Value<int> chargesPaise,
+      Value<int> discountPaise,
+      Value<int> roundOffPaise,
+      Value<int> grandTotalPaise,
+      Value<String> componentsJson,
+      Value<String> metaJson,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$ReceiptBreakdownsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ReceiptBreakdownsTable,
+          ReceiptBreakdown
+        > {
+  $$ReceiptBreakdownsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $JournalEntriesTable _entryIdTable(_$AppDatabase db) => db
+      .journalEntries
+      .createAlias('receipt_breakdowns__entry_id__journal_entries__id');
+
+  $$JournalEntriesTableProcessedTableManager get entryId {
+    final $_column = $_itemColumn<String>('entry_id')!;
+
+    final manager = $$JournalEntriesTableTableManager(
+      $_db,
+      $_db.journalEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_entryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReceiptBreakdownsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReceiptBreakdownsTable> {
+  $$ReceiptBreakdownsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get billType => $composableBuilder(
+    column: $table.billType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get subtotalPaise => $composableBuilder(
+    column: $table.subtotalPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get taxPaise => $composableBuilder(
+    column: $table.taxPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chargesPaise => $composableBuilder(
+    column: $table.chargesPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get roundOffPaise => $composableBuilder(
+    column: $table.roundOffPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get grandTotalPaise => $composableBuilder(
+    column: $table.grandTotalPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get componentsJson => $composableBuilder(
+    column: $table.componentsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metaJson => $composableBuilder(
+    column: $table.metaJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$JournalEntriesTableFilterComposer get entryId {
+    final $$JournalEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReceiptBreakdownsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReceiptBreakdownsTable> {
+  $$ReceiptBreakdownsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get billType => $composableBuilder(
+    column: $table.billType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get subtotalPaise => $composableBuilder(
+    column: $table.subtotalPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get taxPaise => $composableBuilder(
+    column: $table.taxPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chargesPaise => $composableBuilder(
+    column: $table.chargesPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get roundOffPaise => $composableBuilder(
+    column: $table.roundOffPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get grandTotalPaise => $composableBuilder(
+    column: $table.grandTotalPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get componentsJson => $composableBuilder(
+    column: $table.componentsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metaJson => $composableBuilder(
+    column: $table.metaJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$JournalEntriesTableOrderingComposer get entryId {
+    final $$JournalEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReceiptBreakdownsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReceiptBreakdownsTable> {
+  $$ReceiptBreakdownsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get billType =>
+      $composableBuilder(column: $table.billType, builder: (column) => column);
+
+  GeneratedColumn<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get subtotalPaise => $composableBuilder(
+    column: $table.subtotalPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get taxPaise =>
+      $composableBuilder(column: $table.taxPaise, builder: (column) => column);
+
+  GeneratedColumn<int> get chargesPaise => $composableBuilder(
+    column: $table.chargesPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get roundOffPaise => $composableBuilder(
+    column: $table.roundOffPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get grandTotalPaise => $composableBuilder(
+    column: $table.grandTotalPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get componentsJson => $composableBuilder(
+    column: $table.componentsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metaJson =>
+      $composableBuilder(column: $table.metaJson, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$JournalEntriesTableAnnotationComposer get entryId {
+    final $$JournalEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReceiptBreakdownsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReceiptBreakdownsTable,
+          ReceiptBreakdown,
+          $$ReceiptBreakdownsTableFilterComposer,
+          $$ReceiptBreakdownsTableOrderingComposer,
+          $$ReceiptBreakdownsTableAnnotationComposer,
+          $$ReceiptBreakdownsTableCreateCompanionBuilder,
+          $$ReceiptBreakdownsTableUpdateCompanionBuilder,
+          (ReceiptBreakdown, $$ReceiptBreakdownsTableReferences),
+          ReceiptBreakdown,
+          PrefetchHooks Function({bool entryId})
+        > {
+  $$ReceiptBreakdownsTableTableManager(
+    _$AppDatabase db,
+    $ReceiptBreakdownsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReceiptBreakdownsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReceiptBreakdownsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReceiptBreakdownsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> entryId = const Value.absent(),
+                Value<String> billType = const Value.absent(),
+                Value<String> invoiceNumber = const Value.absent(),
+                Value<int> subtotalPaise = const Value.absent(),
+                Value<int> taxPaise = const Value.absent(),
+                Value<int> chargesPaise = const Value.absent(),
+                Value<int> discountPaise = const Value.absent(),
+                Value<int> roundOffPaise = const Value.absent(),
+                Value<int> grandTotalPaise = const Value.absent(),
+                Value<String> componentsJson = const Value.absent(),
+                Value<String> metaJson = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReceiptBreakdownsCompanion(
+                entryId: entryId,
+                billType: billType,
+                invoiceNumber: invoiceNumber,
+                subtotalPaise: subtotalPaise,
+                taxPaise: taxPaise,
+                chargesPaise: chargesPaise,
+                discountPaise: discountPaise,
+                roundOffPaise: roundOffPaise,
+                grandTotalPaise: grandTotalPaise,
+                componentsJson: componentsJson,
+                metaJson: metaJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String entryId,
+                required String billType,
+                Value<String> invoiceNumber = const Value.absent(),
+                Value<int> subtotalPaise = const Value.absent(),
+                Value<int> taxPaise = const Value.absent(),
+                Value<int> chargesPaise = const Value.absent(),
+                Value<int> discountPaise = const Value.absent(),
+                Value<int> roundOffPaise = const Value.absent(),
+                required int grandTotalPaise,
+                Value<String> componentsJson = const Value.absent(),
+                Value<String> metaJson = const Value.absent(),
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ReceiptBreakdownsCompanion.insert(
+                entryId: entryId,
+                billType: billType,
+                invoiceNumber: invoiceNumber,
+                subtotalPaise: subtotalPaise,
+                taxPaise: taxPaise,
+                chargesPaise: chargesPaise,
+                discountPaise: discountPaise,
+                roundOffPaise: roundOffPaise,
+                grandTotalPaise: grandTotalPaise,
+                componentsJson: componentsJson,
+                metaJson: metaJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReceiptBreakdownsTable, ReceiptBreakdown>(table),
+                  $$ReceiptBreakdownsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({entryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (entryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.entryId,
+                        referencedTable: $$ReceiptBreakdownsTableReferences
+                            ._entryIdTable(db),
+                        referencedColumn: $$ReceiptBreakdownsTableReferences
+                            ._entryIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReceiptBreakdownsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReceiptBreakdownsTable,
+      ReceiptBreakdown,
+      $$ReceiptBreakdownsTableFilterComposer,
+      $$ReceiptBreakdownsTableOrderingComposer,
+      $$ReceiptBreakdownsTableAnnotationComposer,
+      $$ReceiptBreakdownsTableCreateCompanionBuilder,
+      $$ReceiptBreakdownsTableUpdateCompanionBuilder,
+      (ReceiptBreakdown, $$ReceiptBreakdownsTableReferences),
+      ReceiptBreakdown,
+      PrefetchHooks Function({bool entryId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15828,4 +17152,6 @@ class $AppDatabaseManager {
       $$WorkspaceInvitationsTableTableManager(_db, _db.workspaceInvitations);
   $$VaultDocumentsTableTableManager get vaultDocuments =>
       $$VaultDocumentsTableTableManager(_db, _db.vaultDocuments);
+  $$ReceiptBreakdownsTableTableManager get receiptBreakdowns =>
+      $$ReceiptBreakdownsTableTableManager(_db, _db.receiptBreakdowns);
 }

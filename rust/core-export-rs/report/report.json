@@ -1,0 +1,51 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-23T14:54:11Z",
+  "port": "99c7e0ce6f00c5a5",
+  "crate_name": "core-export-rs",
+  "unit": "AlphaExportFacade.java",
+  "language": "Java",
+  "language_id": "java",
+  "functions": [
+    "exportTransactionsCsv",
+    "exportReportPdf",
+    "exportReportXlsxXmlJson"
+  ],
+  "cases": 328,
+  "matched": 328,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "notes": [
+    "error messages not compared: 286 recorded errors checked by class only (`record --messages` compares the text too)"
+  ],
+  "speedup": 6.243789190526642,
+  "bench": [
+    {
+      "fn": "exportTransactionsCsv",
+      "cases": 65,
+      "original_ns": 119817.33727810651,
+      "rust_ns": 23253.4991324465,
+      "speedup": 5.152658384686749
+    },
+    {
+      "fn": "exportReportPdf",
+      "cases": 131,
+      "original_ns": 56292.91166848419,
+      "rust_ns": 10999.26959196002,
+      "speedup": 5.117877255198093
+    },
+    {
+      "fn": "exportReportXlsxXmlJson",
+      "cases": 132,
+      "original_ns": 196049.24242424243,
+      "rust_ns": 21239.372895622895,
+      "speedup": 9.230462847829425
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": null,
+  "end_state": null,
+  "machine": "x86_64, 16 cores, Windows",
+  "markdown": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-export-rs\\report\\REPORT.md",
+  "svg": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-export-rs\\report\\card.svg"
+}

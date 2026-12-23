@@ -1,0 +1,235 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-23T14:52:28Z",
+  "port": "35657a9a1e79f59f",
+  "crate_name": "core-common-rs",
+  "unit": "AlphaCommonFacade.java",
+  "language": "Java",
+  "language_id": "java",
+  "functions": [
+    "formatInr",
+    "formatInrCompact",
+    "groupIndianDigits",
+    "parseMoneyPaise",
+    "moneyPercentageOf",
+    "passesLuhn",
+    "containsBlockedCredential",
+    "inspectAndRedactJson",
+    "fyLabel",
+    "fyStartYear",
+    "fyQuarter",
+    "fyForEpochMillis",
+    "formatDisplayDate",
+    "formatShortDate",
+    "formatMonthYear",
+    "monthName",
+    "localDateStartMillis",
+    "localDateEndMillis",
+    "pinLockoutDurationMillis"
+  ],
+  "cases": 772,
+  "matched": 769,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "notes": [
+    "error messages not compared: 156 recorded errors checked by class only (`record --messages` compares the text too)"
+  ],
+  "speedup": 0.8259255282090475,
+  "bench": [
+    {
+      "fn": "formatInr",
+      "cases": 71,
+      "original_ns": 1310.0438053705777,
+      "rust_ns": 392.1009144638184,
+      "speedup": 3.3410883704823995
+    },
+    {
+      "fn": "formatInrCompact",
+      "cases": 70,
+      "original_ns": 1928.3314054366685,
+      "rust_ns": 434.4825338894682,
+      "speedup": 4.438225371626178
+    },
+    {
+      "fn": "groupIndianDigits",
+      "cases": 60,
+      "original_ns": 716.109201575367,
+      "rust_ns": 445.16314992877494,
+      "speedup": 1.608644385075321,
+      "failing": true
+    },
+    {
+      "fn": "parseMoneyPaise",
+      "cases": 62,
+      "original_ns": 7525.404165726746,
+      "rust_ns": 400.73612502504506,
+      "speedup": 18.778951274373945
+    },
+    {
+      "fn": "moneyPercentageOf",
+      "cases": 58,
+      "original_ns": 10.15427777249192,
+      "rust_ns": 19.283461847515017,
+      "speedup": 0.526579607582259
+    },
+    {
+      "fn": "passesLuhn",
+      "cases": 55,
+      "original_ns": 9.378844151824653,
+      "rust_ns": 139.6972141607384,
+      "speedup": 0.06713694477137652
+    },
+    {
+      "fn": "containsBlockedCredential",
+      "cases": 56,
+      "original_ns": 1021.3958903549982,
+      "rust_ns": 495.4851752021563,
+      "speedup": 2.0614055505056674
+    },
+    {
+      "fn": "inspectAndRedactJson",
+      "cases": 56,
+      "original_ns": 1929.6393841166937,
+      "rust_ns": 1181.9336768459866,
+      "speedup": 1.6326122369792986
+    },
+    {
+      "fn": "fyLabel",
+      "cases": 14,
+      "original_ns": 52.159068148815784,
+      "rust_ns": 207.64140365448506,
+      "speedup": 0.2511978210068758
+    },
+    {
+      "fn": "fyStartYear",
+      "cases": 45,
+      "original_ns": 2299.3251710064956,
+      "rust_ns": 2305.0040299366724,
+      "speedup": 0.9975362911056026
+    },
+    {
+      "fn": "fyQuarter",
+      "cases": 44,
+      "original_ns": 1343.6238680031172,
+      "rust_ns": 2272.5205579028666,
+      "speedup": 0.5912482786263741
+    },
+    {
+      "fn": "fyForEpochMillis",
+      "cases": 19,
+      "original_ns": 60.36049059750488,
+      "rust_ns": 240.30598022771292,
+      "speedup": 0.2511818080445086
+    },
+    {
+      "fn": "formatDisplayDate",
+      "cases": 18,
+      "original_ns": 119.84592669293679,
+      "rust_ns": 273.1099585968822,
+      "speedup": 0.43881932137755786
+    },
+    {
+      "fn": "formatShortDate",
+      "cases": 18,
+      "original_ns": 100.13528276701824,
+      "rust_ns": 174.56538170823885,
+      "speedup": 0.5736262355521331
+    },
+    {
+      "fn": "formatMonthYear",
+      "cases": 18,
+      "original_ns": 101.51510998632594,
+      "rust_ns": 210.32471643310387,
+      "speedup": 0.48265896518450296
+    },
+    {
+      "fn": "monthName",
+      "cases": 15,
+      "original_ns": 1166.289979299688,
+      "rust_ns": 1540.3789279112755,
+      "speedup": 0.757144854533394
+    },
+    {
+      "fn": "localDateStartMillis",
+      "cases": 45,
+      "original_ns": 1651.0690110615817,
+      "rust_ns": 2139.1990161480057,
+      "speedup": 0.7718164596179622
+    },
+    {
+      "fn": "localDateEndMillis",
+      "cases": 30,
+      "original_ns": 1712.7298407806882,
+      "rust_ns": 2425.536558748636,
+      "speedup": 0.7061241087474297
+    },
+    {
+      "fn": "pinLockoutDurationMillis",
+      "cases": 18,
+      "original_ns": 8.991965588826728,
+      "rust_ns": 17.37765571718505,
+      "speedup": 0.5174441095604412
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": null,
+  "differences": [
+    {
+      "id": "a128aeec",
+      "fn": "groupIndianDigits",
+      "channel": "return",
+      "path": "$",
+      "kind": "type",
+      "cases": 3,
+      "example": {
+        "fn": "groupIndianDigits",
+        "args": [
+          "emoji 👍🏽 mix"
+        ],
+        "expected": {
+          "ok": {
+            "$utf16": [
+              101,
+              44,
+              109,
+              111,
+              44,
+              106,
+              105,
+              44,
+              32,
+              55357,
+              44,
+              56397,
+              55356,
+              44,
+              57341,
+              32,
+              44,
+              109,
+              105,
+              120
+            ]
+          }
+        },
+        "actual": {
+          "ok": "e,mo,ji, �,��,� ,mix"
+        },
+        "from": {
+          "source": "generated"
+        },
+        "at": {
+          "channel": "return",
+          "path": "$",
+          "kind": "type",
+          "expected_type": "object",
+          "actual_type": "string"
+        }
+      }
+    }
+  ],
+  "end_state": null,
+  "machine": "x86_64, 16 cores, Windows",
+  "markdown": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-common-rs\\report\\REPORT.md",
+  "svg": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-common-rs\\report\\card.svg"
+}

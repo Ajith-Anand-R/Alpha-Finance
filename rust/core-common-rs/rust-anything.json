@@ -1,0 +1,524 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\facades\\common",
+  "unit": "AlphaCommonFacade.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "core-common-rs",
+  "exports": [
+    {
+      "name": "formatInr",
+      "file": "AlphaCommonFacade.java",
+      "line": 8,
+      "params": [
+        {
+          "name": "paise",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "showDecimals",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "showSign",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "masked",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "symbol",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.formatInr(long paise, boolean showDecimals, boolean showSign, boolean masked, String symbol)"
+    },
+    {
+      "name": "formatInrCompact",
+      "file": "AlphaCommonFacade.java",
+      "line": 12,
+      "params": [
+        {
+          "name": "paise",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "masked",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "symbol",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.formatInrCompact(long paise, boolean masked, String symbol)"
+    },
+    {
+      "name": "groupIndianDigits",
+      "file": "AlphaCommonFacade.java",
+      "line": 16,
+      "params": [
+        {
+          "name": "digits",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.groupIndianDigits(String digits)"
+    },
+    {
+      "name": "parseMoneyPaise",
+      "file": "AlphaCommonFacade.java",
+      "line": 20,
+      "params": [
+        {
+          "name": "raw",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.parseMoneyPaise(String raw)"
+    },
+    {
+      "name": "moneyPercentageOf",
+      "file": "AlphaCommonFacade.java",
+      "line": 24,
+      "params": [
+        {
+          "name": "paise",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "totalPaise",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "double",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.moneyPercentageOf(long paise, long totalPaise)"
+    },
+    {
+      "name": "passesLuhn",
+      "file": "AlphaCommonFacade.java",
+      "line": 28,
+      "params": [
+        {
+          "name": "digits",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.passesLuhn(String digits)"
+    },
+    {
+      "name": "containsBlockedCredential",
+      "file": "AlphaCommonFacade.java",
+      "line": 32,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.containsBlockedCredential(String input)"
+    },
+    {
+      "name": "inspectAndRedactJson",
+      "file": "AlphaCommonFacade.java",
+      "line": 36,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.inspectAndRedactJson(String input)"
+    },
+    {
+      "name": "fyLabel",
+      "file": "AlphaCommonFacade.java",
+      "line": 40,
+      "params": [
+        {
+          "name": "startYear",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.fyLabel(int startYear)"
+    },
+    {
+      "name": "fyStartYear",
+      "file": "AlphaCommonFacade.java",
+      "line": 44,
+      "params": [
+        {
+          "name": "year",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "month",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "startMonth",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.fyStartYear(int year, int month, int startMonth)"
+    },
+    {
+      "name": "fyQuarter",
+      "file": "AlphaCommonFacade.java",
+      "line": 48,
+      "params": [
+        {
+          "name": "year",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "month",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "startYear",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "startMonth",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.fyQuarter(int year, int month, int startYear, int startMonth)"
+    },
+    {
+      "name": "fyForEpochMillis",
+      "file": "AlphaCommonFacade.java",
+      "line": 52,
+      "params": [
+        {
+          "name": "epochMillis",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.fyForEpochMillis(long epochMillis)"
+    },
+    {
+      "name": "formatDisplayDate",
+      "file": "AlphaCommonFacade.java",
+      "line": 56,
+      "params": [
+        {
+          "name": "epochMillis",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.formatDisplayDate(long epochMillis)"
+    },
+    {
+      "name": "formatShortDate",
+      "file": "AlphaCommonFacade.java",
+      "line": 60,
+      "params": [
+        {
+          "name": "epochMillis",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.formatShortDate(long epochMillis)"
+    },
+    {
+      "name": "formatMonthYear",
+      "file": "AlphaCommonFacade.java",
+      "line": 64,
+      "params": [
+        {
+          "name": "epochMillis",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.formatMonthYear(long epochMillis)"
+    },
+    {
+      "name": "monthName",
+      "file": "AlphaCommonFacade.java",
+      "line": 68,
+      "params": [
+        {
+          "name": "month",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.monthName(int month)"
+    },
+    {
+      "name": "localDateStartMillis",
+      "file": "AlphaCommonFacade.java",
+      "line": 72,
+      "params": [
+        {
+          "name": "year",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "month",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "day",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "long",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.localDateStartMillis(int year, int month, int day)"
+    },
+    {
+      "name": "localDateEndMillis",
+      "file": "AlphaCommonFacade.java",
+      "line": 76,
+      "params": [
+        {
+          "name": "year",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "month",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "day",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "long",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.localDateEndMillis(int year, int month, int day)"
+    },
+    {
+      "name": "pinLockoutDurationMillis",
+      "file": "AlphaCommonFacade.java",
+      "line": 80,
+      "params": [
+        {
+          "name": "failedAttempts",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "long",
+      "prototype": "com.alphafinance.facade.AlphaCommonFacade.pinLockoutDurationMillis(int failedAttempts)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc"
+}

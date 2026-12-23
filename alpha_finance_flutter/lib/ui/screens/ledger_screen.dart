@@ -6,10 +6,13 @@ import '../../core/double_entry_engine.dart';
 import '../../core/money.dart';
 import '../../core/privacy_engine.dart';
 import '../../data/app_database.dart';
+import '../../data/repositories/bill_breakdown_repository.dart';
+import '../../domain/models/bill_models.dart';
 import '../../services/export_service.dart';
 import '../../state/app_controller.dart';
 import '../theme.dart';
 import '../widgets/alpha_components.dart';
+import '../widgets/bill_breakdown_sheet.dart';
 
 class LedgerScreen extends ConsumerStatefulWidget {
   const LedgerScreen({super.key});
@@ -22,6 +25,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
   String search = '';
   TransactionKind? filterKind;
   bool unReconciledOnly = false;
+  int _viewMode = 0; // 0 = List, 1 = By Bill Type, 2 = By Category
   PaymentMethod? paymentMethod;
   String? accountId;
   String? memberId;
@@ -33,6 +37,8 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
   Widget build(BuildContext context) {
     final snap = ref.watch(householdSnapshotProvider);
     final masked = ref.watch(privacyMaskedProvider);
+    final breakdowns = ref.watch(receiptBreakdownsProvider).value ?? const <String, BillBreakdown>{};
+    final grouper = ref.read(groupBillsUseCaseProvider);
     final projected = ProjectedLedgerResult(
       timelineEntries: snap.entries,
       aggregateEntries: snap.entries,
@@ -152,6 +158,24 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               ),
             ),
             const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SegmentedButton<int>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+                segments: const [
+                  ButtonSegment(value: 0, icon: Icon(Icons.list_rounded, size: 16), label: Text('List')),
+                  ButtonSegment(value: 1, icon: Icon(Icons.receipt_long_outlined, size: 16), label: Text('By Bill Type')),
+                  ButtonSegment(value: 2, icon: Icon(Icons.category_outlined, size: 16), label: Text('By Category')),
+                ],
+                selected: {_viewMode},
+                onSelectionChanged: (s) => setState(() => _viewMode = s.first),
+              ),
+            ),
+            const SizedBox(height: 6),
             Expanded(
               child: filtered.isEmpty
                   ? const Center(
@@ -164,48 +188,31 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                         ),
                       ),
                     )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                      itemCount: filtered.length,
-                      itemBuilder: (_, idx) {
-                        final e = filtered[idx];
-                        final dt = _fmt.format(DateTime.fromMillisecondsSinceEpoch(e.timestampMillis));
-                        final mem = e.memberId != null ? snap.memberNames[e.memberId] : null;
-                        final vis = snap.entryPrivacyMeta[e.id]?.visibility ?? VisibilityLevel.fullyShared;
-                        final isIn = e.kind == TransactionKind.income || e.kind == TransactionKind.refund;
-                        final col = isIn ? AlphaTheme.incomeTeal : (e.kind == TransactionKind.expense ? AlphaTheme.coral : AlphaTheme.indigo);
-                        return Card(
-                          child: ListTile(
-                            leading: AlphaIconBadge(
-                              icon: isIn ? Icons.south_west_rounded : (e.kind == TransactionKind.cashWithdrawal ? Icons.account_balance_wallet_rounded : Icons.north_east_rounded),
-                              color: col,
-                            ),
-                            title: Row(
-                              children: [
-                                Expanded(child: Text(e.merchant.isNotEmpty ? e.merchant : e.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                if (vis != VisibilityLevel.fullyShared)
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 4),
-                                    child: Icon(
-                                      vis == VisibilityLevel.privateOnly ? Icons.lock : (vis == VisibilityLevel.selective ? Icons.group_outlined : Icons.visibility_outlined),
-                                      size: 14,
-                                      color: vis == VisibilityLevel.privateOnly ? AlphaTheme.coral : AlphaTheme.gold,
-                                    ),
-                                  ),
-                                if (e.isSplit) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.call_split, size: 14, color: AlphaTheme.indigo)),
-                                if (e.reconciliationStatus == 'RECONCILED') const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.check_circle, size: 14, color: AlphaTheme.incomeTeal)),
-                              ],
-                            ),
-                            subtitle: Text(
-                              '${e.primaryCategory} • ${e.paymentMethod.displayName} • $dt${mem != null ? ' • $mem' : ''}${vis != VisibilityLevel.fullyShared ? ' • ${vis.displayName}' : ''}',
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            trailing: Text(masked ? '₹ ••••' : e.amount.formatIndian(), style: TextStyle(color: col, fontWeight: FontWeight.w800, fontSize: 14)),
-                            onTap: () => _showDetailSheet(context, ref, e, snap),
-                          ),
-                        );
-                      },
-                    ),
+                  : _viewMode == 0
+                      ? ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                          itemCount: filtered.length,
+                          itemBuilder: (_, idx) {
+                            final e = filtered[idx];
+                            final storedBd = breakdowns[e.id];
+                            final bd = storedBd == null
+                                ? null
+                                : BillBreakdownRepository.hydrateWithEntry(storedBd, e);
+                            return _buildEntryTile(context, ref, e, snap, bd, masked);
+                          },
+                        )
+                      : _buildGroupedList(
+                          context,
+                          ref,
+                          filtered,
+                          snap,
+                          breakdowns,
+                          _viewMode == 1
+                              ? grouper.groupEntriesByBillType(filtered, breakdowns)
+                              : grouper.groupEntriesByCategory(filtered, breakdowns),
+                          masked,
+                          isCategoryMode: _viewMode == 2,
+                        ),
             ),
           ],
         ),
@@ -323,18 +330,210 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       } else {
         await repository.reverseEntry(entry);
       }
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(refund ? 'Refund recorded.' : 'Posting reversed.')));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(refund ? 'Refund recorded.' : 'Posting reversed.')));
+      }
     } on StateError catch (error) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error.message)));
+      }
     } catch (_) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('The ledger change could not be saved.')));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('The ledger change could not be saved.')));
+      }
     }
   }
 
-  void _showDetailSheet(BuildContext context, WidgetRef ref, JournalEntryModel e, HouseholdSnapshot snap) {
+  Widget _buildEntryTile(
+    BuildContext context,
+    WidgetRef ref,
+    JournalEntryModel e,
+    HouseholdSnapshot snap,
+    BillBreakdown? bd,
+    bool masked,
+  ) {
+    final dt = _fmt.format(DateTime.fromMillisecondsSinceEpoch(e.timestampMillis));
+    final mem = e.memberId != null ? snap.memberNames[e.memberId] : null;
+    final vis = snap.entryPrivacyMeta[e.id]?.visibility ?? VisibilityLevel.fullyShared;
+    final isIn = e.kind == TransactionKind.income || e.kind == TransactionKind.refund;
+    final col = bd != null
+        ? billTypeColor(bd.billType)
+        : (isIn ? AlphaTheme.incomeTeal : (e.kind == TransactionKind.expense ? AlphaTheme.coral : AlphaTheme.indigo));
+    final icon = bd != null
+        ? billTypeIcon(bd.billType)
+        : (isIn ? Icons.south_west_rounded : (e.kind == TransactionKind.cashWithdrawal ? Icons.account_balance_wallet_rounded : Icons.north_east_rounded));
+
+    return Card(
+      child: ListTile(
+        leading: AlphaIconBadge(icon: icon, color: col),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                e.merchant.isNotEmpty ? e.merchant : e.title,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (vis != VisibilityLevel.fullyShared)
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Icon(
+                  vis == VisibilityLevel.privateOnly ? Icons.lock : (vis == VisibilityLevel.selective ? Icons.group_outlined : Icons.visibility_outlined),
+                  size: 14,
+                  color: vis == VisibilityLevel.privateOnly ? AlphaTheme.coral : AlphaTheme.gold,
+                ),
+              ),
+            if (e.isSplit)
+              const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.call_split, size: 14, color: AlphaTheme.indigo)),
+            if (e.reconciliationStatus == 'RECONCILED')
+              const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.check_circle, size: 14, color: AlphaTheme.incomeTeal)),
+          ],
+        ),
+        subtitle: Text(
+          [
+            if (bd != null) bd.billType.displayName else e.primaryCategory,
+            if (bd != null && bd.items.isNotEmpty) '${bd.items.length} item(s)',
+            e.paymentMethod.displayName,
+            dt,
+            ?mem,
+            if (vis != VisibilityLevel.fullyShared) vis.displayName,
+          ].join(' • '),
+          style: const TextStyle(fontSize: 12),
+        ),
+        trailing: Text(
+          masked ? '₹ ••••' : e.amount.formatIndian(),
+          style: TextStyle(color: isIn ? AlphaTheme.incomeTeal : (e.kind == TransactionKind.expense ? AlphaTheme.coral : AlphaTheme.indigo), fontWeight: FontWeight.w800, fontSize: 14),
+        ),
+        onTap: () => _showDetailSheet(context, ref, e, snap, bd),
+      ),
+    );
+  }
+
+  Widget _buildGroupedList(
+    BuildContext context,
+    WidgetRef ref,
+    List<JournalEntryModel> filtered,
+    HouseholdSnapshot snap,
+    Map<String, BillBreakdown> breakdowns,
+    List<BillGroupSummary> groups,
+    bool masked, {
+    required bool isCategoryMode,
+  }) {
+    if (groups.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: AlphaEmptyState(
+            icon: Icons.layers_clear_outlined,
+            title: 'No bills to group',
+            subtitle: 'Import or add expenses to view grouped totals.',
+          ),
+        ),
+      );
+    }
+    final byId = {for (final e in filtered) e.id: e};
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+      itemCount: groups.length,
+      itemBuilder: (_, idx) {
+        final g = groups[idx];
+        final tint = g.billType != null ? billTypeColor(g.billType!) : AlphaTheme.indigo;
+        final ico = g.billType != null ? billTypeIcon(g.billType!) : Icons.category_outlined;
+        final childEntries = g.itemIds.map((id) => byId[id]).whereType<JournalEntryModel>().toList();
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: ExpansionTile(
+            leading: AlphaIconBadge(icon: ico, color: tint, size: 38, iconSize: 19, radius: 11),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(g.label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                ),
+                Text(
+                  masked ? '₹ ••••' : g.total.formatIndian(),
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: tint),
+                ),
+              ],
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    '${g.billCount} bill(s)',
+                    if (g.itemCount > 0) '${g.itemCount} component(s)',
+                    '${g.sharePercent.toStringAsFixed(0)}%',
+                  ].join(' • '),
+                  style: const TextStyle(fontSize: 11.5),
+                ),
+                const SizedBox(height: 5),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (g.sharePercent / 100.0).clamp(0.0, 1.0),
+                    minHeight: 4,
+                    color: tint,
+                  ),
+                ),
+              ],
+            ),
+            children: [
+              for (final e in childEntries)
+                Builder(builder: (_) {
+                  final rawBd = breakdowns[e.id];
+                  final bd = rawBd == null ? null : BillBreakdownRepository.hydrateWithEntry(rawBd, e);
+                  final catShare = (isCategoryMode && bd != null)
+                      ? bd.allocatedCategoryTotals[g.category]
+                      : null;
+                  return ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.fromLTRB(20, 0, 16, 0),
+                    title: Text(e.merchant.isNotEmpty ? e.merchant : e.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    subtitle: Text(
+                      [
+                        _fmt.format(DateTime.fromMillisecondsSinceEpoch(e.timestampMillis)),
+                        if (bd != null && bd.items.isNotEmpty) '${bd.items.length} item(s)',
+                        if (catShare != null && catShare != e.amount) 'of ${masked ? "₹ ••••" : e.amount.formatIndian()}',
+                      ].join(' • '),
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                    trailing: Text(
+                      masked ? '₹ ••••' : (catShare ?? e.amount).formatIndian(),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                    ),
+                    onTap: () => bd != null
+                        ? showBillBreakdownSheet(
+                            context,
+                            breakdown: bd,
+                            masked: masked,
+                            subtitle: e.referenceId.isNotEmpty ? 'Ref ${e.referenceId}' : null,
+                            onChanged: snap.ownsRecord(snap.entryPrivacyMeta[e.id] ?? PrivacyMeta(ownerMemberId: e.memberId ?? ''), e.workspaceId)
+                                ? (updated) => ref.read(billBreakdownRepositoryProvider).saveBreakdown(e.id, updated)
+                                : null,
+                          )
+                        : _showDetailSheet(context, ref, e, snap, bd),
+                  );
+                }),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showDetailSheet(
+    BuildContext context,
+    WidgetRef ref,
+    JournalEntryModel e,
+    HouseholdSnapshot snap,
+    BillBreakdown? breakdown,
+  ) {
     final merchCtrl = TextEditingController(text: e.merchant.isNotEmpty ? e.merchant : e.title);
     final amtCtrl = TextEditingController(text: e.amount.rupees.toStringAsFixed(2));
     final noteCtrl = TextEditingController(text: e.notes);
@@ -414,6 +613,43 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                     ],
                   ),
                 ],
+                const SizedBox(height: 8),
+              ],
+              if (breakdown != null) ...[
+                Card(
+                  color: billTypeColor(breakdown.billType).withValues(alpha: 0.08),
+                  child: ListTile(
+                    leading: AlphaIconBadge(
+                      icon: billTypeIcon(breakdown.billType),
+                      color: billTypeColor(breakdown.billType),
+                    ),
+                    title: Text(
+                      '${breakdown.billType.displayName} • ${breakdown.components.length} component(s)',
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                    ),
+                    subtitle: Text(
+                      [
+                        if (breakdown.items.isNotEmpty) '${breakdown.items.length} item(s)',
+                        if (breakdown.taxTotal.isPositive) 'Tax ${breakdown.taxTotal.formatIndian(showDecimals: true)}',
+                        if (breakdown.discountTotal.isPositive) 'Disc -${breakdown.discountTotal.formatIndian(showDecimals: true)}',
+                      ].join(' • '),
+                      style: const TextStyle(fontSize: 11.5),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      showBillBreakdownSheet(
+                        context,
+                        breakdown: breakdown,
+                        masked: ref.read(privacyMaskedProvider),
+                        subtitle: e.referenceId.isNotEmpty ? 'Ref ${e.referenceId}' : null,
+                        onChanged: isOwner
+                            ? (updated) => ref.read(billBreakdownRepositoryProvider).saveBreakdown(e.id, updated)
+                            : null,
+                      );
+                    },
+                  ),
+                ),
                 const SizedBox(height: 8),
               ],
               Container(

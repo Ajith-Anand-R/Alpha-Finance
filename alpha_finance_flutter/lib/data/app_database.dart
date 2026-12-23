@@ -235,6 +235,24 @@ class VaultDocuments extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+class ReceiptBreakdowns extends Table {
+  TextColumn get entryId => text().references(JournalEntries, #id, onDelete: KeyAction.cascade)();
+  TextColumn get billType => text()(); // BillType.name
+  TextColumn get invoiceNumber => text().withDefault(const Constant(''))();
+  IntColumn get subtotalPaise => integer().withDefault(const Constant(0))();
+  IntColumn get taxPaise => integer().withDefault(const Constant(0))();
+  IntColumn get chargesPaise => integer().withDefault(const Constant(0))();
+  IntColumn get discountPaise => integer().withDefault(const Constant(0))();
+  IntColumn get roundOffPaise => integer().withDefault(const Constant(0))();
+  IntColumn get grandTotalPaise => integer()();
+  TextColumn get componentsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get metaJson => text().withDefault(const Constant('{}'))();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {entryId};
+}
+
 @DriftDatabase(tables: [
   Workspaces,
   FamilyMembers,
@@ -250,12 +268,13 @@ class VaultDocuments extends Table {
   ImportBatches,
   WorkspaceInvitations,
   VaultDocuments,
+  ReceiptBreakdowns,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -288,6 +307,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 5) {
             await m.addColumn(familyMembers, familyMembers.authUserId);
+          }
+          if (from < 6) {
+            await m.createTable(receiptBreakdowns);
           }
         },
         beforeOpen: (details) async {

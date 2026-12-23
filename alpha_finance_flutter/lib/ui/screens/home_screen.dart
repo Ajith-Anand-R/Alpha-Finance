@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/domain.dart';
 import '../../core/money.dart';
+import '../../data/repositories/bill_breakdown_repository.dart';
+import '../../domain/models/bill_models.dart';
 import '../../state/app_controller.dart';
 import '../theme.dart';
 import '../labels.dart';
 import '../widgets/alpha_components.dart';
+import '../widgets/bill_breakdown_sheet.dart';
 import '../widgets/quick_add_sheet.dart';
 import '../widgets/reporting_period_picker.dart';
 
@@ -29,6 +32,7 @@ class HomeScreen extends ConsumerWidget {
     final combined = ref.watch(combinedViewProvider);
     final masked = ref.watch(privacyMaskedProvider);
     final snap = ref.watch(householdSnapshotProvider);
+    final breakdowns = ref.watch(receiptBreakdownsProvider).value ?? const <String, BillBreakdown>{};
     final workspaces = snap.availableWorkspaces;
     final periodSummary = ref.watch(reportingSummaryProvider);
     final isSignedIn = ref.watch(supabaseProvider).currentUser != null;
@@ -368,21 +372,45 @@ class HomeScreen extends ConsumerWidget {
             else
               for (final e in snap.entries.take(5))
                 Builder(builder: (_) {
+                  final rawBd = breakdowns[e.id];
+                  final bd = rawBd == null
+                      ? null
+                      : BillBreakdownRepository.hydrateWithEntry(rawBd, e);
                   final isIncome = e.kind == TransactionKind.income || e.kind == TransactionKind.refund;
                   final isCash = e.kind == TransactionKind.cashWithdrawal || e.kind == TransactionKind.cashDeposit;
-                  final tint = isIncome ? AlphaTheme.incomeTeal : (isCash ? AlphaTheme.indigo : (e.kind == TransactionKind.expense ? AlphaTheme.coral : AlphaTheme.slate));
+                  final tint = bd != null
+                      ? billTypeColor(bd.billType)
+                      : (isIncome ? AlphaTheme.incomeTeal : (isCash ? AlphaTheme.indigo : (e.kind == TransactionKind.expense ? AlphaTheme.coral : AlphaTheme.slate)));
+                  final amountColor = isIncome ? AlphaTheme.incomeTeal : (isCash ? AlphaTheme.indigo : (e.kind == TransactionKind.expense ? AlphaTheme.coral : AlphaTheme.slate));
                   return Card(
                     child: ListTile(
                       leading: AlphaIconBadge(
-                        icon: isIncome ? Icons.south_west_rounded : (isCash ? Icons.account_balance_wallet_rounded : Icons.north_east_rounded),
+                        icon: bd != null
+                            ? billTypeIcon(bd.billType)
+                            : (isIncome ? Icons.south_west_rounded : (isCash ? Icons.account_balance_wallet_rounded : Icons.north_east_rounded)),
                         color: tint,
                       ),
                       title: Text(e.merchant.isNotEmpty ? e.merchant : e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                      subtitle: Text('${e.primaryCategory} • ${e.paymentMethod.displayName}', style: const TextStyle(fontSize: 12)),
+                      subtitle: Text(
+                        [
+                          if (bd != null) bd.billType.displayName else e.primaryCategory,
+                          if (bd != null && bd.items.isNotEmpty) '${bd.items.length} item(s)',
+                          e.paymentMethod.displayName,
+                        ].join(' • '),
+                        style: const TextStyle(fontSize: 12),
+                      ),
                       trailing: Text(
                         masked ? '₹ ••••' : '${isIncome ? '+' : (e.kind == TransactionKind.expense ? '-' : '')}${e.amount.formatIndian()}',
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: tint),
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: amountColor),
                       ),
+                      onTap: bd != null
+                          ? () => showBillBreakdownSheet(
+                                context,
+                                breakdown: bd,
+                                masked: masked,
+                                subtitle: e.referenceId.isNotEmpty ? 'Ref ${e.referenceId}' : null,
+                              )
+                          : onOpenLedger,
                     ),
                   );
                 }),

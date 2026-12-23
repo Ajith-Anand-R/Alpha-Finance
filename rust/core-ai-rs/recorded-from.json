@@ -1,0 +1,46 @@
+{
+  "unit": "AlphaAiFacade.java",
+  "files": 1,
+  "fingerprint": "f27fadb6c9b6b468",
+  "file_sha256": {
+    "AlphaAiFacade.java": "94a2c7c694baedb5e9804ca1f363165e15090c1d83981023e81969d416d65a21"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 338,
+  "cases_hash": "27556656a54af440",
+  "generated": 338,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "java",
+    "version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "c:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-ai-rs",
+      "--count",
+      "30",
+      "--inputs",
+      "C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\ai.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

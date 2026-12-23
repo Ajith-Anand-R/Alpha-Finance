@@ -32,6 +32,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   bool _obscurePass = true;
   bool _busy = false;
   bool _googleBusy = false;
+  bool _finalizingOAuth = false;
   String? _error;
   String? _info;
 
@@ -55,6 +56,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (!ok) {
         throw StateError('Unable to reach cloud service. Check your internet or continue offline.');
       }
+    }
+    if (mounted && !ref.read(supabaseReadyProvider)) {
+      ref.read(supabaseReadyProvider.notifier).set(true);
     }
   }
 
@@ -223,8 +227,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     // Automatically finalize onboarding transition when OAuth deep link completes
     ref.listen<AsyncValue<String?>>(authSessionChangesProvider, (prev, next) async {
-      final userId = next.value;
-      if (userId != null && prev?.value != userId) {
+      final userId = next.value ?? ref.read(supabaseProvider).currentUser?.id;
+      if (userId != null && !_finalizingOAuth) {
+        _finalizingOAuth = true;
+        if (mounted) {
+          setState(() {
+            _googleBusy = true;
+            _error = null;
+            _info = 'Signed in with Google! Setting up your workspace…';
+          });
+        }
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('af_auth_choice_done', true);
         try {

@@ -1,0 +1,223 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\facades\\ledger",
+  "unit": "AlphaLedgerFacade.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "core-ledger-rs",
+  "exports": [
+    {
+      "name": "computeAuditHash",
+      "file": "AlphaLedgerFacade.java",
+      "line": 8,
+      "params": [
+        {
+          "name": "previousHash",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "entryId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "action",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "actorMemberId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "summary",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "timestampMillis",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaLedgerFacade.computeAuditHash(String previousHash, String entryId, String action, String actorMemberId, String summary, long timestampMillis)"
+    },
+    {
+      "name": "computeEntryFingerprint",
+      "file": "AlphaLedgerFacade.java",
+      "line": 19,
+      "params": [
+        {
+          "name": "timestampMillis",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "amountPaise",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "merchant",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "referenceId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaLedgerFacade.computeEntryFingerprint(long timestampMillis, long amountPaise, String merchant, String referenceId)"
+    },
+    {
+      "name": "verifyAuditChainJson",
+      "file": "AlphaLedgerFacade.java",
+      "line": 28,
+      "params": [
+        {
+          "name": "recordsJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "com.alphafinance.facade.AlphaLedgerFacade.verifyAuditChainJson(String recordsJson)"
+    },
+    {
+      "name": "validateEntryJson",
+      "file": "AlphaLedgerFacade.java",
+      "line": 32,
+      "params": [
+        {
+          "name": "entryJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "com.alphafinance.facade.AlphaLedgerFacade.validateEntryJson(String entryJson)"
+    },
+    {
+      "name": "computeAccountBalancesJson",
+      "file": "AlphaLedgerFacade.java",
+      "line": 36,
+      "params": [
+        {
+          "name": "accountsJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "entriesJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaLedgerFacade.computeAccountBalancesJson(String accountsJson, String entriesJson)"
+    },
+    {
+      "name": "summarizeLedgerJson",
+      "file": "AlphaLedgerFacade.java",
+      "line": 40,
+      "params": [
+        {
+          "name": "accountsJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "entriesJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "periodStartMillis",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "periodEndMillis",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaLedgerFacade.summarizeLedgerJson(String accountsJson, String entriesJson, long periodStartMillis, long periodEndMillis)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc"
+}

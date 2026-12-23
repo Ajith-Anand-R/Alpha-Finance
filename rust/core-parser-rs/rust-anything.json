@@ -1,0 +1,230 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\facades\\parser",
+  "unit": "AlphaParserFacade.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "core-parser-rs",
+  "exports": [
+    {
+      "name": "merchantSimilarity",
+      "file": "AlphaParserFacade.java",
+      "line": 8,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "b",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "double",
+      "prototype": "com.alphafinance.facade.AlphaParserFacade.merchantSimilarity(String a, String b)"
+    },
+    {
+      "name": "detectOcrSource",
+      "file": "AlphaParserFacade.java",
+      "line": 12,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaParserFacade.detectOcrSource(String text)"
+    },
+    {
+      "name": "parseIndianDate",
+      "file": "AlphaParserFacade.java",
+      "line": 16,
+      "params": [
+        {
+          "name": "raw",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaParserFacade.parseIndianDate(String raw)"
+    },
+    {
+      "name": "extractFirstIndianDate",
+      "file": "AlphaParserFacade.java",
+      "line": 20,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaParserFacade.extractFirstIndianDate(String text)"
+    },
+    {
+      "name": "parseCsvRowsJson",
+      "file": "AlphaParserFacade.java",
+      "line": 24,
+      "params": [
+        {
+          "name": "csv",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaParserFacade.parseCsvRowsJson(String csv)"
+    },
+    {
+      "name": "parseCsvStatementJson",
+      "file": "AlphaParserFacade.java",
+      "line": 28,
+      "params": [
+        {
+          "name": "csv",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "sourceName",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "learnedMappingsJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaParserFacade.parseCsvStatementJson(String csv, String sourceName, String learnedMappingsJson)"
+    },
+    {
+      "name": "parseUpiReceiptOcrJson",
+      "file": "AlphaParserFacade.java",
+      "line": 32,
+      "params": [
+        {
+          "name": "rawText",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "sourceHint",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "learnedMappingsJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "fallbackDateIso",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaParserFacade.parseUpiReceiptOcrJson(String rawText, String sourceHint, String learnedMappingsJson, String fallbackDateIso)"
+    },
+    {
+      "name": "reconcileAgainstLedgerJson",
+      "file": "AlphaParserFacade.java",
+      "line": 41,
+      "params": [
+        {
+          "name": "candidatesJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "existingEntriesJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaParserFacade.reconcileAgainstLedgerJson(String candidatesJson, String existingEntriesJson)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc"
+}

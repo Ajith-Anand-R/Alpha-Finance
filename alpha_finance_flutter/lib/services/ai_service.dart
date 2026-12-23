@@ -100,7 +100,12 @@ class AiCategorizer {
     for (final entry in rules.entries) {
       var score = 0;
       for (final kw in entry.value) {
-        if (lower.contains(kw)) score += kw.length >= 5 ? 3 : 2;
+        final matched = kw.length <= 4 && RegExp(r'^[a-z0-9]+$').hasMatch(kw)
+            ? RegExp('\\b${RegExp.escape(kw)}\\b').hasMatch(lower)
+            : lower.contains(kw);
+        if (matched) {
+          score += kw.length >= 5 ? 3 : 2;
+        }
       }
       if (score > bestScore) {
         bestScore = score;

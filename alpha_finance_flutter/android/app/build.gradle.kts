@@ -43,6 +43,20 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("main") {
+            jniLibs.srcDirs(
+                "src/main/jniLibs",
+                "../../../rust/alpha-engine/jniLibs",
+                "../../../rust/core-common-rs/jniLibs",
+                "../../../rust/core-ledger-rs/jniLibs",
+                "../../../rust/core-parser-rs/jniLibs",
+                "../../../rust/core-ai-rs/jniLibs",
+                "../../../rust/core-export-rs/jniLibs",
+            )
+        }
+    }
+
     buildTypes {
         release {
             // Uses real production keystore when android/key.properties is present;

@@ -11,6 +11,7 @@ import '../core/sensitive_data_guard.dart';
 import '../services/ai_service.dart';
 import '../services/statement_parser.dart';
 import 'app_database.dart';
+import 'repositories/bill_breakdown_repository.dart';
 
 class FinanceRepository {
   final AppDatabase db;
@@ -529,7 +530,7 @@ class FinanceRepository {
     });
   }
 
-  Future<void> addExpense({
+  Future<String> addExpense({
     required String workspaceId,
     required Money amount,
     required String fromAccountId,
@@ -582,6 +583,7 @@ class FinanceRepository {
             normalizedMerchant: key, category: category, updatedAt: DateTime.now().millisecondsSinceEpoch,
           ));
     }
+    return id;
   }
 
   Future<void> addIncome({
@@ -720,13 +722,17 @@ class FinanceRepository {
     });
   }
 
-  Future<void> addSplitExpense({
+  Future<String> addSplitExpense({
     required String workspaceId,
     required String fromAccountId,
     required String merchant,
     required PaymentMethod method,
     required List<({String category, Money amount, String? memberId})> splits,
+    int? timestampMillis,
+    String referenceId = '',
     String notes = '',
+    String importSource = 'manual',
+    double confidence = 1.0,
     String? ownerMemberId,
     VisibilityLevel visibility = VisibilityLevel.fullyShared,
     Set<String> sharedWithMemberIds = const {},
@@ -761,13 +767,16 @@ class FinanceRepository {
     final entry = JournalEntryModel(
       id: id,
       workspaceId: workspaceId,
-      timestampMillis: DateTime.now().millisecondsSinceEpoch,
+      timestampMillis: timestampMillis ?? DateTime.now().millisecondsSinceEpoch,
       kind: TransactionKind.expense,
       title: merchant,
       merchant: merchant,
       paymentMethod: method,
+      referenceId: referenceId,
       notes: notes,
       memberId: ownerMemberId,
+      importSource: importSource,
+      confidenceScore: confidence,
       lines: [...debitLines, creditLine],
     );
     await _saveBalanced(
@@ -778,6 +787,7 @@ class FinanceRepository {
       visibility: visibility,
       sharedWithMemberIds: sharedWithMemberIds,
     );
+    return id;
   }
 
   Future<void> recordRefund({
@@ -969,6 +979,7 @@ class FinanceRepository {
     final invitesRaw = (decoded['invitations'] as List? ?? []).cast<Map<String, dynamic>>();
     final learnRaw = (decoded['merchant_learnings'] as List? ?? []).cast<Map<String, dynamic>>();
     final batchRaw = (decoded['import_batches'] as List? ?? []).cast<Map<String, dynamic>>();
+    final breakdownsRaw = (decoded['receipt_breakdowns'] as List? ?? []).cast<Map<String, dynamic>>();
 
     // Validate double-entry balance for every restored entry before wiping live DB!
     final linesByEntry = <String, List<Map<String, dynamic>>>{};
@@ -1024,6 +1035,9 @@ class FinanceRepository {
       }
       for (final ib in batchRaw) {
         await db.into(db.importBatches).insert(ImportBatche.fromJson(ib));
+      }
+      for (final rb in breakdownsRaw) {
+        await db.into(db.receiptBreakdowns).insertOnConflictUpdate(ReceiptBreakdown.fromJson(rb));
       }
     });
   }
@@ -1126,7 +1140,41 @@ class FinanceRepository {
         } else if (item.isCredit) {
           await addIncome(workspaceId: wsId, amount: item.amount, toAccountId: targetBankId, category: item.category, source: item.merchant, method: item.paymentMethod, timestampMillis: item.dateMillis, referenceId: item.referenceId, notes: item.description, memberId: memberId, importSource: source, ownerMemberId: memberId, visibility: visibility, sharedWithMemberIds: sharedWithMemberIds);
         } else {
-          await addExpense(workspaceId: wsId, amount: item.amount, fromAccountId: targetBankId, category: item.category, merchant: item.merchant, method: item.paymentMethod, timestampMillis: item.dateMillis, referenceId: item.referenceId, notes: item.description, memberId: memberId, importSource: source, confidence: item.confidence, ownerMemberId: memberId, visibility: visibility, sharedWithMemberIds: sharedWithMemberIds);
+          final bd = item.billBreakdown;
+          final String createdEntryId;
+          if (bd != null && item.splitByCategory && bd.supportsMultiCategorySplit) {
+            final allocs = bd.allocatedCategoryTotals;
+            final splitParts = allocs.entries
+                .where((e) => e.value.isPositive)
+                .map((e) => (category: e.key, amount: e.value, memberId: memberId))
+                .toList();
+            if (splitParts.length >= 2) {
+              createdEntryId = await addSplitExpense(
+                workspaceId: wsId,
+                fromAccountId: targetBankId,
+                merchant: item.merchant,
+                method: item.paymentMethod,
+                splits: splitParts,
+                timestampMillis: item.dateMillis,
+                referenceId: item.referenceId,
+                notes: item.description,
+                importSource: source,
+                confidence: item.confidence,
+                ownerMemberId: memberId,
+                visibility: visibility,
+                sharedWithMemberIds: sharedWithMemberIds,
+              );
+            } else {
+              createdEntryId = await addExpense(workspaceId: wsId, amount: item.amount, fromAccountId: targetBankId, category: item.category, merchant: item.merchant, method: item.paymentMethod, timestampMillis: item.dateMillis, referenceId: item.referenceId, notes: item.description, memberId: memberId, importSource: source, confidence: item.confidence, ownerMemberId: memberId, visibility: visibility, sharedWithMemberIds: sharedWithMemberIds);
+            }
+          } else {
+            createdEntryId = await addExpense(workspaceId: wsId, amount: item.amount, fromAccountId: targetBankId, category: item.category, merchant: item.merchant, method: item.paymentMethod, timestampMillis: item.dateMillis, referenceId: item.referenceId, notes: item.description, memberId: memberId, importSource: source, confidence: item.confidence, ownerMemberId: memberId, visibility: visibility, sharedWithMemberIds: sharedWithMemberIds);
+          }
+          if (bd != null) {
+            await db.into(db.receiptBreakdowns).insertOnConflictUpdate(
+                  BillBreakdownRepository.toCompanion(createdEntryId, bd),
+                );
+          }
         }
         count++;
       }
@@ -1282,7 +1330,7 @@ class FinanceRepository {
 
   Future<String> exportDatabaseJson() async {
     final data = {
-      'schema': 1,
+      'schema': 2,
       'exported_at': DateTime.now().millisecondsSinceEpoch,
       'workspaces': (await db.select(db.workspaces).get()).map((e) => e.toJson()).toList(),
       'members': (await db.select(db.familyMembers).get()).map((e) => e.toJson()).toList(),
@@ -1297,6 +1345,7 @@ class FinanceRepository {
       'invitations': (await db.select(db.workspaceInvitations).get()).map((e) => e.toJson()).toList(),
       'merchant_learnings': (await db.select(db.merchantLearnings).get()).map((e) => e.toJson()).toList(),
       'import_batches': (await db.select(db.importBatches).get()).map((e) => e.toJson()).toList(),
+      'receipt_breakdowns': (await db.select(db.receiptBreakdowns).get()).map((e) => e.toJson()).toList(),
     };
     return jsonEncode(data);
   }

@@ -1,0 +1,67 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-23T14:53:44Z",
+  "port": "6f1a4f3184c72415",
+  "crate_name": "core-ai-rs",
+  "unit": "AlphaAiFacade.java",
+  "language": "Java",
+  "language_id": "java",
+  "functions": [
+    "normalizeMerchantKey",
+    "detectTransactionKind",
+    "categorizeJson",
+    "detectAnomaliesJson",
+    "detectRecurringJson"
+  ],
+  "cases": 338,
+  "matched": 338,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "notes": [
+    "error messages not compared: 179 recorded errors checked by class only (`record --messages` compares the text too)"
+  ],
+  "speedup": 8.290448822822034,
+  "bench": [
+    {
+      "fn": "normalizeMerchantKey",
+      "cases": 45,
+      "original_ns": 18271.08378870674,
+      "rust_ns": 944.0479561974889,
+      "speedup": 19.35397843802391
+    },
+    {
+      "fn": "detectTransactionKind",
+      "cases": 52,
+      "original_ns": 6234.596683705274,
+      "rust_ns": 850.9543056501021,
+      "speedup": 7.326593969040722
+    },
+    {
+      "fn": "categorizeJson",
+      "cases": 74,
+      "original_ns": 17940.988007875425,
+      "rust_ns": 4595.610976001469,
+      "speedup": 3.9039396723448183
+    },
+    {
+      "fn": "detectAnomaliesJson",
+      "cases": 72,
+      "original_ns": 121465.45893719807,
+      "rust_ns": 9886.694345591142,
+      "speedup": 12.285750392532787
+    },
+    {
+      "fn": "detectRecurringJson",
+      "cases": 95,
+      "original_ns": 52680.73684210526,
+      "rust_ns": 9148.266119845068,
+      "speedup": 5.7585487951456145
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": null,
+  "end_state": null,
+  "machine": "x86_64, 16 cores, Windows",
+  "markdown": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-ai-rs\\report\\REPORT.md",
+  "svg": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-ai-rs\\report\\card.svg"
+}

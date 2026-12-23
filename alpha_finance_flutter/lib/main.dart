@@ -25,7 +25,8 @@ Future<void> main() async {
   // Privacy-safe global error handlers (never emit raw financial values/PII)
   FlutterError.onError = (details) {
     final safeMsg = SensitiveDataGuard.redact(details.exceptionAsString());
-    debugPrint('AlphaFinance[UI]: $safeMsg');
+    final firstFrame = details.stack?.toString().split('\n').take(3).join(' | ') ?? '';
+    debugPrint('AlphaFinance[UI]: $safeMsg${firstFrame.isNotEmpty ? ' :: ${SensitiveDataGuard.redact(firstFrame)}' : ''}');
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     debugPrint('AlphaFinance[ASYNC]: ${SensitiveDataGuard.redact(error.toString())}');
@@ -124,10 +125,13 @@ class _AlphaFinanceAppState extends ConsumerState<AlphaFinanceApp> with WidgetsB
       // Safe fallback if keystore channel is unavailable during startup
     }
     try {
-      await ref.read(supabaseProvider).initialize(
+      final ready = await ref.read(supabaseProvider).initialize(
             savedUrl?.isNotEmpty == true ? savedUrl : SupabaseConfig.url,
             savedKey?.isNotEmpty == true ? savedKey : SupabaseConfig.publishableKey,
           );
+      if (ready && mounted) {
+        ref.read(supabaseReadyProvider.notifier).set(true);
+      }
       if (ref.read(supabaseProvider).currentUser != null) {
         ref.read(authChoiceDoneProvider.notifier).set(true);
       }

@@ -1,0 +1,46 @@
+{
+  "unit": "AlphaExportFacade.java",
+  "files": 1,
+  "fingerprint": "3927af07768500a5",
+  "file_sha256": {
+    "AlphaExportFacade.java": "c234765fb7cfccf35790c05f17f72ba6df51edf0addbad32afed3778a9be3d9b"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 328,
+  "cases_hash": "9da5f2b103c07bae",
+  "generated": 328,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "java",
+    "version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "c:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-export-rs",
+      "--count",
+      "15",
+      "--inputs",
+      "C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\export.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

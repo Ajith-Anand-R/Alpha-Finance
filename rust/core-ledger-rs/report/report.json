@@ -1,0 +1,75 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-23T14:52:52Z",
+  "port": "03d3055fcf91b960",
+  "crate_name": "core-ledger-rs",
+  "unit": "AlphaLedgerFacade.java",
+  "language": "Java",
+  "language_id": "java",
+  "functions": [
+    "computeAuditHash",
+    "computeEntryFingerprint",
+    "verifyAuditChainJson",
+    "validateEntryJson",
+    "computeAccountBalancesJson",
+    "summarizeLedgerJson"
+  ],
+  "cases": 458,
+  "matched": 458,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "notes": [
+    "error messages not compared: 212 recorded errors checked by class only (`record --messages` compares the text too)"
+  ],
+  "speedup": 20.635255219629055,
+  "bench": [
+    {
+      "fn": "computeAuditHash",
+      "cases": 113,
+      "original_ns": 86127.81289506954,
+      "rust_ns": 2780.047512538031,
+      "speedup": 30.980698173909833
+    },
+    {
+      "fn": "computeEntryFingerprint",
+      "cases": 72,
+      "original_ns": 128745.95959595959,
+      "rust_ns": 2089.5843776106935,
+      "speedup": 61.61319015180061
+    },
+    {
+      "fn": "verifyAuditChainJson",
+      "cases": 51,
+      "original_ns": 113974.06162464985,
+      "rust_ns": 4190.480978716273,
+      "speedup": 27.198324536856646
+    },
+    {
+      "fn": "validateEntryJson",
+      "cases": 56,
+      "original_ns": 30047.554021608645,
+      "rust_ns": 4594.473007712082,
+      "speedup": 6.539934824118485
+    },
+    {
+      "fn": "computeAccountBalancesJson",
+      "cases": 75,
+      "original_ns": 215178.2564102564,
+      "rust_ns": 12427.193798449613,
+      "speedup": 17.315112317400374
+    },
+    {
+      "fn": "summarizeLedgerJson",
+      "cases": 91,
+      "original_ns": 137567.78846153847,
+      "rust_ns": 10475.227629513343,
+      "speedup": 13.132677716133752
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": null,
+  "end_state": null,
+  "machine": "x86_64, 16 cores, Windows",
+  "markdown": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-ledger-rs\\report\\REPORT.md",
+  "svg": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-ledger-rs\\report\\card.svg"
+}

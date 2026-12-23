@@ -1,0 +1,772 @@
+{"fn":"formatInr","args":[-1,false,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[100,true,true,true,":\ud83d\ude00"],"ok":":\ud83d\ude00 ••••••","post":true}
+{"fn":"formatInr","args":[42,true,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[9223372036854775807,false,true,false,"é"],"ok":"+é92,23,37,20,36,85,47,758","post":true}
+{"fn":"formatInr","args":[-1,false,true,false,"ab"],"ok":"-ab0","post":true}
+{"fn":"formatInr","args":[100,true,false,true,"{name} has {count} items"],"ok":"{name} has {count} items ••••••","post":true}
+{"fn":"formatInr","args":[255,false,false,false,"ΣΊΣΥΦΟΣ"],"ok":"ΣΊΣΥΦΟΣ3","post":true}
+{"fn":"formatInr","args":[0,true,false,false,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c0.00","post":true}
+{"fn":"formatInr","args":[9223372036854775807,false,false,false,"\ud83d\ude00"],"ok":"\ud83d\ude0092,23,37,20,36,85,47,758","post":true}
+{"fn":"formatInr","args":[100,true,true,true,"key_name-1"],"ok":"key_name-1 ••••••","post":true}
+{"fn":"formatInr","args":[1,false,false,false,"ΣΊΣΥΦΟΣ"],"ok":"ΣΊΣΥΦΟΣ0","post":true}
+{"fn":"formatInr","args":[2,true,true,false,"./x/**/*.jsonHELLO"],"ok":"+./x/**/*.jsonHELLO0.02","post":true}
+{"fn":"formatInr","args":[-1,false,false,true,"a"],"ok":"a ••••••","post":true}
+{"fn":"formatInr","args":[42,false,false,true,"trailing."],"ok":"trailing. ••••••","post":true}
+{"fn":"formatInr","args":[9223372036854775807,true,false,true,"a.b.c"],"ok":"a.b.c ••••••","post":true}
+{"fn":"formatInr","args":[-2147483648,true,true,false,".leading"],"ok":"-.leading2,14,74,836.48","post":true}
+{"fn":"formatInr","args":[-2147483648,true,false,false,"ΣΊΣΥΦΟΣİstanbul"],"ok":"-ΣΊΣΥΦΟΣİstanbul2,14,74,836.48","post":true}
+{"fn":"formatInr","args":[255,false,true,true,"ns:key.path"],"ok":"ns:key.path ••••••","post":true}
+{"fn":"formatInr","args":[255,false,false,true,"abc"],"ok":"abc ••••••","post":true}
+{"fn":"formatInr","args":[-100,true,true,true,"a\ud83d\ude00b\ud83d\ude00cabc"],"ok":"a\ud83d\ude00b\ud83d\ude00cabc ••••••","post":true}
+{"fn":"formatInr","args":[-100,false,false,false,"{name} has {count} items"],"ok":"-{name} has {count} items1","post":true}
+{"fn":"formatInr","args":[-100,false,true,false,"{name} has {count} items"],"ok":"-{name} has {count} items1","post":true}
+{"fn":"formatInr","args":[7,false,false,true,"key_name-1"],"ok":"key_name-1 ••••••","post":true}
+{"fn":"formatInr","args":[42,true,true,true,"line1\nline2"],"ok":"line1\nline2 ••••••","post":true}
+{"fn":"formatInr","args":[7,false,false,true,"src/a/b.tsa\ud83d\ude00b\ud83d\ude00c"],"ok":"src/a/b.tsa\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,false,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"-a\ud83d\ude00b\ud83d\ude00c0","post":true}
+{"fn":"formatInr","args":[1,false,true,false,"a:b:c"],"ok":"+a:b:c0","post":true}
+{"fn":"formatInr","args":[0,true,false,false,"tab\tseparated"],"ok":"tab\tseparated0.00","post":true}
+{"fn":"formatInr","args":[-1,false,false,true,"a..b"],"ok":"a..b ••••••","post":true}
+{"fn":"formatInr","args":[1,true,true,true,".leading"],"ok":".leading ••••••","post":true}
+{"fn":"formatInr","args":[255,false,false,false,"ünïcödékey_name-1"],"ok":"ünïcödékey_name-13","post":true}
+{"fn":"formatInr","args":[255,false,true,true,"key_name-1"],"ok":"key_name-1 ••••••","post":true}
+{"fn":"formatInr","args":[7,false,false,false,"﻿bom"],"ok":"﻿bom0","post":true}
+{"fn":"formatInr","args":[2147483647,true,true,true,"a.b.c"],"ok":"a.b.c ••••••","post":true}
+{"fn":"formatInr","args":[0,true,true,false,"hello"],"ok":"hello0.00","post":true}
+{"fn":"formatInr","args":[9223372036854775807,false,false,false,"trailing.ab"],"ok":"trailing.ab92,23,37,20,36,85,47,758","post":true}
+{"fn":"formatInr","args":[2,false,true,false,"{name} has {count} items:"],"ok":"+{name} has {count} items:0","post":true}
+{"fn":"formatInr","args":[2147483647,true,false,true,"a\ud83d\ude00b\ud83d\ude00c  padded  "],"ok":"a\ud83d\ude00b\ud83d\ude00c  padded   ••••••","post":true}
+{"fn":"formatInr","args":[255,true,true,false,"src/a/b.ts"],"ok":"+src/a/b.ts2.55","post":true}
+{"fn":"formatInr","args":[100,false,true,true,"line1\nline2"],"ok":"line1\nline2 ••••••","post":true}
+{"fn":"formatInr","args":[-7,false,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[0,false,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[2147483648,false,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[-2147483649,false,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[9007199254740993,false,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[9223372036854775807,false,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[-9223372036854775808,false,true,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"héllo wörld"],"ok":"héllo wörld ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"\ud83d\udc4d\ud83c\udffd thumbs"],"ok":"\ud83d\udc4d\ud83c\udffd thumbs ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"日本語"],"ok":"日本語 ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,""],"ok":" ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"é"],"ok":"é ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"İstanbul"],"ok":"İstanbul ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"straße"],"ok":"straße ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"ılık ırmak"],"ok":"ılık ırmak ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":"\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"a b"],"ok":"a b ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"ΣΊΣΥΦΟΣ"],"ok":"ΣΊΣΥΦΟΣ ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"a\ud83d\ude00b"],"ok":"a\ud83d\ude00b ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"﻿bom"],"ok":"﻿bom ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"a²b x½ y①"],"ok":"a²b x½ y① ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"aⅠb Ⅻ"],"ok":"aⅠb Ⅻ ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"a\ud801\udc00b \ud835\udc00bc"],"ok":"a\ud801\udc00b \ud835\udc00bc ••••••","post":true}
+{"fn":"formatInr","args":[-1,false,true,true,"कि ٣٤"],"ok":"कि ٣٤ ••••••","post":true}
+{"fn":"formatInrCompact","args":[1,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"emoji \ud83d\udc4d\ud83c\udffd mix0","post":true}
+{"fn":"formatInrCompact","args":[42,false,":"],"ok":":0","post":true}
+{"fn":"formatInrCompact","args":[1,true,"ab"],"ok":"ab •••","post":true}
+{"fn":"formatInrCompact","args":[255,false,"{name} has {count} itemstrailing."],"ok":"{name} has {count} itemstrailing.3","post":true}
+{"fn":"formatInrCompact","args":[1,false,"é"],"ok":"é0","post":true}
+{"fn":"formatInrCompact","args":[0,true,"a:b:c"],"ok":"a:b:c •••","post":true}
+{"fn":"formatInrCompact","args":[2,true,"key_name-1"],"ok":"key_name-1 •••","post":true}
+{"fn":"formatInrCompact","args":[9223372036854775807,true,"key_name-1ns:key.path"],"ok":"key_name-1ns:key.path •••","post":true}
+{"fn":"formatInrCompact","args":[2,false,"line1\nline2"],"ok":"line1\nline20","post":true}
+{"fn":"formatInrCompact","args":[42,false,"tab\tseparated"],"ok":"tab\tseparated0","post":true}
+{"fn":"formatInrCompact","args":[-100,false,"\ud83d\ude00"],"ok":"-\ud83d\ude001","post":true}
+{"fn":"formatInrCompact","args":[0,false,"a"],"ok":"a0","post":true}
+{"fn":"formatInrCompact","args":[-1,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"-emoji \ud83d\udc4d\ud83c\udffd mix0","post":true}
+{"fn":"formatInrCompact","args":[9223372036854775807,true,":"],"ok":": •••","post":true}
+{"fn":"formatInrCompact","args":[7,true,"ΣΊΣΥΦΟΣ"],"ok":"ΣΊΣΥΦΟΣ •••","post":true}
+{"fn":"formatInrCompact","args":[0,false,"line1\nline2"],"ok":"line1\nline20","post":true}
+{"fn":"formatInrCompact","args":[1,true,"{name} has {count} itemssrc/a/b.ts"],"ok":"{name} has {count} itemssrc/a/b.ts •••","post":true}
+{"fn":"formatInrCompact","args":[-2147483648,false,"ünïcödé"],"ok":"-ünïcödé2.15Cr","post":true}
+{"fn":"formatInrCompact","args":[100,true,"a\ud83d\ude00b\ud83d\ude00c"],"ok":"a\ud83d\ude00b\ud83d\ude00c •••","post":true}
+{"fn":"formatInrCompact","args":[2,true,"ünïcödé"],"ok":"ünïcödé •••","post":true}
+{"fn":"formatInrCompact","args":[42,true,"a..bİstanbul"],"ok":"a..bİstanbul •••","post":true}
+{"fn":"formatInrCompact","args":[-1,false,"hello"],"ok":"-hello0","post":true}
+{"fn":"formatInrCompact","args":[2,true,"HELLO"],"ok":"HELLO •••","post":true}
+{"fn":"formatInrCompact","args":[255,false,"a.b.c"],"ok":"a.b.c3","post":true}
+{"fn":"formatInrCompact","args":[-2147483648,false,"﻿bom"],"ok":"-﻿bom2.15Cr","post":true}
+{"fn":"formatInrCompact","args":[-100,false,"src/a/b.ts"],"ok":"-src/a/b.ts1","post":true}
+{"fn":"formatInrCompact","args":[2,false,"ab"],"ok":"ab0","post":true}
+{"fn":"formatInrCompact","args":[255,true,"ab﻿bom"],"ok":"ab﻿bom •••","post":true}
+{"fn":"formatInrCompact","args":[7,true,"hello"],"ok":"hello •••","post":true}
+{"fn":"formatInrCompact","args":[9223372036854775807,false,"HELLO"],"ok":"HELLO9223372036.85Cr","post":true}
+{"fn":"formatInrCompact","args":[0,false,"hello"],"ok":"hello0","post":true}
+{"fn":"formatInrCompact","args":[2147483647,false,"ΣΊΣΥΦΟΣ"],"ok":"ΣΊΣΥΦΟΣ2.15Cr","post":true}
+{"fn":"formatInrCompact","args":[9223372036854775807,true,"hello world"],"ok":"hello world •••","post":true}
+{"fn":"formatInrCompact","args":[0,true,"key_name-1"],"ok":"key_name-1 •••","post":true}
+{"fn":"formatInrCompact","args":[7,true,"line1\nline2"],"ok":"line1\nline2 •••","post":true}
+{"fn":"formatInrCompact","args":[42,true,"日本語のテキスト"],"ok":"日本語のテキスト •••","post":true}
+{"fn":"formatInrCompact","args":[7,false,"src/a/b.tstrailing."],"ok":"src/a/b.tstrailing.0","post":true}
+{"fn":"formatInrCompact","args":[9223372036854775807,false,"é\ud83d\ude00"],"ok":"é\ud83d\ude009223372036.85Cr","post":true}
+{"fn":"formatInrCompact","args":[-2147483648,false,""],"ok":"-2.15Cr","post":true}
+{"fn":"formatInrCompact","args":[-2147483648,false,"{name} has {count} items.leading"],"ok":"-{name} has {count} items.leading2.15Cr","post":true}
+{"fn":"formatInrCompact","args":[-7,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"-emoji \ud83d\udc4d\ud83c\udffd mix0","post":true}
+{"fn":"formatInrCompact","args":[0,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"emoji \ud83d\udc4d\ud83c\udffd mix0","post":true}
+{"fn":"formatInrCompact","args":[2147483648,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"emoji \ud83d\udc4d\ud83c\udffd mix2.15Cr","post":true}
+{"fn":"formatInrCompact","args":[-2147483649,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"-emoji \ud83d\udc4d\ud83c\udffd mix2.15Cr","post":true}
+{"fn":"formatInrCompact","args":[9007199254740993,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"emoji \ud83d\udc4d\ud83c\udffd mix9007199.25Cr","post":true}
+{"fn":"formatInrCompact","args":[9223372036854775807,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"emoji \ud83d\udc4d\ud83c\udffd mix9223372036.85Cr","post":true}
+{"fn":"formatInrCompact","args":[-9223372036854775808,false,"emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"-emoji \ud83d\udc4d\ud83c\udffd mix-,92,23,37,20,36,85,47,758","post":true}
+{"fn":"formatInrCompact","args":[1,false,"héllo wörld"],"ok":"héllo wörld0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"\ud83d\udc4d\ud83c\udffd thumbs"],"ok":"\ud83d\udc4d\ud83c\udffd thumbs0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"日本語"],"ok":"日本語0","post":true}
+{"fn":"formatInrCompact","args":[1,false,""],"ok":"0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"İstanbul"],"ok":"İstanbul0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"straße"],"ok":"straße0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"ılık ırmak"],"ok":"ılık ırmak0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":"\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"a b"],"ok":"a b0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"ΣΊΣΥΦΟΣ"],"ok":"ΣΊΣΥΦΟΣ0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"a\ud83d\ude00b"],"ok":"a\ud83d\ude00b0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"﻿bom"],"ok":"﻿bom0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"a²b x½ y①"],"ok":"a²b x½ y①0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"aⅠb Ⅻ"],"ok":"aⅠb Ⅻ0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"a\ud801\udc00b \ud835\udc00bc"],"ok":"a\ud801\udc00b \ud835\udc00bc0","post":true}
+{"fn":"formatInrCompact","args":[1,false,"कि ٣٤"],"ok":"कि ٣٤0","post":true}
+{"fn":"groupIndianDigits","args":["./x/**/*.json"],"ok":"./,x/,**,/*,.j,son","post":true}
+{"fn":"groupIndianDigits","args":["straße\ud83d\ude00"],"ok":"s,tr,aß,e\ud83d\ude00","post":true}
+{"fn":"groupIndianDigits","args":["hello world"],"ok":"he,ll,o ,wo,rld","post":true}
+{"fn":"groupIndianDigits","args":["  padded  "],"ok":" , p,ad,de,d  ","post":true}
+{"fn":"groupIndianDigits","args":["ns:key.path"],"ok":"ns,:k,ey,.p,ath","post":true}
+{"fn":"groupIndianDigits","args":["line1\nline2"],"ok":"li,ne,1\n,li,ne2","post":true}
+{"fn":"groupIndianDigits","args":["tab\tseparated"],"ok":"ta,b\t,se,pa,ra,ted","post":true}
+{"fn":"groupIndianDigits","args":["日本語のテキスト"],"ok":"日,本語,のテ,キスト","post":true}
+{"fn":"groupIndianDigits","args":["src/a/b.ts  padded  "],"ok":"s,rc,/a,/b,.t,s , p,ad,de,d  ","post":true}
+{"fn":"groupIndianDigits","args":["\ud83d\ude00"],"ok":"\ud83d\ude00","post":true}
+{"fn":"groupIndianDigits","args":["a.b.c"],"ok":"a.,b.c","post":true}
+{"fn":"groupIndianDigits","args":["a:b:c"],"ok":"a:,b:c","post":true}
+{"fn":"groupIndianDigits","args":["abc.leading"],"ok":"ab,c.,le,ad,ing","post":true}
+{"fn":"groupIndianDigits","args":["İstanbul"],"ok":"İ,st,an,bul","post":true}
+{"fn":"groupIndianDigits","args":["ΣΊΣΥΦΟΣ"],"ok":"ΣΊ,ΣΥ,ΦΟΣ","post":true}
+{"fn":"groupIndianDigits","args":["abcHello World"],"ok":"a,bc,He,ll,o ,Wo,rld","post":true}
+{"fn":"groupIndianDigits","args":["{name} has {count} items"],"ok":"{,na,me,} ,ha,s ,{c,ou,nt,} ,it,ems","post":true}
+{"fn":"groupIndianDigits","args":[".leading"],"ok":".,le,ad,ing","post":true}
+{"fn":"groupIndianDigits","args":["hellokey_name-1"],"ok":"he,ll,ok,ey,_n,am,e-1","post":true}
+{"fn":"groupIndianDigits","args":["abc"],"ok":"abc","post":true}
+{"fn":"groupIndianDigits","args":["straße"],"ok":"s,tr,aße","post":true}
+{"fn":"groupIndianDigits","args":["a"],"ok":"a","post":true}
+{"fn":"groupIndianDigits","args":["ünïcödé"],"ok":"ün,ïc,ödé","post":true}
+{"fn":"groupIndianDigits","args":["ünïcödéa"],"ok":"ü,nï,cö,déa","post":true}
+{"fn":"groupIndianDigits","args":["src/a/b.ts"],"ok":"s,rc,/a,/b,.ts","post":true}
+{"fn":"groupIndianDigits","args":["abcünïcödé"],"ok":"a,bc,ün,ïc,ödé","post":true}
+{"fn":"groupIndianDigits","args":["日本語のテキスト:"],"ok":"日本,語の,テキ,スト:","post":true}
+{"fn":"groupIndianDigits","args":["a..b"],"ok":"a,..b","post":true}
+{"fn":"groupIndianDigits","args":["\ud83d\ude00line1\nline2"],"ok":"\ud83d\ude00,li,ne,1\n,li,ne2","post":true}
+{"fn":"groupIndianDigits","args":["a:b:ckey_name-1"],"ok":"a:,b:,ck,ey,_n,am,e-1","post":true}
+{"fn":"groupIndianDigits","args":["HELLOé"],"ok":"HE,LL,Oé","post":true}
+{"fn":"groupIndianDigits","args":["hello"],"ok":"he,llo","post":true}
+{"fn":"groupIndianDigits","args":["src/a/b.tsstraße"],"ok":"s,rc,/a,/b,.t,ss,tr,aße","post":true}
+{"fn":"groupIndianDigits","args":["emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":{"$utf16":[101,44,109,111,44,106,105,44,32,55357,44,56397,55356,44,57341,32,44,109,105,120]},"post":true}
+{"fn":"groupIndianDigits","args":["﻿bomhello"],"ok":"﻿b,om,he,llo","post":true}
+{"fn":"groupIndianDigits","args":["é"],"ok":"é","post":true}
+{"fn":"groupIndianDigits","args":["HELLO"],"ok":"HE,LLO","post":true}
+{"fn":"groupIndianDigits","args":["ab"],"ok":"ab","post":true}
+{"fn":"groupIndianDigits","args":["trailing."],"ok":"tr,ai,li,ng.","post":true}
+{"fn":"groupIndianDigits","args":["Hello World"],"ok":"He,ll,o ,Wo,rld","post":true}
+{"fn":"groupIndianDigits","args":["héllo wörld"],"ok":"hé,ll,o ,wö,rld","post":true}
+{"fn":"groupIndianDigits","args":["\ud83d\udc4d\ud83c\udffd thumbs"],"ok":"\ud83d\udc4d,\ud83c\udffd, t,hu,mbs","post":true}
+{"fn":"groupIndianDigits","args":["日本語"],"ok":"日本語","post":true}
+{"fn":"groupIndianDigits","args":[""],"ok":"","post":true}
+{"fn":"groupIndianDigits","args":["ılık ırmak"],"ok":"ı,lı,k ,ır,mak","post":true}
+{"fn":"groupIndianDigits","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":{"$utf16":[55357,56424,44,8205,55357,44,56425,8205,44,55357,56423,44,32,102,44,97,109,44,105,108,121]},"post":true}
+{"fn":"groupIndianDigits","args":["a b"],"ok":"a b","post":true}
+{"fn":"groupIndianDigits","args":["a\ud83d\ude00b"],"ok":"a,\ud83d\ude00b","post":true}
+{"fn":"groupIndianDigits","args":["﻿bom"],"ok":"﻿,bom","post":true}
+{"fn":"groupIndianDigits","args":["a²b x½ y①"],"ok":"a²,b ,x½, y①","post":true}
+{"fn":"groupIndianDigits","args":["aⅠb Ⅻ"],"ok":"aⅠ,b Ⅻ","post":true}
+{"fn":"groupIndianDigits","args":["a\ud801\udc00b \ud835\udc00bc"],"ok":{"$utf16":[97,55297,44,56320,98,44,32,55349,44,56320,98,99]},"post":true}
+{"fn":"groupIndianDigits","args":["कि ٣٤"],"ok":"कि, ٣٤","post":true}
+{"fn":"parseMoneyPaise","args":["é"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["日本語のテキスト"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a\ud83d\ude00b\ud83d\ude00cΣΊΣΥΦΟΣ"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["ΣΊΣΥΦΟΣ"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["abc"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["tab\tseparated"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["hello"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["Hello World"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":[".leading"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["hello﻿bom"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["﻿boma:b:c"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["İstanbul:"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["Hello Worlda\ud83d\ude00b\ud83d\ude00c"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["line1\nline2"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["src/a/b.ts"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["./x/**/*.jsonsrc/a/b.ts"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["trailing.é"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["﻿bom"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a.b.c"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["\ud83d\ude00"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["{name} has {count} items"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["ünïcödé"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["abab"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["straße"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a..bns:key.path"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["trailing."],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["./x/**/*.json"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a\ud83d\ude00b\ud83d\ude00c"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["trailing../x/**/*.json"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a..b"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":[":"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":[""],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["  padded  "],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["HELLO"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["hello world"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["ab"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a..ba..b"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["Hello Worldünïcödé"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["héllo wörld"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["\ud83d\udc4d\ud83c\udffd thumbs"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["日本語"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["İstanbul"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["ılık ırmak"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a b"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a\ud83d\ude00b"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a²b x½ y①"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["aⅠb Ⅻ"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["a\ud801\udc00b \ud835\udc00bc"],"ok":"","post":true}
+{"fn":"parseMoneyPaise","args":["कि ٣٤"],"ok":"","post":true}
+{"fn":"moneyPercentageOf","args":[255,2147483647],"ok":1.1874362831876782e-5,"post":true}
+{"fn":"moneyPercentageOf","args":[0,9223372036854775807],"ok":0.0,"post":true}
+{"fn":"moneyPercentageOf","args":[255,-2147483648],"ok":-1.1874362826347351e-5,"post":true}
+{"fn":"moneyPercentageOf","args":[-1,7],"ok":-14.285714285714285,"post":true}
+{"fn":"moneyPercentageOf","args":[255,100],"ok":254.99999999999997,"post":true}
+{"fn":"moneyPercentageOf","args":[9223372036854775807,9223372036854775807],"ok":100.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-1,-100],"ok":1.0,"post":true}
+{"fn":"moneyPercentageOf","args":[2147483647,7],"ok":3.0678337814285713e10,"post":true}
+{"fn":"moneyPercentageOf","args":[255,255],"ok":100.0,"post":true}
+{"fn":"moneyPercentageOf","args":[7,-2147483648],"ok":-3.259629011154175e-7,"post":true}
+{"fn":"moneyPercentageOf","args":[9223372036854775807,255],"ok":3.6170086419038336e18,"post":true}
+{"fn":"moneyPercentageOf","args":[9223372036854775807,0],"ok":0.0,"post":true}
+{"fn":"moneyPercentageOf","args":[7,7],"ok":100.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-2147483648,0],"ok":0.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-100,9223372036854775807],"ok":-1.0842021724855044e-15,"post":true}
+{"fn":"moneyPercentageOf","args":[100,255],"ok":39.21568627450981,"post":true}
+{"fn":"moneyPercentageOf","args":[100,9223372036854775807],"ok":1.0842021724855044e-15,"post":true}
+{"fn":"moneyPercentageOf","args":[42,0],"ok":0.0,"post":true}
+{"fn":"moneyPercentageOf","args":[42,255],"ok":16.470588235294116,"post":true}
+{"fn":"moneyPercentageOf","args":[100,42],"ok":238.0952380952381,"post":true}
+{"fn":"moneyPercentageOf","args":[42,2147483647],"ok":1.9557774076032347e-6,"post":true}
+{"fn":"moneyPercentageOf","args":[2,2],"ok":100.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-2147483648,9223372036854775807],"ok":-2.3283064365386963e-8,"post":true}
+{"fn":"moneyPercentageOf","args":[2147483647,255],"ok":8.421504498039216e8,"post":true}
+{"fn":"moneyPercentageOf","args":[0,-2147483648],"ok":{"$num":"-0"},"post":true}
+{"fn":"moneyPercentageOf","args":[42,100],"ok":42.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-1,100],"ok":-1.0,"post":true}
+{"fn":"moneyPercentageOf","args":[0,1],"ok":0.0,"post":true}
+{"fn":"moneyPercentageOf","args":[1,2147483647],"ok":4.656612875245797e-8,"post":true}
+{"fn":"moneyPercentageOf","args":[-100,1],"ok":-10000.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-100,100],"ok":-100.0,"post":true}
+{"fn":"moneyPercentageOf","args":[1,-100],"ok":-1.0,"post":true}
+{"fn":"moneyPercentageOf","args":[7,9223372036854775807],"ok":7.589415207398531e-17,"post":true}
+{"fn":"moneyPercentageOf","args":[7,0],"ok":0.0,"post":true}
+{"fn":"moneyPercentageOf","args":[42,2],"ok":2100.0,"post":true}
+{"fn":"moneyPercentageOf","args":[9223372036854775807,-2147483648],"ok":-429496729600.0,"post":true}
+{"fn":"moneyPercentageOf","args":[9223372036854775807,7],"ok":1.3176245766935393e20,"post":true}
+{"fn":"moneyPercentageOf","args":[-100,2],"ok":-5000.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-1,-1],"ok":100.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-2147483648,7],"ok":-3.0678337828571426e10,"post":true}
+{"fn":"moneyPercentageOf","args":[-7,2147483647],"ok":-3.259629012672058e-7,"post":true}
+{"fn":"moneyPercentageOf","args":[-1,2147483647],"ok":-4.656612875245797e-8,"post":true}
+{"fn":"moneyPercentageOf","args":[0,2147483647],"ok":0.0,"post":true}
+{"fn":"moneyPercentageOf","args":[2147483648,2147483647],"ok":100.00000004656613,"post":true}
+{"fn":"moneyPercentageOf","args":[-2147483649,2147483647],"ok":-100.00000009313226,"post":true}
+{"fn":"moneyPercentageOf","args":[9007199254740993,2147483647],"ok":4.194304001953125e8,"post":true}
+{"fn":"moneyPercentageOf","args":[9223372036854775807,2147483647],"ok":429496729800.0,"post":true}
+{"fn":"moneyPercentageOf","args":[-9223372036854775808,2147483647],"ok":-429496729800.0,"post":true}
+{"fn":"moneyPercentageOf","args":[255,-7],"ok":-3642.857142857143,"post":true}
+{"fn":"moneyPercentageOf","args":[255,-1],"ok":-25500.0,"post":true}
+{"fn":"moneyPercentageOf","args":[255,0],"ok":0.0,"post":true}
+{"fn":"moneyPercentageOf","args":[255,2147483648],"ok":1.1874362826347351e-5,"post":true}
+{"fn":"moneyPercentageOf","args":[255,-2147483649],"ok":-1.187436282081792e-5,"post":true}
+{"fn":"moneyPercentageOf","args":[255,9007199254740993],"ok":2.831068712794149e-12,"post":true}
+{"fn":"moneyPercentageOf","args":[255,9223372036854775807],"ok":2.7647155398380363e-15,"post":true}
+{"fn":"moneyPercentageOf","args":[255,-9223372036854775808],"ok":-2.7647155398380363e-15,"post":true}
+{"fn":"passesLuhn","args":["ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["  padded  "],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["tab\tseparated"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["İstanbul"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["trailing."],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["{name} has {count} items"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["ünïcödé"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["straße"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":[""],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a..b"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a.b.c"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["key_name-1"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["﻿bom"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["\ud83d\ude00"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["é"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["ΣΊΣΥΦΟΣΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":[".leadingns:key.path"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["emoji \ud83d\udc4d\ud83c\udffd mixHELLO"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["ns:key.path"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["abc"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["./x/**/*.json"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["hello"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["日本語のテキスト"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["tab\tseparatedemoji \ud83d\udc4d\ud83c\udffd mix"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":[":"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["hello world﻿bom"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a:b:chello world"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["hello world"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["tab\tseparatedΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["ab"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["straßehello"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":[":.leading"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["line1\nline2"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["src/a/b.ts"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["abcİstanbul"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a:b:c"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["akey_name-1"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["héllo wörld"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["\ud83d\udc4d\ud83c\udffd thumbs"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["日本語"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["ılık ırmak"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a b"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a\ud83d\ude00b"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a²b x½ y①"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["aⅠb Ⅻ"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["a\ud801\udc00b \ud835\udc00bc"],"ok":false,"post":true}
+{"fn":"passesLuhn","args":["कि ٣٤"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["İstanbul"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["é"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["src/a/b.tstab\tseparated"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["key_name-1"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a..b"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a.b.c"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["key_name-1ab"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a:b:c"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["trailing.Hello World"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["emoji \ud83d\udc4d\ud83c\udffd mixHELLO"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["trailing../x/**/*.json"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["ΣΊΣΥΦΟΣhello world"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["﻿bom"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["\ud83d\ude00"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["./x/**/*.json"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["line1\nline2"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["aba..b"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":[":  padded  "],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["İstanbulİstanbul"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["ΣΊΣΥΦΟΣkey_name-1"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["Hello World"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a\ud83d\ude00b\ud83d\ude00c"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["trailing."],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["{name} has {count} itemssrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["ab"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["{name} has {count} itemsline1\nline2"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["ünïcödé"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["src/a/b.ts"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["abc"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["line1\nline2src/a/b.ts"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["emoji \ud83d\udc4d\ud83c\udffd mixtab\tseparated"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["ΣΊΣΥΦΟΣünïcödé"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["Hello WorldHello World"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["{name} has {count} items"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["HELLO"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["  padded  "],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["İstanbultrailing."],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["tab\tseparated"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["héllo wörld"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["\ud83d\udc4d\ud83c\udffd thumbs"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["日本語"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":[""],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["straße"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["ılık ırmak"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a b"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a\ud83d\ude00b"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a²b x½ y①"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["aⅠb Ⅻ"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["a\ud801\udc00b \ud835\udc00bc"],"ok":false,"post":true}
+{"fn":"containsBlockedCredential","args":["कि ٣٤"],"ok":false,"post":true}
+{"fn":"inspectAndRedactJson","args":["a:b:c"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a:b:c\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["HELLO"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"HELLO\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["é"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"é\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["{name} has {count} items"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"{name} has {count} items\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["ab"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"ab\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["  padded  "],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"  padded  \"}","post":true}
+{"fn":"inspectAndRedactJson","args":[":"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\":\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["line1\nline2"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"line1\\nline2\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["abc"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"abc\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["ünïcödé"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"ünïcödé\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["日本語のテキスト"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"日本語のテキスト\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["ns:key.pathsrc/a/b.ts"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"ns:key.pathsrc/a/b.ts\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["ns:key.path"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"ns:key.path\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["./x/**/*.jsonHELLO"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"./x/**/*.jsonHELLO\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["a\ud83d\ude00b\ud83d\ude00c"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a\ud83d\ude00b\ud83d\ude00c\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["{name} has {count} itemshello"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"{name} has {count} itemshello\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["a.b.c"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a.b.c\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["ünïcödéhello world"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"ünïcödéhello world\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["emoji \ud83d\udc4d\ud83c\udffd mix"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"emoji \ud83d\udc4d\ud83c\udffd mix\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["a..b"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a..b\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["ΣΊΣΥΦΟΣ"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"ΣΊΣΥΦΟΣ\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["abtab\tseparated"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"abtab\\tseparated\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["a"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["./x/**/*.json"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"./x/**/*.json\"}","post":true}
+{"fn":"inspectAndRedactJson","args":[".leading"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\".leading\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["line1\nline2é"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"line1\\nline2é\"}","post":true}
+{"fn":"inspectAndRedactJson","args":[""],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["  padded  a.b.c"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"  padded  a.b.c\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["key_name-1"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"key_name-1\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["straße"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"straße\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["tab\tseparated"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"tab\\tseparated\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["trailing."],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"trailing.\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["abcé"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"abcé\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["src/a/b.ts"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"src/a/b.ts\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["src/a/b.tsns:key.path"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"src/a/b.tsns:key.path\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["hello world"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"hello world\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["\ud83d\ude00"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"\ud83d\ude00\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["Hello World"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"Hello World\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["key_name-1a:b:c"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"key_name-1a:b:c\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["hello"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"hello\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["héllo wörld"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"héllo wörld\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["\ud83d\udc4d\ud83c\udffd thumbs"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"\ud83d\udc4d\ud83c\udffd thumbs\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["日本語"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"日本語\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["İstanbul"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"İstanbul\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["ılık ırmak"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"ılık ırmak\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"\ud83d\udc68‍\ud83d\udc69‍\ud83d\udc67 family\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["a b"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a b\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["a\ud83d\ude00b"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a\ud83d\ude00b\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["﻿bom"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"﻿bom\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["a²b x½ y①"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a²b x½ y①\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["aⅠb Ⅻ"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"aⅠb Ⅻ\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["a\ud801\udc00b \ud835\udc00bc"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"a\ud801\udc00b \ud835\udc00bc\"}","post":true}
+{"fn":"inspectAndRedactJson","args":["कि ٣٤"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"कि ٣٤\"}","post":true}
+{"fn":"fyLabel","args":[255],"ok":"FY 255-56","post":true}
+{"fn":"fyLabel","args":[0],"ok":"FY 0-01","post":true}
+{"fn":"fyLabel","args":[1],"ok":"FY 1-02","post":true}
+{"fn":"fyLabel","args":[2],"ok":"FY 2-03","post":true}
+{"fn":"fyLabel","args":[-1],"ok":"FY -1-00","post":true}
+{"fn":"fyLabel","args":[7],"ok":"FY 7-08","post":true}
+{"fn":"fyLabel","args":[42],"ok":"FY 42-43","post":true}
+{"fn":"fyLabel","args":[2147483647],"ok":"FY 2147483647--48","post":true}
+{"fn":"fyLabel","args":[-100],"ok":"FY -100--99","post":true}
+{"fn":"fyLabel","args":[-2147483648],"ok":"FY -2147483648--47","post":true}
+{"fn":"fyLabel","args":[100],"ok":"FY 100-01","post":true}
+{"fn":"fyLabel","args":[-7],"ok":"FY -7--6","post":true}
+{"fn":"fyStartYear","args":[1,100,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[7,1,-100],"error":"Invalid value for MonthOfYear: -100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[7,100,-1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[42,-2147483648,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,100,2147483647],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[255,100,0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,2147483647,255],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[100,42,2],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 42","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[42,-2147483648,-2147483648],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[2147483647,-100,7],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[-2147483648,100,2147483647],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[2147483647,42,2147483647],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[42,-1,255],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[-2147483648,7,-100],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[2,2147483647,2147483647],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[7,100,2],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[2,100,0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[42,2,7],"ok":41,"post":true}
+{"fn":"fyStartYear","args":[0,2147483647,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[2147483647,-1,2147483647],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[-1,1,1],"ok":-1,"post":true}
+{"fn":"fyStartYear","args":[-2147483648,7,2],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[42,255,0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 255","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[0,1,255],"error":"Invalid value for MonthOfYear: 255","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[7,42,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 42","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[7,-1,7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[2147483647,-100,2],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[-1,100,100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[-1,1,-100],"error":"Invalid value for MonthOfYear: -100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[255,-1,7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[0,2147483647,255],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[-2147483648,0,1],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,0,-2147483648],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 0","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[-7,100,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[-1,100,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[0,100,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,-7,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -7","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,-1,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,0,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 0","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,100,-7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,100,-1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyStartYear","args":[1,100,0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,100,2,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-2147483648,2,42,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[255,-100,2147483647,255],"error":"Invalid value for MonthOfYear: 255","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,0,7,7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 0","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[42,-1,255,0],"error":"Invalid value for MonthOfYear: 0","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[255,2147483647,0,-1],"error":"Invalid value for MonthOfYear: -1","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[2147483647,1,-1,2147483647],"error":"Invalid value for MonthOfYear: 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[1,-2147483648,2147483647,-2147483648],"error":"Invalid value for MonthOfYear: -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[2147483647,-2147483648,-1,7],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[42,2,1,0],"error":"Invalid value for MonthOfYear: 0","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-2147483648,-2147483648,2,7],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-100,42,-1,-2147483648],"error":"Invalid value for MonthOfYear: -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,-2147483648,-2147483648,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[255,-100,7,42],"error":"Invalid value for MonthOfYear: 42","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,255,2,-1],"error":"Invalid value for MonthOfYear: -1","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,-1,7,0],"error":"Invalid value for MonthOfYear: 0","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[1,-2147483648,2147483647,-1],"error":"Invalid value for MonthOfYear: -1","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,2,7,255],"error":"Invalid value for MonthOfYear: 255","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-100,-100,-1,255],"error":"Invalid value for MonthOfYear: 255","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[1,100,42,2147483647],"error":"Invalid value for MonthOfYear: 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-1,-1,-1,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-1,0,2147483647,0],"error":"Invalid value for MonthOfYear: 0","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-2147483648,2147483647,7,255],"error":"Invalid value for MonthOfYear: 255","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-100,-100,2147483647,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[100,-1,1,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,1,7,-100],"error":"Invalid value for MonthOfYear: -100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-1,1,0,2147483647],"error":"Invalid value for MonthOfYear: 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[100,-100,100,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-7,100,2,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[-1,100,2,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[0,100,2,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,-7,2,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,-1,2,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,0,2,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,100,-7,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,100,-1,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,100,0,100],"error":"Invalid value for MonthOfYear: 100","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,100,2,-7],"error":"Invalid value for MonthOfYear: -7","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,100,2,-1],"error":"Invalid value for MonthOfYear: -1","error_type":"DateTimeException","post":true}
+{"fn":"fyQuarter","args":[7,100,2,0],"error":"Invalid value for MonthOfYear: 0","error_type":"DateTimeException","post":true}
+{"fn":"fyForEpochMillis","args":[1],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[7],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[9223372036854775807],"ok":"FY 292278994-95","post":true}
+{"fn":"fyForEpochMillis","args":[42],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[255],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[2],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[0],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[-1],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[2147483647],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[-2147483648],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[-100],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[100],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[-7],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[2147483648],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[-2147483649],"ok":"FY 1969-70","post":true}
+{"fn":"fyForEpochMillis","args":[9007199254740993],"ok":"FY 287396-97","post":true}
+{"fn":"fyForEpochMillis","args":[-9223372036854775808],"ok":"FY -292275055--54","post":true}
+{"fn":"formatDisplayDate","args":[255],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[-1],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[7],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[1],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[42],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[-2147483648],"ok":"07 Dec 1969","post":true}
+{"fn":"formatDisplayDate","args":[2],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[9223372036854775807],"ok":"17 Aug +292278994","post":true}
+{"fn":"formatDisplayDate","args":[100],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[-100],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[2147483647],"ok":"26 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[0],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[-7],"ok":"01 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[2147483648],"ok":"26 Jan 1970","post":true}
+{"fn":"formatDisplayDate","args":[-2147483649],"ok":"07 Dec 1969","post":true}
+{"fn":"formatDisplayDate","args":[9007199254740993],"ok":"12 Oct +287396","post":true}
+{"fn":"formatDisplayDate","args":[-9223372036854775808],"ok":"16 May +292275056","post":true}
+{"fn":"formatShortDate","args":[100],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[2],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[42],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[7],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[-2147483648],"ok":"07 Dec","post":true}
+{"fn":"formatShortDate","args":[9223372036854775807],"ok":"17 Aug","post":true}
+{"fn":"formatShortDate","args":[-1],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[255],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[1],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[0],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[2147483647],"ok":"26 Jan","post":true}
+{"fn":"formatShortDate","args":[-100],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[-7],"ok":"01 Jan","post":true}
+{"fn":"formatShortDate","args":[2147483648],"ok":"26 Jan","post":true}
+{"fn":"formatShortDate","args":[-2147483649],"ok":"07 Dec","post":true}
+{"fn":"formatShortDate","args":[9007199254740993],"ok":"12 Oct","post":true}
+{"fn":"formatShortDate","args":[-9223372036854775808],"ok":"16 May","post":true}
+{"fn":"formatMonthYear","args":[2],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[-1],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[42],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[-2147483648],"ok":"Dec 1969","post":true}
+{"fn":"formatMonthYear","args":[100],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[2147483647],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[255],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[-100],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[7],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[0],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[9223372036854775807],"ok":"Aug +292278994","post":true}
+{"fn":"formatMonthYear","args":[1],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[-7],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[2147483648],"ok":"Jan 1970","post":true}
+{"fn":"formatMonthYear","args":[-2147483649],"ok":"Dec 1969","post":true}
+{"fn":"formatMonthYear","args":[9007199254740993],"ok":"Oct +287396","post":true}
+{"fn":"formatMonthYear","args":[-9223372036854775808],"ok":"May +292275056","post":true}
+{"fn":"monthName","args":[-2147483648],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"monthName","args":[-1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"monthName","args":[2147483647],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"monthName","args":[2],"ok":"February","post":true}
+{"fn":"monthName","args":[0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 0","error_type":"DateTimeException","post":true}
+{"fn":"monthName","args":[7],"ok":"July","post":true}
+{"fn":"monthName","args":[1],"ok":"January","post":true}
+{"fn":"monthName","args":[255],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 255","error_type":"DateTimeException","post":true}
+{"fn":"monthName","args":[100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"monthName","args":[42],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 42","error_type":"DateTimeException","post":true}
+{"fn":"monthName","args":[-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -100","error_type":"DateTimeException","post":true}
+{"fn":"monthName","args":[-7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -7","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2,2147483647,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-2147483648,-100,2147483647],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[255,-2147483648,42],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-100,-1,2147483647],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[42,-2147483648,255],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[1,-2147483648,2147483647],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-2147483648,-1,-2147483648],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[100,1,7],"ok":-59010962008000,"post":true}
+{"fn":"localDateStartMillis","args":[255,-2147483648,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[0,1,255],"error":"Invalid value for DayOfMonth (valid values 1 - 28/31): 255","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[42,2,255],"error":"Invalid value for DayOfMonth (valid values 1 - 28/31): 255","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[0,0,0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 0","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2,-2147483648,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-100,100,100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-2147483648,-100,2],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[1,-1,2],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-2147483648,-100,-100],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-2147483648,-2147483648,-2147483648],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-1,1,7],"ok":-62198258008000,"post":true}
+{"fn":"localDateStartMillis","args":[2,-100,-1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -100","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[7,1,0],"error":"Invalid value for DayOfMonth (valid values 1 - 28/31): 0","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-100,42,7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 42","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[0,7,2],"ok":-62151429208000,"post":true}
+{"fn":"localDateStartMillis","args":[-100,255,42],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 255","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[100,42,255],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 42","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-2147483648,0,42],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-1,42,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 42","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-1,7,-1],"error":"Invalid value for DayOfMonth (valid values 1 - 28/31): -1","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-1,2,2],"ok":-62196011608000,"post":true}
+{"fn":"localDateStartMillis","args":[2,255,2147483647],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 255","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-100,1,255],"error":"Invalid value for DayOfMonth (valid values 1 - 28/31): 255","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2147483647,100,2147483647],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-2147483648,-2147483648,-1],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[42,255,7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 255","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-7,2147483647,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[-1,2147483647,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[0,2147483647,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2,-7,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -7","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2,-1,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2,0,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 0","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2,2147483647,-7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2,2147483647,-1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateStartMillis","args":[2,2147483647,0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[100,2147483647,7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[-100,-100,2],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2,100,2147483647],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2147483647,-2147483648,1],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[0,100,255],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[-1,100,42],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[-2147483648,-100,2],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[7,2147483647,255],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[255,100,2],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[42,0,2],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 0","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2147483647,-1,7],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[7,-2147483648,42],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2,-1,0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2,1,-100],"error":"Invalid value for DayOfMonth (valid values 1 - 28/31): -100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[-2147483648,2,2],"error":"Invalid value for Year (valid values -999999999 - 999999999): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[255,255,2],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 255","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[7,-100,100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[100,2147483647,-100],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[42,0,-2147483648],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 0","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[0,-100,2],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[255,-2147483648,7],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -2147483648","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2,100,-2147483648],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 100","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[-1,7,7],"ok":-62182533208001,"post":true}
+{"fn":"localDateEndMillis","args":[42,255,0],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 255","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2,-1,1],"error":"Invalid value for MonthOfYear (valid values 1 - 12): -1","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[-100,42,2147483647],"error":"Invalid value for MonthOfYear (valid values 1 - 12): 42","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2147483647,255,-7],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2147483647,255,-1],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"localDateEndMillis","args":[2147483647,255,0],"error":"Invalid value for Year (valid values -999999999 - 999999999): 2147483647","error_type":"DateTimeException","post":true}
+{"fn":"pinLockoutDurationMillis","args":[0],"ok":0,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[-2147483648],"ok":0,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[7],"ok":120000,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[2147483647],"ok":960000,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[1],"ok":0,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[-1],"ok":0,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[-100],"ok":0,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[100],"ok":960000,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[255],"ok":960000,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[42],"ok":960000,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[2],"ok":0,"post":true}
+{"fn":"pinLockoutDurationMillis","args":[-7],"ok":0,"post":true}
+{"fn":"formatInr","args":[0,true,false,false,"₹"],"ok":"₹0.00","post":true,"from":{"source":"inputs","line":1,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInr","args":[12500050,true,true,false,"₹"],"ok":"+₹1,25,000.50","post":true,"from":{"source":"inputs","line":2,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInr","args":[-12500050,true,false,false,"₹"],"ok":"-₹1,25,000.50","post":true,"from":{"source":"inputs","line":3,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInr","args":[12500050,false,false,false,"₹"],"ok":"₹1,25,001","post":true,"from":{"source":"inputs","line":4,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInr","args":[9999,false,false,false,"Rs."],"ok":"Rs.100","post":true,"from":{"source":"inputs","line":5,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInr","args":[10000,true,false,true,"₹"],"ok":"₹ ••••••","post":true,"from":{"source":"inputs","line":6,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInr","args":[1000000000,true,false,false,"₹"],"ok":"₹1,00,00,000.00","post":true,"from":{"source":"inputs","line":7,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInrCompact","args":[0,false,"₹"],"ok":"₹0","post":true,"from":{"source":"inputs","line":8,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInrCompact","args":[95000,false,"₹"],"ok":"₹950","post":true,"from":{"source":"inputs","line":9,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInrCompact","args":[150000,false,"₹"],"ok":"₹1.5K","post":true,"from":{"source":"inputs","line":10,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInrCompact","args":[12500000,false,"₹"],"ok":"₹1.25L","post":true,"from":{"source":"inputs","line":11,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInrCompact","args":[2500000000,false,"₹"],"ok":"₹2.5Cr","post":true,"from":{"source":"inputs","line":12,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInrCompact","args":[-5000000,false,"₹"],"ok":"-₹50K","post":true,"from":{"source":"inputs","line":13,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatInrCompact","args":[5000000,true,"₹"],"ok":"₹ •••","post":true,"from":{"source":"inputs","line":14,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"groupIndianDigits","args":["0"],"ok":"0","post":true,"from":{"source":"inputs","line":15,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"groupIndianDigits","args":["123"],"ok":"123","post":true,"from":{"source":"inputs","line":16,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"groupIndianDigits","args":["1234"],"ok":"1,234","post":true,"from":{"source":"inputs","line":17,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"groupIndianDigits","args":["12345"],"ok":"12,345","post":true,"from":{"source":"inputs","line":18,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"groupIndianDigits","args":["123456"],"ok":"1,23,456","post":true,"from":{"source":"inputs","line":19,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"groupIndianDigits","args":["12345678"],"ok":"1,23,45,678","post":true,"from":{"source":"inputs","line":20,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"groupIndianDigits","args":["12345678901"],"ok":"12,34,56,78,901","post":true,"from":{"source":"inputs","line":21,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["₹1,25,000.50"],"ok":"12500050","post":true,"from":{"source":"inputs","line":22,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["INR 4,500"],"ok":"450000","post":true,"from":{"source":"inputs","line":23,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["-1250.75"],"ok":"-125075","post":true,"from":{"source":"inputs","line":24,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["(500.25)"],"ok":"-50025","post":true,"from":{"source":"inputs","line":25,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["12,345/-"],"ok":"1234500","post":true,"from":{"source":"inputs","line":26,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["500.00 Cr"],"ok":"50000","post":true,"from":{"source":"inputs","line":27,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["999.99 DR"],"ok":"-99999","post":true,"from":{"source":"inputs","line":28,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["not a number"],"ok":"","post":true,"from":{"source":"inputs","line":29,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":[""],"ok":"","post":true,"from":{"source":"inputs","line":30,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"parseMoneyPaise","args":["Rs. 1,000.555"],"ok":"100056","post":true,"from":{"source":"inputs","line":31,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"moneyPercentageOf","args":[2500,10000],"ok":25.0,"post":true,"from":{"source":"inputs","line":32,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"moneyPercentageOf","args":[5000,0],"ok":0.0,"post":true,"from":{"source":"inputs","line":33,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"passesLuhn","args":["4532015112830366"],"ok":true,"post":true,"from":{"source":"inputs","line":34,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"passesLuhn","args":["4532015112830367"],"ok":false,"post":true,"from":{"source":"inputs","line":35,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"passesLuhn","args":["1234"],"ok":false,"post":true,"from":{"source":"inputs","line":36,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"passesLuhn","args":["4532-0151-1283-0366"],"ok":false,"post":true,"from":{"source":"inputs","line":37,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"containsBlockedCredential","args":["Your OTP is 482910"],"ok":true,"post":true,"from":{"source":"inputs","line":38,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"containsBlockedCredential","args":["Paid Swiggy Rs 450"],"ok":false,"post":true,"from":{"source":"inputs","line":39,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"containsBlockedCredential","args":["Card 4532 0151 1283 0366"],"ok":true,"post":true,"from":{"source":"inputs","line":40,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"inspectAndRedactJson","args":["Your OTP: 123456 and CVV 987 and password=secretpass123 card 4532-0151-1283-0366"],"ok":"{\"hasSensitiveData\":true,\"findings\":[\"OTP\",\"PIN/CVV\",\"Password\",\"Card Number\"],\"redactedText\":\"Your OTP: [REDACTED] and CVV: [REDACTED] and password: [REDACTED] card XXXX-XXXX-XXXX-0366\"}","post":true,"from":{"source":"inputs","line":41,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"inspectAndRedactJson","args":["Bought groceries at Blinkit for Rs 850"],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"Bought groceries at Blinkit for Rs 850\"}","post":true,"from":{"source":"inputs","line":42,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"inspectAndRedactJson","args":["   "],"ok":"{\"hasSensitiveData\":false,\"findings\":[],\"redactedText\":\"   \"}","post":true,"from":{"source":"inputs","line":43,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyLabel","args":[2025],"ok":"FY 2025-26","post":true,"from":{"source":"inputs","line":44,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyLabel","args":[2099],"ok":"FY 2099-00","post":true,"from":{"source":"inputs","line":45,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyStartYear","args":[2026,3,4],"ok":2025,"post":true,"from":{"source":"inputs","line":46,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyStartYear","args":[2026,4,4],"ok":2026,"post":true,"from":{"source":"inputs","line":47,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyStartYear","args":[2026,12,4],"ok":2026,"post":true,"from":{"source":"inputs","line":48,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyQuarter","args":[2026,4,2026,4],"ok":1,"post":true,"from":{"source":"inputs","line":49,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyQuarter","args":[2026,8,2026,4],"ok":2,"post":true,"from":{"source":"inputs","line":50,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyQuarter","args":[2026,11,2026,4],"ok":3,"post":true,"from":{"source":"inputs","line":51,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyQuarter","args":[2027,2,2026,4],"ok":4,"post":true,"from":{"source":"inputs","line":52,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyForEpochMillis","args":[1743445800000],"ok":"FY 2025-26","post":true,"from":{"source":"inputs","line":53,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"fyForEpochMillis","args":[1743445799999],"ok":"FY 2024-25","post":true,"from":{"source":"inputs","line":54,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatDisplayDate","args":[1767205800000],"ok":"01 Jan 2026","post":true,"from":{"source":"inputs","line":55,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatShortDate","args":[1767205800000],"ok":"01 Jan","post":true,"from":{"source":"inputs","line":56,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"formatMonthYear","args":[1767205800000],"ok":"Jan 2026","post":true,"from":{"source":"inputs","line":57,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"monthName","args":[1],"ok":"January","post":true,"from":{"source":"inputs","line":58,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"monthName","args":[4],"ok":"April","post":true,"from":{"source":"inputs","line":59,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"monthName","args":[12],"ok":"December","post":true,"from":{"source":"inputs","line":60,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"localDateStartMillis","args":[2026,4,1],"ok":1774981800000,"post":true,"from":{"source":"inputs","line":61,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"localDateStartMillis","args":[2024,2,29],"ok":1709145000000,"post":true,"from":{"source":"inputs","line":62,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"localDateEndMillis","args":[2026,3,31],"ok":1774981799999,"post":true,"from":{"source":"inputs","line":63,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"pinLockoutDurationMillis","args":[0],"ok":0,"post":true,"from":{"source":"inputs","line":64,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"pinLockoutDurationMillis","args":[4],"ok":0,"post":true,"from":{"source":"inputs","line":65,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"pinLockoutDurationMillis","args":[5],"ok":30000,"post":true,"from":{"source":"inputs","line":66,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"pinLockoutDurationMillis","args":[6],"ok":60000,"post":true,"from":{"source":"inputs","line":67,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"pinLockoutDurationMillis","args":[9],"ok":480000,"post":true,"from":{"source":"inputs","line":68,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}
+{"fn":"pinLockoutDurationMillis","args":[15],"ok":960000,"post":true,"from":{"source":"inputs","line":69,"file":"C:\\Users\\ajith\\.gemini\\antigravity\\brain\\01f8d33d-1e17-463e-bc94-d70a3cf5c43b\\scratch\\inputs\\common.jsonl"}}

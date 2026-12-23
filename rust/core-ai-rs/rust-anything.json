@@ -1,0 +1,146 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\facades\\ai",
+  "unit": "AlphaAiFacade.java",
+  "language": "java",
+  "kind": "ffi",
+  "crate_name": "core-ai-rs",
+  "exports": [
+    {
+      "name": "normalizeMerchantKey",
+      "file": "AlphaAiFacade.java",
+      "line": 8,
+      "params": [
+        {
+          "name": "raw",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaAiFacade.normalizeMerchantKey(String raw)"
+    },
+    {
+      "name": "detectTransactionKind",
+      "file": "AlphaAiFacade.java",
+      "line": 12,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "isCredit",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaAiFacade.detectTransactionKind(String text, boolean isCredit)"
+    },
+    {
+      "name": "categorizeJson",
+      "file": "AlphaAiFacade.java",
+      "line": 16,
+      "params": [
+        {
+          "name": "merchantOrDescription",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "isIncome",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "native_type": "boolean"
+        },
+        {
+          "name": "learnedMappingsJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaAiFacade.categorizeJson(String merchantOrDescription, boolean isIncome, String learnedMappingsJson)"
+    },
+    {
+      "name": "detectAnomaliesJson",
+      "file": "AlphaAiFacade.java",
+      "line": 20,
+      "params": [
+        {
+          "name": "expensesJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaAiFacade.detectAnomaliesJson(String expensesJson)"
+    },
+    {
+      "name": "detectRecurringJson",
+      "file": "AlphaAiFacade.java",
+      "line": 24,
+      "params": [
+        {
+          "name": "expensesJson",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "referenceDateIso",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.alphafinance.facade.AlphaAiFacade.detectRecurringJson(String expensesJson, String referenceDateIso)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc"
+}

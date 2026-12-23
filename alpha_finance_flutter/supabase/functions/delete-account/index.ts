@@ -7,24 +7,25 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+function json(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(405, { error: "Method not allowed", code: "METHOD_NOT_ALLOWED" });
   }
 
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Missing bearer token" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json(401, { error: "Missing bearer token", code: "MISSING_TOKEN" });
     }
 
     const { data: context, error: authError } = await createSupabaseContext(
@@ -32,49 +33,71 @@ Deno.serve(async (req: Request) => {
       { auth: "user" },
     );
     if (authError || !context) {
-      return Response.json({ error: "Invalid or expired session" }, {
-        status: 401,
-        headers: corsHeaders,
-      });
+      return json(401, { error: "Invalid or expired session", code: "INVALID_SESSION" });
     }
 
     const token = authHeader.replace(/^Bearer\s+/i, "").trim();
     const { data: { user }, error: userError } = await context.supabase.auth.getUser(token);
     if (userError || !user) {
-      return new Response(JSON.stringify({ error: "Invalid or expired session" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json(401, { error: "Invalid or expired session", code: "INVALID_SESSION" });
     }
 
     const body = await req.json().catch(() => ({})) as { confirm?: string } | null;
     if (body?.confirm !== "DELETE") {
-      return new Response(
-        JSON.stringify({ error: 'Confirmation required: pass {"confirm":"DELETE"}' }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return json(400, {
+        error: 'Confirmation required: pass {"confirm":"DELETE"}',
+        code: "CONFIRMATION_REQUIRED",
+      });
     }
 
     const adminClient = context.supabaseAdmin;
 
-    // Sign out all active refresh sessions first, then delete the auth user.
+    // Guard against silently deleting a shared family workspace that still has other active members.
+    const { data: ownedWorkspaces } = await adminClient
+      .from("workspaces")
+      .select("id, type")
+      .eq("created_by", user.id)
+      .eq("type", "FAMILY");
+
+    if (ownedWorkspaces && ownedWorkspaces.length > 0) {
+      const wsIds = ownedWorkspaces.map((w: { id: string }) => w.id);
+      const { data: otherMembers } = await adminClient
+        .from("workspace_members")
+        .select("id, workspace_id")
+        .in("workspace_id", wsIds)
+        .eq("is_active", true)
+        .neq("user_id", user.id)
+        .not("user_id", "is", null)
+        .limit(1);
+
+      if (otherMembers && otherMembers.length > 0) {
+        return json(409, {
+          error: "Transfer ownership of shared family workspaces before deleting your account.",
+          code: "OWNERSHIP_TRANSFER_REQUIRED",
+          workspaceId: otherMembers[0].workspace_id,
+        });
+      }
+    }
+
+    // Revoke all refresh tokens across devices before deleting the auth user.
     await adminClient.auth.admin.signOut(token, "global").catch(() => undefined);
+
     const { error: delError } = await adminClient.auth.admin.deleteUser(user.id);
     if (delError) {
-      return new Response(JSON.stringify({ error: "Account deletion failed" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return json(500, {
+        error: "Account deletion failed",
+        code: "DELETE_USER_FAILED",
       });
     }
 
-    return new Response(
-      JSON.stringify({ deleted: true, message: "Account and owned workspaces permanently deleted." }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return json(200, {
+      deleted: true,
+      message: "Account and owned workspaces permanently deleted.",
+    });
   } catch (_) {
-    return new Response(JSON.stringify({ error: "Unexpected error during deletion" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return json(500, {
+      error: "Unexpected error during deletion",
+      code: "INTERNAL_ERROR",
     });
   }
 });

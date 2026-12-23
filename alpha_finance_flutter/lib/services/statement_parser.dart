@@ -10,6 +10,8 @@ import '../core/money.dart';
 import '../core/sensitive_data_guard.dart';
 import '../core/untrusted_document_sanitizer.dart';
 import 'ai_service.dart';
+import 'bill_intelligence.dart';
+import 'ocr_service.dart';
 
 class _BoundedPdfStream extends ByteConversionSink {
   _BoundedPdfStream(this.limit);
@@ -56,7 +58,12 @@ class ParsedTransaction {
   final Money? taxAmount;
   final Money? discountAmount;
   final List<ReceiptLineItem> lineItems;
+  final BillBreakdown? billBreakdown;
+  final bool splitByCategory;
   final bool isFailedOrPending;
+  final String rawOcrText;
+  final String sourceImagePath;
+  final BillExtractionSource extractionSource;
 
   const ParsedTransaction({
     required this.id,
@@ -78,11 +85,17 @@ class ParsedTransaction {
     this.taxAmount,
     this.discountAmount,
     this.lineItems = const [],
+    this.billBreakdown,
+    this.splitByCategory = false,
     this.isFailedOrPending = false,
+    this.rawOcrText = '',
+    this.sourceImagePath = '',
+    this.extractionSource = BillExtractionSource.mlKitLocal,
   });
 
   ParsedTransaction copyWith({
     int? dateMillis,
+    Money? amount,
     List<String>? uncertainFields,
     String? category,
     String? merchant,
@@ -90,11 +103,18 @@ class ParsedTransaction {
     bool? selected,
     String? status,
     String? duplicateReason,
+    Money? taxAmount,
+    Money? discountAmount,
+    BillBreakdown? billBreakdown,
+    bool? splitByCategory,
+    String? rawOcrText,
+    String? sourceImagePath,
+    BillExtractionSource? extractionSource,
   }) =>
       ParsedTransaction(
         id: id,
         dateMillis: dateMillis ?? this.dateMillis,
-        amount: amount,
+        amount: amount ?? this.amount,
         isCredit: isCredit ?? this.isCredit,
         detectedKind: detectedKind,
         merchant: merchant ?? this.merchant,
@@ -108,10 +128,15 @@ class ParsedTransaction {
         status: status ?? this.status,
         duplicateReason: duplicateReason ?? this.duplicateReason,
         selected: selected ?? this.selected,
-        taxAmount: taxAmount,
-        discountAmount: discountAmount,
+        taxAmount: taxAmount ?? this.taxAmount,
+        discountAmount: discountAmount ?? this.discountAmount,
         lineItems: lineItems,
+        billBreakdown: billBreakdown ?? this.billBreakdown,
+        splitByCategory: splitByCategory ?? this.splitByCategory,
         isFailedOrPending: isFailedOrPending,
+        rawOcrText: rawOcrText ?? this.rawOcrText,
+        sourceImagePath: sourceImagePath ?? this.sourceImagePath,
+        extractionSource: extractionSource ?? this.extractionSource,
       );
 }
 
@@ -395,19 +420,42 @@ class StatementParser {
     }
   }
 
+  /// Parses layout-aware structured OCR output (preserving row heights & columns).
+  static ParseResult parseStructuredOcr(
+    OcrExtractionResult extraction, {
+    Map<String, String> learned = const {},
+    String sourceImagePath = '',
+    BillExtractionSource extractionSource = BillExtractionSource.mlKitLocal,
+  }) =>
+      parseOcrText(
+        extraction.text,
+        learned: learned,
+        rowData: extraction.rowData,
+        sourceImagePath: sourceImagePath,
+        extractionSource: extractionSource,
+      );
+
   /// Universal OCR text parser supporting:
   /// - Google Pay, PhonePe, Paytm, Amazon Pay, BHIM UPI
   /// - English, Hindi (Devanagari) & Tamil shopping bills/invoices
   /// - Taxes (CGST/SGST/IGST/VAT), discounts, and individual line items
   /// - Failed/declined payment auto-exclusion
   /// - Prompt-injection sanitization
-  static ParseResult parseOcrText(String rawText, {Map<String, String> learned = const {}}) {
-    final sanitized = UntrustedDocumentSanitizer.sanitize(rawText);
+  static ParseResult parseOcrText(
+    String rawText, {
+    Map<String, String> learned = const {},
+    List<OcrRowData>? rowData,
+    String sourceImagePath = '',
+    BillExtractionSource extractionSource = BillExtractionSource.mlKitLocal,
+  }) {
+    final normalizedRaw = OcrService.normalizeOcrText(rawText);
+    final sanitized = UntrustedDocumentSanitizer.sanitize(normalizedRaw);
     final safe = SensitiveDataGuard.redact(sanitized.sanitizedText);
     if (safe.trim().isEmpty) {
       return const ParseResult(source: ImportSource.billPhoto, detectedLabel: 'Empty', items: [], warnings: ['No readable text found. Try better lighting or crop the receipt.']);
     }
 
+    final isFailed = _failedPaymentPattern.hasMatch(safe);
     final lower = safe.toLowerCase();
     final source = lower.contains('google pay') || lower.contains('google transaction id') || lower.contains('@ok')
         ? ImportSource.gpay
@@ -423,18 +471,6 @@ class StatementParser {
                             ? ImportSource.smsText
                             : ImportSource.billPhoto;
 
-    final isFailed = _failedPaymentPattern.hasMatch(safe);
-    final amount = _extractBestAmount(safe, source);
-    if (amount == null || !amount.isPositive) {
-      return ParseResult(
-        source: source,
-        detectedLabel: source.displayName,
-        items: const [],
-        warnings: const ['Could not detect a clear INR amount (image may be blurry or rotated).'],
-        hadPromptInjection: sanitized.hadInjectionAttempt,
-      );
-    }
-
     final isCredit = RegExp(r'(received from|credited|money received|refund received|जमा|வரவு)', caseSensitive: false).hasMatch(safe) &&
         !RegExp(r'(paid to|sent to|debited from|grand total|net payable|कुल|राशि|மொத்தம்|தொகை)', caseSensitive: false).hasMatch(safe);
 
@@ -442,24 +478,85 @@ class StatementParser {
     final merchantRaw = _extractMerchant(safe, isCredit);
     final merchant = MerchantNormalizer.normalize(merchantRaw);
     final ref = _extractRef(safe);
-    final tax = _extractTax(safe);
-    final discount = _extractDiscount(safe);
-    final lineItems = source == ImportSource.billPhoto ? _extractLineItems(safe) : const <ReceiptLineItem>[];
 
-    // Categorize by canonical payee/merchant FIRST so payment app headers
-    // (like "Amazon Pay") never override the actual merchant (like "Uber").
+    // Detect the TRUE bill type before assuming payment-app headers mean UPI-only transfer!
+    final billType = BillIntelligence.detectBillType(safe, merchant: merchant);
+    final paymentMethod = _detectMethodFromOcr(safe, source);
+    final fallbackAmt = _extractBestAmount(safe, billType == BillType.upiTransfer ? source : ImportSource.billPhoto);
+
+    final breakdown = billType == BillType.upiTransfer
+        ? null
+        : BillIntelligence.analyze(
+            safe,
+            merchant: merchant,
+            fallbackTotal: fallbackAmt,
+            dateMillis: date?.millisecondsSinceEpoch,
+            paymentMethod: paymentMethod,
+            forcedBillType: billType,
+            rowData: rowData,
+            learned: learned,
+          );
+
+    final amount = (breakdown != null && breakdown.grandTotal.isPositive)
+        ? breakdown.grandTotal
+        : fallbackAmt;
+    if (amount == null || !amount.isPositive) {
+      return ParseResult(
+        source: source,
+        detectedLabel: billType == BillType.upiTransfer ? source.displayName : billType.displayName,
+        items: const [],
+        warnings: const ['Could not detect a clear INR amount (image may be blurry or rotated).'],
+        hadPromptInjection: sanitized.hadInjectionAttempt,
+      );
+    }
+
+    final finalBreakdown = breakdown?.copyWith(grandTotal: amount);
+    final tax = (finalBreakdown != null && finalBreakdown.taxTotal.isPositive)
+        ? finalBreakdown.taxTotal
+        : _extractTax(safe);
+    final discount = (finalBreakdown != null && finalBreakdown.discountTotal.isPositive)
+        ? finalBreakdown.discountTotal
+        : _extractDiscount(safe);
+    final lineItems = finalBreakdown != null && finalBreakdown.items.isNotEmpty
+        ? finalBreakdown.items
+            .map((c) => ReceiptLineItem(name: c.name, quantity: c.quantity, totalPrice: c.amount))
+            .toList()
+        : (billType != BillType.upiTransfer ? _extractLineItems(safe) : const <ReceiptLineItem>[]);
+
+    // Categorize using component-grouped totals FIRST, then merchant, then bill type, then full text.
     final merchantPred = AiCategorizer.categorize(merchant, isIncome: isCredit, learned: learned);
-    final pred = merchantPred.confidence >= 0.65
-        ? merchantPred
-        : AiCategorizer.categorize('$merchant $safe', isIncome: isCredit, learned: learned);
+    final String bestCategory;
+    final double catConfidence;
+    if (!isCredit && finalBreakdown != null && finalBreakdown.itemTotalsByCategory.isNotEmpty) {
+      bestCategory = finalBreakdown.itemTotalsByCategory.keys.first;
+      catConfidence = 0.90;
+    } else if (merchantPred.confidence >= 0.65) {
+      bestCategory = merchantPred.category;
+      catConfidence = merchantPred.confidence;
+    } else if (!isCredit && billType != BillType.upiTransfer && billType != BillType.generalReceipt) {
+      bestCategory = billType.defaultCategory;
+      catConfidence = 0.80;
+    } else {
+      final fallbackPred = AiCategorizer.categorize('$merchant $safe', isIncome: isCredit, learned: learned);
+      bestCategory = fallbackPred.category;
+      catConfidence = fallbackPred.confidence;
+    }
+
     final kind = AiCategorizer.detectKind('$merchant $safe', isCredit);
     final uncertainFields = <String>[
       if (date == null) 'date',
       if (merchant == 'Unknown Merchant') 'merchant',
-      if (pred.confidence < 0.6) 'category',
-      if (source != ImportSource.billPhoto && ref.isEmpty) 'referenceId',
+      if (catConfidence < 0.6) 'category',
+      if (billType == BillType.upiTransfer && ref.isEmpty) 'referenceId',
     ];
-    final conf = (0.42 + (date != null ? 0.16 : 0) + (ref.isNotEmpty ? 0.16 : 0) + (merchant != 'Unknown Merchant' ? 0.12 : 0) + pred.confidence * 0.12).clamp(0.35, 0.99);
+    final compBonus = (finalBreakdown?.hasComponents ?? false) ? 0.14 : 0.0;
+    final conf = (0.40 +
+            (date != null ? 0.14 : 0) +
+            (ref.isNotEmpty ? 0.12 : 0) +
+            (merchant != 'Unknown Merchant' ? 0.12 : 0) +
+            catConfidence * 0.10 +
+            compBonus)
+        .clamp(0.35, 0.99);
 
     final warnings = <String>[];
     if (sanitized.hadInjectionAttempt) {
@@ -468,10 +565,24 @@ class StatementParser {
     if (isFailed) {
       warnings.add('Detected a failed/declined payment — auto-unchecked so it will not affect your balance.');
     }
+    if (finalBreakdown != null && finalBreakdown.hasComponents && !finalBreakdown.isReconciled && finalBreakdown.items.length >= 2) {
+      final diff = finalBreakdown.reconciliationDiff;
+      warnings.add(
+        '${finalBreakdown.billType.displayName}: extracted ${finalBreakdown.items.length} item(s), '
+        'differs from printed total by ${diff.abs().formatIndian(showDecimals: true)} — tap the bill to inspect all components.',
+      );
+    }
+
+    final detectedLabel = (billType != BillType.upiTransfer && billType != BillType.generalReceipt)
+        ? billType.displayName
+        : source.displayName;
+    final effectiveSource = (billType != BillType.upiTransfer && billType != BillType.generalReceipt)
+        ? ImportSource.billPhoto
+        : source;
 
     return ParseResult(
-      source: source,
-      detectedLabel: source.displayName,
+      source: effectiveSource,
+      detectedLabel: detectedLabel,
       warnings: warnings,
       hadPromptInjection: sanitized.hadInjectionAttempt,
       items: [
@@ -482,11 +593,11 @@ class StatementParser {
           isCredit: isCredit,
           detectedKind: kind,
           merchant: merchant,
-          description: _buildRichDescription(source, merchant, tax, discount, lineItems),
-          category: pred.category,
-          paymentMethod: source == ImportSource.billPhoto ? PaymentMethod.cash : PaymentMethod.upi,
+          description: _buildRichDescription(effectiveSource, merchant, tax, discount, lineItems, billType: finalBreakdown?.billType),
+          category: bestCategory,
+          paymentMethod: paymentMethod,
           referenceId: ref,
-          source: source,
+          source: effectiveSource,
           confidence: conf,
           uncertainFields: uncertainFields,
           status: isFailed ? 'FAILED_PAYMENT' : (uncertainFields.isEmpty ? 'PENDING' : 'UNCERTAIN'),
@@ -494,7 +605,12 @@ class StatementParser {
           taxAmount: tax,
           discountAmount: discount,
           lineItems: lineItems,
+          billBreakdown: finalBreakdown,
+          splitByCategory: finalBreakdown?.supportsMultiCategorySplit ?? false,
           isFailedOrPending: isFailed,
+          rawOcrText: safe,
+          sourceImagePath: sourceImagePath,
+          extractionSource: extractionSource,
         ),
       ],
     );
@@ -739,12 +855,29 @@ class StatementParser {
     return items;
   }
 
-  static String _buildRichDescription(ImportSource source, String merchant, Money? tax, Money? discount, List<ReceiptLineItem> items) {
-    final parts = ['${source.displayName}: $merchant'];
+  static String _buildRichDescription(ImportSource source, String merchant, Money? tax, Money? discount, List<ReceiptLineItem> items, {BillType? billType}) {
+    final prefix = (billType != null && billType != BillType.upiTransfer && billType != BillType.generalReceipt)
+        ? billType.displayName
+        : source.displayName;
+    final parts = ['$prefix: $merchant'];
     if (items.isNotEmpty) parts.add('${items.length} item(s)');
     if (tax != null) parts.add('Tax ${tax.formatIndian(showDecimals: true)}');
     if (discount != null) parts.add('Discount ${discount.formatIndian(showDecimals: true)}');
     return parts.join(' • ');
+  }
+
+  static PaymentMethod _detectMethodFromOcr(String text, ImportSource source) {
+    final l = text.toLowerCase();
+    if (l.contains('upi') || source != ImportSource.billPhoto && source != ImportSource.smsText) {
+      return PaymentMethod.upi;
+    }
+    if (l.contains('credit card') || l.contains('visa') || l.contains('mastercard') || l.contains('rupay')) {
+      return PaymentMethod.creditCard;
+    }
+    if (l.contains('debit card') || l.contains('pos')) return PaymentMethod.debitCard;
+    if (l.contains('cash')) return PaymentMethod.cash;
+    if (l.contains('wallet') || l.contains('amazon pay')) return PaymentMethod.wallet;
+    return source == ImportSource.billPhoto ? PaymentMethod.cash : PaymentMethod.upi;
   }
 
   static List<List<String>> _parseCsvRows(String csv) {
@@ -866,13 +999,21 @@ class StatementParser {
   static String _extractMerchant(String text, bool isCredit) {
     final pat = isCredit
         ? RegExp(r'(?:received from|from)\s*[:\-]?\s*([^\n₹]{2,42})', caseSensitive: false)
-        : RegExp(r'(?:paid to|sent to|payment to|merchant|to)\s*[:\-]?\s*([^\n₹]{2,42})', caseSensitive: false);
+        : RegExp(r'(?:paid to|sent to|payment to|sold by|merchant|store)\s*[:\-]?\s*([^\n₹]{2,42})', caseSensitive: false);
     final m = pat.firstMatch(text);
     if (m != null) {
       final c = m.group(1)!.replaceAll(RegExp(r'(verified|completed|successful|@\w+)', caseSensitive: false), '').trim();
-      if (c.length >= 2) return c;
+      if (c.length >= 2 && !RegExp(r'^(tax invoice|invoice|bill|cash memo)', caseSensitive: false).hasMatch(c)) {
+        return c;
+      }
     }
-    final lines = text.split('\n').map((l) => l.trim()).where((l) => l.length >= 3 && !RegExp(r'(tax invoice|receipt|gstin|date|bhim|amazon pay|google pay|phonepe|paytm)', caseSensitive: false).hasMatch(l));
+    final skip = RegExp(
+      r'^(?:tax\s*invoice|cash\s*memo|retail\s*invoice|bill\s*of\s*supply|receipt|invoice|original|duplicate|'
+      r'gstin|fssai|cin|pan|date|time|phone|tel|mob|www\.|https?://|order\s*id|bhim|amazon\s*pay|google\s*pay|phonepe|paytm|'
+      r'[-=_*.\d\s:/]+$)',
+      caseSensitive: false,
+    );
+    final lines = text.split('\n').map((l) => l.trim()).where((l) => l.length >= 3 && !skip.hasMatch(l) && RegExp(r'[A-Za-z\u0900-\u097F\u0B80-\u0BFF]{2,}').hasMatch(l));
     return lines.firstOrNull ?? 'Unknown Merchant';
   }
 

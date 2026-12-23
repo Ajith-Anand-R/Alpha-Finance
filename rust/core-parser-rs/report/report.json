@@ -1,0 +1,91 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-23T14:53:20Z",
+  "port": "b3eab2726dc8ef1e",
+  "crate_name": "core-parser-rs",
+  "unit": "AlphaParserFacade.java",
+  "language": "Java",
+  "language_id": "java",
+  "functions": [
+    "merchantSimilarity",
+    "detectOcrSource",
+    "parseIndianDate",
+    "extractFirstIndianDate",
+    "parseCsvRowsJson",
+    "parseCsvStatementJson",
+    "parseUpiReceiptOcrJson",
+    "reconcileAgainstLedgerJson"
+  ],
+  "cases": 502,
+  "matched": 502,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "notes": [
+    "error messages not compared: 234 recorded errors checked by class only (`record --messages` compares the text too)"
+  ],
+  "speedup": 11.258155142853674,
+  "bench": [
+    {
+      "fn": "merchantSimilarity",
+      "cases": 62,
+      "original_ns": 25323.009072580644,
+      "rust_ns": 1267.8921351162937,
+      "speedup": 19.97252634606647
+    },
+    {
+      "fn": "detectOcrSource",
+      "cases": 44,
+      "original_ns": 1460.9210680065437,
+      "rust_ns": 680.1630323888292,
+      "speedup": 2.1478983691242104
+    },
+    {
+      "fn": "parseIndianDate",
+      "cases": 41,
+      "original_ns": 197393.75609756098,
+      "rust_ns": 775.723758191477,
+      "speedup": 254.46398155673992
+    },
+    {
+      "fn": "extractFirstIndianDate",
+      "cases": 40,
+      "original_ns": 3750.457271364318,
+      "rust_ns": 603.8579277864992,
+      "speedup": 6.21082724725001
+    },
+    {
+      "fn": "parseCsvRowsJson",
+      "cases": 39,
+      "original_ns": 4499.973009446694,
+      "rust_ns": 502.70736255837215,
+      "speedup": 8.951476235688068
+    },
+    {
+      "fn": "parseCsvStatementJson",
+      "cases": 96,
+      "original_ns": 207316.47727272726,
+      "rust_ns": 12433.637152777777,
+      "speedup": 16.673840061868866
+    },
+    {
+      "fn": "parseUpiReceiptOcrJson",
+      "cases": 96,
+      "original_ns": 19182.215214067277,
+      "rust_ns": 4461.351266952177,
+      "speedup": 4.29964243258788
+    },
+    {
+      "fn": "reconcileAgainstLedgerJson",
+      "cases": 84,
+      "original_ns": 85075.46768707484,
+      "rust_ns": 14343.384659252923,
+      "speedup": 5.93133836316609
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": null,
+  "end_state": null,
+  "machine": "x86_64, 16 cores, Windows",
+  "markdown": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-parser-rs\\report\\REPORT.md",
+  "svg": "C:\\Users\\ajith\\Desktop\\Alpha Finance\\rust\\core-parser-rs\\report\\card.svg"
+}
