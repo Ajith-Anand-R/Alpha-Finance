@@ -36,7 +36,7 @@ class SyncReport {
 class AlphaSyncService {
   static const origin = String.fromEnvironment('ALPHA_CLOUD_ORIGIN',
     defaultValue: 'https://hostel-lawyers-asus-defeat.trycloudflare.com');
-  static const hostedApp = String.fromEnvironment('ALPHA_CLOUD_HOSTED_APP', defaultValue: 'cb0f064f0e');
+  static const gatewayPath = String.fromEnvironment('ALPHA_CLOUD_GATEWAY_PATH', defaultValue: '/api/finance/v1');
   static const _storage = FlutterSecureStorage();
   static const _sessionKey = 'alpha_finance_cloud_session_v1';
   static const _gatewayKey = 'alpha_finance_cloud_gateway_v1';
@@ -54,7 +54,7 @@ class AlphaSyncService {
   AlphaSession? _session;
   String? _gatewayCookie;
   String? _csrf;
-  bool get isHostConnected => hostedApp.isEmpty || _gatewayCookie != null;
+  bool get isHostConnected => gatewayPath != '/api/finance/v1' || _gatewayCookie != null;
   Future<SyncReport>? _running;
   bool _ready = false;
   bool get isReady => _ready;
@@ -70,8 +70,7 @@ class AlphaSyncService {
         (u.path.isNotEmpty && u.path != '/') || u.hasQuery || u.hasFragment) {
       throw const FormatException('Alpha Cloud requires an HTTPS origin.');
     }
-    final prefix = hostedApp.isEmpty ? '' : '/hosted/$hostedApp';
-    return u.replace(path: '$prefix/api/alpha-finance/v1/$path');
+    return u.replace(path: '$gatewayPath/$path');
   }
 
   Future<void> connectHost(String username, String password, {String totp = ''}) async {
@@ -89,6 +88,11 @@ class AlphaSyncService {
       final data = jsonDecode(response.body) as Map;
       final csrf = data['csrf_token'] as String?;
       if (cookie == null || csrf == null || csrf.isEmpty) throw StateError('Cloud host session was not returned.');
+      final probe = http.Request('GET', _uri('health'))..followRedirects = false;
+      probe.headers['Cookie'] = 'cloudhub_session=$cookie';
+      final access = await http.Response.fromStream(await client.send(probe).timeout(const Duration(seconds: 20)));
+      if (access.statusCode == 403) throw StateError('This Cloud account does not have Finance access.');
+      if (access.statusCode != 200) throw StateError('Finance gateway is unavailable.');
       await _storage.write(key: _gatewayKey, value: jsonEncode({'origin': origin, 'cookie': cookie, 'csrf': csrf}));
       _gatewayCookie = cookie;
       _csrf = csrf;
@@ -104,7 +108,7 @@ class AlphaSyncService {
     if (_gatewayCookie != null) {
       req.headers['Cookie'] = 'cloudhub_session=$_gatewayCookie';
       if (body != null && _csrf != null) req.headers['X-CSRF-Token'] = _csrf!;
-    } else if (hostedApp.isNotEmpty) {
+    } else if (gatewayPath == '/api/finance/v1') {
       throw StateError('Connect the Alpha Cloud host first.');
     }
     final credential = token ?? (authenticated ? _session?.accessToken : null);

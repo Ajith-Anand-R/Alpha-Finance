@@ -389,8 +389,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         const SizedBox(height: 14),
                         OutlinedButton.icon(
                           icon: const Icon(Icons.cloud_outlined),
-                          label: const Text('Connect Alpha Cloud host'),
-                          onPressed: anyBusy ? null : () => showCloudHostLogin(context, ref),
+                          label: Text(ref.read(alphaSyncProvider).isHostConnected
+                              ? 'Alpha Cloud connected'
+                              : 'Connect Alpha Cloud host'),
+                          onPressed: anyBusy ? null : () async {
+                            await showCloudHostLogin(context, ref);
+                            if (mounted) setState(() {});
+                          },
                         ),
                           TextButton(
                             onPressed: anyBusy ? null : _claimMigratedAccount,

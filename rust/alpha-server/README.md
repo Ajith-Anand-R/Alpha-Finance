@@ -19,9 +19,9 @@ Set `DATABASE_URL`, `BIND_ADDR` and optionally `BACKUP_DIR` when running the bin
 
 ## Client and access
 
-The Flutter client defaults to the deployed app ID and cloud origin. Override them with `ALPHA_CLOUD_HOSTED_APP` and `ALPHA_CLOUD_ORIGIN` Dart defines. The cloud gateway requires an authorized Alpha Cloud host session. Connect the host on the sign-in screen, then sign in to the separate Finance account. Each family member needs their own authorized host account and Finance account. Do not share the host administrator password.
+The Flutter client defaults to the Finance-specific Cloud gateway. Override the origin and gateway path with `ALPHA_CLOUD_ORIGIN` and `ALPHA_CLOUD_GATEWAY_PATH` Dart defines. Connect the host on the sign-in screen, then sign in to the separate Finance account. The gateway currently allows Cloud administrators and the Cloud account `Ajith`. Other Cloud accounts require an explicit gateway allowlist update. Do not share the host administrator password.
 
-The hosted proxy strips custom authorization headers. Authenticated POST requests therefore carry the Finance access token in the HTTPS JSON body. The host session cookie and CSRF token are stored in platform secure storage by the native Flutter client.
+The generic hosted proxy remains administrator-only. Alpha Cloud's `/api/finance/v1/` gateway forwards only the allowlisted Finance endpoints to the Finance service. Authenticated POST requests carry the Finance access token in the HTTPS JSON body. The host session cookie and CSRF token are stored in platform secure storage by the native Flutter client.
 
 ## Migration and recovery
 

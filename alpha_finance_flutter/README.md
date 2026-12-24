@@ -26,7 +26,7 @@ Copy `android/key.properties.example` to `android/key.properties` and configure 
 
 ## Alpha Cloud
 
-The client defaults to the deployed Alpha Cloud service. Override its HTTPS origin and hosted application ID with `ALPHA_CLOUD_ORIGIN` and `ALPHA_CLOUD_HOSTED_APP` Dart defines.
+The client defaults to the deployed Alpha Cloud Finance gateway. Override its HTTPS origin and gateway path with `ALPHA_CLOUD_ORIGIN` and `ALPHA_CLOUD_GATEWAY_PATH` Dart defines.
 
 Existing users should select **Claim migrated account** after connecting the host. Use the original email and the one-time migration claim code. Save the recovery code displayed after claiming. The legacy SQL in `supabase/` is retained for reference.
 

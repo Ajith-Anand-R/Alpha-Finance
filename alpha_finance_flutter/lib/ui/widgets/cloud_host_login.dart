@@ -7,6 +7,7 @@ Future<void> showCloudHostLogin(BuildContext context, WidgetRef ref) async {
   final password = TextEditingController();
   final totp = TextEditingController();
   var busy = false;
+  var connected = false;
   String? error;
   await showDialog<void>(context: context, barrierDismissible: false,
     builder: (ctx) => StatefulBuilder(builder: (ctx, update) => PopScope(
@@ -31,9 +32,13 @@ Future<void> showCloudHostLogin(BuildContext context, WidgetRef ref) async {
             try {
               final service = ref.read(alphaSyncProvider);
               await service.connectHost(username.text, password.text, totp: totp.text);
+              connected = true;
               if (ctx.mounted) Navigator.pop(ctx);
-            } catch (_) {
-              if (ctx.mounted) update(() { busy = false; error = 'Host sign-in failed. Check credentials and network.'; });
+            } catch (e) {
+              if (ctx.mounted) update(() {
+                busy = false;
+                error = e is StateError ? e.message.toString() : 'Host sign-in failed. Check credentials and network.';
+              });
             }
           }, child: const Text('Connect')),
         ],
@@ -41,4 +46,9 @@ Future<void> showCloudHostLogin(BuildContext context, WidgetRef ref) async {
     )),
   );
   username.dispose(); password.dispose(); totp.dispose();
+  if (connected && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('Alpha Cloud connected. Sign in to Finance or claim your migrated account.'),
+    ));
+  }
 }
