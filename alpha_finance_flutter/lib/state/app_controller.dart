@@ -11,7 +11,7 @@ import '../domain/models/bill_models.dart';
 import '../domain/use_cases/group_bills_use_case.dart';
 import '../services/ai_service.dart';
 import '../services/security_service.dart';
-import '../services/supabase_service.dart';
+import '../services/alpha_sync_service.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -23,7 +23,7 @@ final repositoryProvider = Provider<FinanceRepository>((ref) => FinanceRepositor
 final billBreakdownRepositoryProvider = Provider<BillBreakdownRepository>((ref) => BillBreakdownRepository(ref.watch(databaseProvider)));
 final groupBillsUseCaseProvider = Provider<GroupBillsUseCase>((ref) => const GroupBillsUseCase());
 final securityProvider = Provider<SecurityService>((ref) => SecurityService());
-final supabaseProvider = Provider<SupabaseSyncService>((ref) => SupabaseSyncService());
+final alphaSyncProvider = Provider<AlphaSyncService>((ref) => AlphaSyncService());
 
 final workspacesProvider = StreamProvider((ref) => ref.watch(repositoryProvider).watchWorkspaces());
 final membersProvider = StreamProvider((ref) => ref.watch(repositoryProvider).watchMembers());
@@ -65,14 +65,12 @@ final darkModeProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier
 final amoledModeProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
 final languageProvider = NotifierProvider<SimpleFlagNotifier, String>(() => SimpleFlagNotifier('en'));
 final unlockedProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
-final supabaseReadyProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
+final alphaCloudReadyProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
 final authChoiceDoneProvider = NotifierProvider<BoolNotifier, bool>(() => BoolNotifier(false));
 final authSessionChangesProvider = StreamProvider<String?>((ref) {
-  ref.watch(supabaseReadyProvider);
+  ref.watch(alphaCloudReadyProvider);
   ref.watch(authChoiceDoneProvider);
-  final connection = ref.watch(supabaseProvider).client;
-  return connection?.auth.onAuthStateChange.map((event) => event.session?.user.id) ??
-      Stream.value(null);
+  return ref.watch(alphaSyncProvider).authChanges;
 });
 
 
@@ -164,7 +162,7 @@ final householdSnapshotProvider = Provider<HouseholdSnapshot>((ref) {
   final rawInvestments = ref.watch(investmentsProvider).value ?? [];
   final activeId = ref.watch(activeWorkspaceIdProvider);
   ref.watch(authSessionChangesProvider);
-  final authUserId = ref.watch(supabaseProvider).currentUser?.id;
+  final authUserId = ref.watch(alphaSyncProvider).currentUser?.id;
   final combined = ref.watch(combinedViewProvider);
 
   final ownMembers = <String, FamilyMember>{

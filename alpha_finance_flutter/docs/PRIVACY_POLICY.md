@@ -16,10 +16,10 @@ Alpha Finance is **offline-first** and processes sensitive financial documents (
 - Optional 4–8 digit App PIN stored only as a salted PBKDF2-HMAC-SHA256 hash (20,000 iterations).
 - Tamper-evident SHA-256 hash-chained audit logs.
 
-## 3. Optional Cloud Synchronization (Supabase)
+## 3. Optional Cloud Synchronization (Alpha Cloud)
 - Disabled until you explicitly create an account and sign in.
 - Transmitted exclusively over **HTTPS/TLS** (`usesCleartextTraffic="false"`).
-- Protected by PostgreSQL Row-Level Security (RLS) so `PRIVATE` and unshared `SELECTIVE` records are inaccessible even to household `OWNER`/`ADMIN` accounts.
+- The Rust service checks workspace membership and record visibility. Private and unshared selective records are withheld from other members.
 - You can revoke all cloud sessions globally (**Revoke Devices**) at any time.
 
 ## 4. Optional Cloud AI (Google Gemini)
@@ -30,8 +30,8 @@ Alpha Finance is **offline-first** and processes sensitive financial documents (
 - `CAMERA`: Scanning receipts, bills, and vault documents.
 - `USE_BIOMETRIC`: Optional local fingerprint/face unlock.
 - `POST_NOTIFICATIONS`: Bill/EMI due reminders and budget alerts.
-- `INTERNET`: Optional Supabase family sync and opt-in Gemini queries.
+- `INTERNET`: Optional Alpha Cloud family sync and opt-in Gemini queries.
 
 ## 6. User Rights (Export, Retention & Permanent Deletion)
 - **Export:** Full portable JSON/encrypted `.afbak` backup, CSV, PDF, and 6-sheet Excel `.xlsx` reports.
-- **Permanent Deletion:** One-tap **Permanently Wipe All Local Data** in **Hub → Security** removes all local SQLite records, preferences, and secure storage keys. Cloud account deletion requests are processed via Supabase Auth deletion.
+- **Permanent Deletion:** One-tap **Permanently Wipe All Local Data** in **Hub → Security** removes all local SQLite records, preferences, and secure storage keys. Finance cloud account deletion is blocked while another member shares a workspace.

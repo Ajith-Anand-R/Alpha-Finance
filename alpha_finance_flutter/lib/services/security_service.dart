@@ -25,8 +25,6 @@ class SecurityService {
   static const _flagSecureKey = 'af_flag_secure';
   static const _geminiKey = 'af_gemini_api_key';
   static const _cloudAiConsentKey = 'af_cloud_ai_consent';
-  static const _supabaseUrlKey = 'af_supabase_url';
-  static const _supabaseAnonKey = 'af_supabase_anon';
   static const _failsKey = 'af_pin_fails';
   static const _lockoutKey = 'af_lockout_ms';
 
@@ -140,18 +138,6 @@ class SecurityService {
 
   Future<bool> isCloudAiConsentEnabled() async => (await _storage.read(key: _cloudAiConsentKey)) == 'true';
   Future<void> setCloudAiConsentEnabled(bool enabled) => _storage.write(key: _cloudAiConsentKey, value: enabled.toString());
-
-  Future<(String?, String?)> getSupabaseConfig() async =>
-      (await _storage.read(key: _supabaseUrlKey), await _storage.read(key: _supabaseAnonKey));
-
-  Future<void> setSupabaseConfig(String url, String anonKey) async {
-    final trimmedUrl = url.trim();
-    if (trimmedUrl.isNotEmpty && !trimmedUrl.startsWith('https://')) {
-      throw ArgumentError('Supabase URL must use HTTPS for secure transport.');
-    }
-    await _storage.write(key: _supabaseUrlKey, value: trimmedUrl);
-    await _storage.write(key: _supabaseAnonKey, value: anonKey.trim());
-  }
 
   Future<void> clearAll() => _storage.deleteAll();
 

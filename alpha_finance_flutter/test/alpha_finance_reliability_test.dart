@@ -3,7 +3,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show User;
 import 'package:alpha_finance/core/domain.dart';
 import 'package:alpha_finance/core/double_entry_engine.dart';
 import 'package:alpha_finance/core/file_security_validator.dart';
@@ -13,16 +12,14 @@ import 'package:alpha_finance/data/app_database.dart';
 import 'package:alpha_finance/data/finance_repository.dart';
 import 'package:alpha_finance/main.dart';
 import 'package:alpha_finance/services/statement_parser.dart';
-import 'package:alpha_finance/services/supabase_service.dart';
+import 'package:alpha_finance/services/alpha_sync_service.dart';
 import 'package:alpha_finance/state/app_controller.dart';
 import 'package:alpha_finance/ui/screens/auth_screen.dart';
 import 'package:alpha_finance/ui/screens/onboarding_screen.dart';
 
-class _SignedInSyncService extends SupabaseSyncService {
+class _SignedInSyncService extends AlphaSyncService {
   @override
-  User get currentUser => const User(
-    id: 'user-a', appMetadata: {}, userMetadata: {}, aud: 'authenticated', createdAt: '',
-  );
+  AlphaUser get currentUser => const AlphaUser('user-a', 'user@example.com');
 }
 
 void main() {
@@ -142,7 +139,7 @@ void main() {
       );
       final container = ProviderContainer(overrides: [
         databaseProvider.overrideWithValue(db),
-        supabaseProvider.overrideWithValue(_SignedInSyncService()),
+        alphaSyncProvider.overrideWithValue(_SignedInSyncService()),
       ]);
       addTearDown(container.dispose);
       container.listen(householdSnapshotProvider, (_, _) {});

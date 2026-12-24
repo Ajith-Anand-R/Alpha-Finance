@@ -10,7 +10,6 @@ import 'package:alpha_finance/data/finance_repository.dart';
 import 'package:alpha_finance/services/ai_service.dart';
 import 'package:alpha_finance/services/security_service.dart';
 import 'package:alpha_finance/services/statement_parser.dart';
-import 'package:alpha_finance/services/supabase_service.dart';
 
 void main() {
   group('Security & Cryptography Audit', () {
@@ -48,13 +47,7 @@ void main() {
       expect(SecurityService.lockoutMillisForFailures(7), 120000);
     });
 
-    test('Supabase sync rejects insecure HTTP endpoints', () async {
-      final supa = SupabaseSyncService();
-      expect(
-        () => supa.initialize('http://insecure.example.com', 'pub_key'),
-        throwsA(isA<ArgumentError>()),
-      );
-    });
+
   });
 
   group('Real Drift SQLite Double-Entry Integration & Backup Restore', () {

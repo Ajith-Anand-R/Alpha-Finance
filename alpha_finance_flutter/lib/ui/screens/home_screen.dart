@@ -35,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
     final breakdowns = ref.watch(receiptBreakdownsProvider).value ?? const <String, BillBreakdown>{};
     final workspaces = snap.availableWorkspaces;
     final periodSummary = ref.watch(reportingSummaryProvider);
-    final isSignedIn = ref.watch(supabaseProvider).currentUser != null;
+    final isSignedIn = ref.watch(alphaSyncProvider).currentUser != null;
     final bills = (ref.watch(billsProvider).value ?? [])
         .where((b) => !b.isPaid && snap.viewerIdentityByWorkspace.containsKey(b.workspaceId))
         .toList();

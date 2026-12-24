@@ -1,5 +1,5 @@
 /// Blocks/redacts OTPs, UPI/ATM PINs, CVVs, banking passwords and Luhn-valid
-/// payment card numbers before text is persisted locally or synced to Supabase.
+/// payment card numbers before text is persisted locally or synced to Alpha Cloud.
 class SensitiveDataGuard {
   static final _otp = RegExp(r'\b(otp|one[ -]?time[ -]?password|verification code)\s*[:\-=is]*\s*\d{4,8}\b', caseSensitive: false);
   static final _pin = RegExp(r'\b(upi[ -]?pin|atm[ -]?pin|mpin|tpin|card[ -]?pin|cvv|cvc)\s*[:\-=is]*\s*\d{3,6}\b', caseSensitive: false);

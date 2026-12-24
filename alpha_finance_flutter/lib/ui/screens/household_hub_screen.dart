@@ -12,7 +12,6 @@ import '../../core/double_entry_engine.dart';
 import '../../core/money.dart';
 import '../../core/nl_tx_parser.dart';
 import '../../core/privacy_engine.dart';
-import '../../core/supabase_config.dart';
 import '../../services/finance_notifications.dart';
 import '../../services/ai_service.dart';
 import '../../services/export_service.dart';
@@ -21,6 +20,7 @@ import '../../state/app_controller.dart';
 import '../theme.dart';
 import '../labels.dart';
 import '../widgets/alpha_components.dart';
+import '../widgets/cloud_host_login.dart';
 import '../widgets/quick_add_sheet.dart';
 import 'auth_screen.dart';
 import 'splitwise_screen.dart';
@@ -34,7 +34,7 @@ class HouseholdHubScreen extends ConsumerWidget {
     final snap = ref.watch(householdSnapshotProvider);
     final isDark = ref.watch(darkModeProvider);
     final masked = ref.watch(privacyMaskedProvider);
-    final supaUser = ref.watch(supabaseProvider).currentUser;
+    final cloudUser = ref.watch(alphaSyncProvider).currentUser;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Hub & Account')),
@@ -54,7 +54,7 @@ class HouseholdHubScreen extends ConsumerWidget {
                   radius: 26,
                   backgroundColor: Colors.white.withValues(alpha: 0.16),
                   child: Icon(
-                    supaUser != null ? Icons.verified_user_rounded : Icons.person_outline_rounded,
+                    cloudUser != null ? Icons.verified_user_rounded : Icons.person_outline_rounded,
                     color: AlphaTheme.goldSoft,
                     size: 26,
                   ),
@@ -65,14 +65,14 @@ class HouseholdHubScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        supaUser?.email ?? 'Offline Local Mode',
+                        cloudUser?.email ?? 'Offline Local Mode',
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        supaUser != null ? 'Cloud sync & RLS family sharing active' : 'Sign in anytime for multi-device family sync',
+                        cloudUser != null ? 'Cloud sync and private family sharing active' : 'Sign in anytime for multi-device family sync',
                         style: const TextStyle(color: Color(0xFFB7D6CF), fontSize: 12),
                       ),
                     ],
@@ -87,8 +87,8 @@ class HouseholdHubScreen extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
                   onPressed: () {
-                    if (supaUser != null) {
-                      _showSupabaseDialog(context, ref);
+                    if (cloudUser != null) {
+                      _showAlphaCloudDialog(context, ref);
                     } else {
                       Navigator.push(
                         context,
@@ -101,7 +101,7 @@ class HouseholdHubScreen extends ConsumerWidget {
                       );
                     }
                   },
-                  child: Text(supaUser != null ? 'Manage' : 'Sign In', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  child: Text(cloudUser != null ? 'Manage' : 'Sign In', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
@@ -171,15 +171,16 @@ class HouseholdHubScreen extends ConsumerWidget {
             ],
           ),
 
+          _SharedMonthlyTotals(workspaceId: snap.workspaceId, masked: masked),
           AlphaGroupCard(
             header: 'Security & Cloud Sync',
             children: [
               ListTile(
                 leading: const AlphaIconBadge(icon: Icons.cloud_sync_outlined, color: AlphaTheme.indigo),
-                title: const Text('Supabase Auth & 2-Way Sync', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
-                subtitle: const Text('Atomic RPC sync • Server-side redacted views', style: TextStyle(fontSize: 12)),
+                title: const Text('Alpha Cloud Auth & Sync', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                subtitle: const Text('Rust server • Encrypted transport • Private workspace access', style: TextStyle(fontSize: 12)),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _showSupabaseDialog(context, ref),
+                onTap: () => _showAlphaCloudDialog(context, ref),
               ),
               ListTile(
                 leading: const AlphaIconBadge(icon: Icons.security_outlined, color: AlphaTheme.coral),
@@ -273,13 +274,13 @@ class HouseholdHubScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (supaUser != null)
+              if (cloudUser != null)
                 ListTile(
                   leading: const AlphaIconBadge(icon: Icons.logout_rounded, color: AlphaTheme.coral),
                   title: const Text('Sign Out of Cloud Sync', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AlphaTheme.coral)),
                   subtitle: const Text('Local data stays safe on this device', style: TextStyle(fontSize: 12)),
                   onTap: () async {
-                    await ref.read(supabaseProvider).signOut();
+                    await ref.read(alphaSyncProvider).signOut();
                     ref.invalidate(householdSnapshotProvider);
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.setBool('af_auth_choice_done', false);
@@ -288,7 +289,7 @@ class HouseholdHubScreen extends ConsumerWidget {
                     }
                   },
                 ),
-              if (supaUser != null)
+              if (cloudUser != null)
                 ListTile(
                   leading: const AlphaIconBadge(icon: Icons.person_remove_outlined, color: AlphaTheme.coral),
                   title: const Text('Delete Cloud Account'),
@@ -312,7 +313,7 @@ class HouseholdHubScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Enter the one-time invite code shared by your family owner. Requires signing in to Supabase first.', style: TextStyle(fontSize: 12.5)),
+            const Text('Enter the one-time invite code shared by your family owner. Requires signing in to Alpha Cloud first.', style: TextStyle(fontSize: 12.5)),
             const SizedBox(height: 12),
             TextField(
               controller: codeCtrl,
@@ -332,11 +333,11 @@ class HouseholdHubScreen extends ConsumerWidget {
           FilledButton(
             onPressed: () async {
               try {
-                final res = await ref.read(supabaseProvider).acceptInvitation(
+                final res = await ref.read(alphaSyncProvider).acceptInvitation(
                       codeCtrl.text,
                       nameCtrl.text.isEmpty ? 'Family Member' : nameCtrl.text,
                     );
-                await ref.read(supabaseProvider).syncWithRetry(ref.read(databaseProvider));
+                await ref.read(alphaSyncProvider).syncWithRetry(ref.read(databaseProvider));
                 final wsId = res['workspace_id']?.toString();
                 if (wsId != null) {
                   ref.read(activeWorkspaceIdProvider.notifier).set(wsId);
@@ -362,6 +363,30 @@ class HouseholdHubScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _revokeCloudInvite(BuildContext context, WidgetRef ref, String workspaceId) async {
+    final code = TextEditingController();
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Revoke invitation'),
+      content: TextField(controller: code, obscureText: true,
+        decoration: const InputDecoration(labelText: 'One-time invite code')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () async {
+          try {
+            final revoked = await ref.read(alphaSyncProvider).revokeInvitation(workspaceId, code.text);
+            if (ctx.mounted) Navigator.pop(ctx);
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(revoked ? 'Invitation revoked.' : 'Invitation not found or already used.')));
+          } catch (_) {
+            if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(
+              const SnackBar(content: Text('Could not revoke invitation. Check your connection and role.')));
+          }
+        }, child: const Text('Revoke')),
+      ],
+    ));
+    code.dispose();
+  }
+
   void _showMembersSheet(BuildContext context, WidgetRef ref) {
     final snap = ref.read(householdSnapshotProvider);
     final nameCtrl = TextEditingController();
@@ -374,9 +399,8 @@ class HouseholdHubScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (ctx) => Consumer(
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheetState) => Consumer(
         builder: (ctx, sheetRef, _) {
-          final invites = (sheetRef.watch(invitationsProvider).value ?? []).where((i) => i.workspaceId == snap.workspaceId).toList();
           return Padding(
             padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 24),
             child: SingleChildScrollView(
@@ -402,7 +426,7 @@ class HouseholdHubScreen extends ConsumerWidget {
                     DropdownButton<WorkspaceRole>(
                       value: inviteRole,
                       items: [for (final r in [WorkspaceRole.admin, WorkspaceRole.editor, WorkspaceRole.viewer]) DropdownMenuItem(value: r, child: Text(r.displayName, style: const TextStyle(fontSize: 12)))],
-                      onChanged: (v) => inviteRole = v ?? inviteRole,
+                      onChanged: (v) => setSheetState(() => inviteRole = v ?? inviteRole),
                     ),
                   ]),
                   const SizedBox(height: 6),
@@ -413,11 +437,14 @@ class HouseholdHubScreen extends ConsumerWidget {
                       label: const Text('Generate One-Time Invite Code'),
                       onPressed: () async {
                         if (inviteCtrl.text.trim().isEmpty) return;
-                        final code = await ref.read(repositoryProvider).createInvitation(
-                              workspaceId: snap.workspaceId,
-                              emailOrLabel: inviteCtrl.text.trim(),
-                              role: inviteRole,
-                            );
+                        String code;
+                        try {
+                          code = await ref.read(alphaSyncProvider).createInvitation(snap.workspaceId, inviteRole.name);
+                        } catch (_) {
+                          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Sync this workspace and sign in as its owner first.')));
+                          return;
+                        }
                         inviteCtrl.clear();
                         if (ctx.mounted) {
                           showDialog(
@@ -451,20 +478,11 @@ class HouseholdHubScreen extends ConsumerWidget {
                       },
                     ),
                   ),
-                  for (final inv in invites)
-                    ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(inv.status == 'REVOKED' ? Icons.block : Icons.schedule, size: 18, color: inv.status == 'REVOKED' ? AlphaTheme.coral : AlphaTheme.gold),
-                      title: Text('${inv.invitedEmailOrLabel} (${inv.role.toUpperCase()})', style: const TextStyle(fontSize: 12)),
-                      subtitle: Text('Status: ${inv.status}', style: const TextStyle(fontSize: 11)),
-                      trailing: inv.status == 'PENDING'
-                          ? TextButton(
-                              onPressed: () => ref.read(repositoryProvider).revokeInvitation(inv.id),
-                              child: const Text('Revoke', style: TextStyle(color: AlphaTheme.coral, fontSize: 12)),
-                            )
-                          : null,
-                    ),
+                  TextButton.icon(
+                    icon: const Icon(Icons.block),
+                    label: const Text('Revoke cloud invite code'),
+                    onPressed: () => _revokeCloudInvite(ctx, sheetRef, snap.workspaceId),
+                  ),
                   const Divider(),
                   TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Add Member Name', border: OutlineInputBorder(), isDense: true)),
                   const SizedBox(height: 8),
@@ -476,7 +494,7 @@ class HouseholdHubScreen extends ConsumerWidget {
                         initialValue: role,
                         decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder(), isDense: true),
                         items: [for (final r in WorkspaceRole.values) DropdownMenuItem(value: r, child: Text(r.displayName))],
-                        onChanged: (v) => role = v ?? role,
+                        onChanged: (v) => setSheetState(() => role = v ?? role),
                       ),
                     ),
                   ]),
@@ -511,75 +529,59 @@ class HouseholdHubScreen extends ConsumerWidget {
             ),
           );
         },
-      ),
+      )),
     );
   }
 
-  void _showSupabaseDialog(BuildContext context, WidgetRef ref) {
-    final urlCtrl = TextEditingController(text: SupabaseConfig.url);
-    final keyCtrl = TextEditingController(text: SupabaseConfig.publishableKey);
-    final emailCtrl = TextEditingController();
-    final passCtrl = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Supabase Auth & 2-Way Sync'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Requires HTTPS. Schema & RLS policies live in supabase/migrations/001_alpha_finance_schema.sql.', style: TextStyle(fontSize: 12)),
-              const SizedBox(height: 8),
-              TextField(controller: urlCtrl, decoration: const InputDecoration(labelText: 'Supabase Project URL (https://...)')),
-              TextField(controller: keyCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'Publishable Key')),
-              const Divider(),
-              TextField(controller: emailCtrl, decoration: const InputDecoration(labelText: 'Email (Auth)')),
-              TextField(controller: passCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
+  void _showAlphaCloudDialog(BuildContext context, WidgetRef ref) {
+    final service = ref.read(alphaSyncProvider);
+    if (service.currentUser == null) {
+      Navigator.push(context, MaterialPageRoute(builder: (ctx) => AuthScreen(
+        onAuthenticated: () => Navigator.pop(ctx),
+        onContinueOffline: () => Navigator.pop(ctx),
+      )));
+      return;
+    }
+    showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Alpha Cloud Sync'),
+      content: Text('Signed in as ${service.currentUser!.email}'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+        TextButton(onPressed: () async {
+          Navigator.pop(ctx);
+          await showCloudHostLogin(context, ref);
+        }, child: const Text('Reconnect host')),
+        TextButton(onPressed: () async {
+          Navigator.pop(ctx);
+          final ws = ref.read(activeWorkspaceIdProvider);
+          final confirmed = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+            title: const Text('Migrate this workspace?'),
+            content: const Text('This links the selected local owner workspace to your Alpha Cloud account and uploads its records. Export a backup first. Other members must be invited again.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Migrate')),
             ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              await ref.read(supabaseProvider).signOutAllDevices();
-              if (ctx.mounted) {
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('All cloud sessions revoked globally.')));
-              }
-            },
-            child: const Text('Revoke Devices', style: TextStyle(color: AlphaTheme.coral)),
-          ),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
-          FilledButton(
-            onPressed: () async {
-              try {
-                final sec = ref.read(securityProvider);
-                final supa = ref.read(supabaseProvider);
-                if (urlCtrl.text.isNotEmpty && keyCtrl.text.isNotEmpty) {
-                  await sec.setSupabaseConfig(urlCtrl.text, keyCtrl.text);
-                  await supa.initialize(urlCtrl.text, keyCtrl.text);
-                }
-                if (emailCtrl.text.isNotEmpty && passCtrl.text.length >= 6 && supa.isReady) {
-                  await supa.signIn(emailCtrl.text, passCtrl.text);
-                }
-                final report = await supa.syncWithRetry(ref.read(databaseProvider));
-                if (ctx.mounted) {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(report.message)));
-                }
-              } catch (e) {
-                if (ctx.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sync error: $e')));
-              }
-            },
-            child: const Text('Connect & Sync'),
-          ),
-        ],
-      ),
-    );
+          ));
+          if (confirmed != true || !context.mounted) return;
+          try {
+            await service.migrateLocalOwners(ref.read(databaseProvider), workspaceId: ws);
+            final report = await service.syncWithRetry(ref.read(databaseProvider));
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(report.message)));
+          } catch (_) {
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Migration failed. Local data remains on this device.')));
+          }
+        }, child: const Text('Migrate local workspace')),
+        FilledButton(onPressed: () async {
+          Navigator.pop(ctx);
+          final report = await service.syncWithRetry(ref.read(databaseProvider));
+          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(report.message)));
+        }, child: const Text('Sync now')),
+      ],
+    ));
   }
 
   Future<void> _confirmCloudDeletion(BuildContext context, WidgetRef ref) async {
-    final service = ref.read(supabaseProvider);
+    final service = ref.read(alphaSyncProvider);
     final originalUser = service.currentUser?.id;
     if (originalUser == null) return;
     var phrase = '';
@@ -597,7 +599,7 @@ class HouseholdHubScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('This permanently deletes your sign-in and can remove household workspaces '
-                    'you own from Supabase. Local records and exported backups remain on your devices.'),
+                    'you own from Alpha Cloud. Local records and exported backups remain on your devices.'),
                 const SizedBox(height: 12),
                 TextField(
                   enabled: !deleting,
@@ -836,6 +838,37 @@ class HouseholdHubScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SharedMonthlyTotals extends ConsumerWidget {
+  final String workspaceId;
+  final bool masked;
+  const _SharedMonthlyTotals({required this.workspaceId, required this.masked});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final service = ref.watch(alphaSyncProvider);
+    return StreamBuilder<int>(
+      stream: service.summaryChanges,
+      builder: (context, _) {
+        final rows = service.summariesFor(workspaceId);
+        if (rows.isEmpty || service.currentUser == null) return const SizedBox.shrink();
+        return AlphaGroupCard(
+          header: 'Shared monthly totals',
+          children: [
+            for (final row in rows)
+              ListTile(
+                title: Text('${row['monthUtc']} UTC'),
+                subtitle: Text(
+                  'Income ${Money(row['incomePaise'] as int).formatIndian(masked: masked)} · '
+                  'Expenses ${Money(row['expensePaise'] as int).formatIndian(masked: masked)}',
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

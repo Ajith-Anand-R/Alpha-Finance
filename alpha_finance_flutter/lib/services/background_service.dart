@@ -4,11 +4,9 @@ import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
 import 'package:workmanager/workmanager.dart';
 
-import '../core/supabase_config.dart';
 import '../data/app_database.dart';
 import 'finance_notifications.dart';
-import 'security_service.dart';
-import 'supabase_service.dart';
+import 'alpha_sync_service.dart';
 
 const String taskPeriodicSync = 'alpha_finance_periodic_sync';
 const String taskBillReminder = 'alpha_finance_bill_check';
@@ -23,12 +21,8 @@ void callbackDispatcher() {
     AppDatabase? database;
     try {
       if (task == taskBillReminder && !await FinanceNotifications.enabled(FinanceNotification.bills)) return true;
-      final (savedUrl, savedKey) = await SecurityService().getSupabaseConfig();
-      final sync = SupabaseSyncService();
-      if (!await sync.initialize(
-        savedUrl?.isNotEmpty == true ? savedUrl : SupabaseConfig.url,
-        savedKey?.isNotEmpty == true ? savedKey : SupabaseConfig.publishableKey,
-      )) {
+      final sync = AlphaSyncService();
+      if (!await sync.initialize()) {
         return false;
       }
       if (task == taskPeriodicSync && sync.currentUser == null) return true;

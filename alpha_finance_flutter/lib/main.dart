@@ -5,7 +5,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/sensitive_data_guard.dart';
-import 'core/supabase_config.dart';
 import 'services/background_service.dart';
 import 'state/app_controller.dart';
 import 'ui/screens/auth_screen.dart';
@@ -111,28 +110,20 @@ class _AlphaFinanceAppState extends ConsumerState<AlphaFinanceApp> with WidgetsB
     bool bio = false;
     bool pin = false;
     bool flagSecure = true;
-    String? savedUrl;
-    String? savedKey;
     try {
       bio = await sec.isBiometricEnabled();
       pin = await sec.isPinEnabled();
       flagSecure = await sec.isFlagSecureEnabled();
       await sec.setFlagSecure(flagSecure);
-      final cfg = await sec.getSupabaseConfig();
-      savedUrl = cfg.$1;
-      savedKey = cfg.$2;
     } catch (_) {
       // Safe fallback if keystore channel is unavailable during startup
     }
     try {
-      final ready = await ref.read(supabaseProvider).initialize(
-            savedUrl?.isNotEmpty == true ? savedUrl : SupabaseConfig.url,
-            savedKey?.isNotEmpty == true ? savedKey : SupabaseConfig.publishableKey,
-          );
+      final ready = await ref.read(alphaSyncProvider).initialize();
       if (ready && mounted) {
-        ref.read(supabaseReadyProvider.notifier).set(true);
+        ref.read(alphaCloudReadyProvider.notifier).set(true);
       }
-      if (ref.read(supabaseProvider).currentUser != null) {
+      if (ref.read(alphaSyncProvider).currentUser != null) {
         ref.read(authChoiceDoneProvider.notifier).set(true);
       }
     } catch (_) {
@@ -156,7 +147,6 @@ class _AlphaFinanceAppState extends ConsumerState<AlphaFinanceApp> with WidgetsB
     final unlocked = ref.watch(unlockedProvider);
     final authChoiceDone = ref.watch(authChoiceDoneProvider);
     ref.watch(authSessionChangesProvider);
-    final hasCloudUser = ref.watch(supabaseProvider).currentUser != null;
 
     return MaterialApp(
       title: 'Alpha Finance',
@@ -185,7 +175,7 @@ class _AlphaFinanceAppState extends ConsumerState<AlphaFinanceApp> with WidgetsB
                 // 2. Fresh install & no auth choice yet -> Modern Login / Sign Up / Offline screen
                 // 3. After auth choice (or existing cloud session) with 0 workspaces -> Onboarding wizard
                 if (workspaces.isEmpty) {
-                  if (!authChoiceDone && !hasCloudUser) {
+                  if (!authChoiceDone) {
                     return AuthScreen(
                       onAuthenticated: () => ref.read(authChoiceDoneProvider.notifier).set(true),
                       onContinueOffline: () => ref.read(authChoiceDoneProvider.notifier).set(true),

@@ -1,6 +1,6 @@
 # Alpha Finance
 
-Alpha Finance is an Android-first household ledger built with Flutter, Drift/SQLite and Supabase. Transaction amounts are stored in integer paise. The ledger, on-device ML Kit OCR and supported assistant queries work without Gemini.
+Alpha Finance is an Android-first household ledger built with Flutter, Drift/SQLite and the Rust Alpha Cloud service. Transaction amounts are stored in integer paise. The ledger, on-device ML Kit OCR and supported assistant queries work without Gemini.
 
 ## Run and build
 
@@ -18,38 +18,28 @@ Copy `android/key.properties.example` to `android/key.properties` and configure 
 
 ## Set up the family
 
-1. Sign in with an individual email account on each phone and confirm the email if prompted. Continue offline for a local-only ledger.
+1. Connect an authorized Alpha Cloud host account, then sign in with an individual Finance account on each phone. Continue offline for a local-only ledger.
 2. Complete onboarding and enter the starting balances as of the day tracking begins.
 3. Create a family workspace in the Hub. Open its invite controls and share the code privately with the intended family member.
 4. The invited member signs in, opens the Hub's join controls, and enters the invitation code. Sync on both devices and confirm the shared workspace appears before entering real records.
 5. Use the transaction or account visibility settings when an item should stay private. Export an encrypted backup before changing devices.
 
-## Configure Supabase
+## Alpha Cloud
 
-The app defaults to the Alpha Finance project. For another environment, set the public project URL and publishable key through Dart defines. Keep server keys and deployment tokens outside Flutter builds.
+The client defaults to the deployed Alpha Cloud service. Override its HTTPS origin and hosted application ID with `ALPHA_CLOUD_ORIGIN` and `ALPHA_CLOUD_HOSTED_APP` Dart defines.
 
-```powershell
-flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
-```
+Existing users should select **Claim migrated account** after connecting the host. Use the original email and the one-time migration claim code. Save the recovery code displayed after claiming. The legacy SQL in `supabase/` is retained for reference.
 
-For a fresh environment, review the ordered SQL files in `supabase/migrations` and apply them using a supported Supabase migration workflow. The live Alpha Finance project already has Supabase-managed migration history. Compare its schema and migration history before applying local files to that project.
-
-Use `supabase start` and `supabase functions serve delete-account` for local Supabase development. For a hosted deployment, authenticate the CLI and run the following from this directory. Hosted Supabase provides the Edge Function environment. The function needs no Gemini secret. [Supabase Edge Function environment variables](https://supabase.com/docs/guides/functions/secrets)
-
-```powershell
-supabase functions deploy delete-account --project-ref PROJECT_REF
-```
-
-Keep JWT verification enabled. Test a preflight request and an unauthenticated POST first. Use an isolated test account to verify the signed-in confirmation path. Sending the confirmation value `DELETE` with a valid user session permanently deletes that account.
+See [the Rust service deployment and migration guide](../rust/alpha-server/README.md) for access requirements, backups and migration limits.
 
 ## Data model
 
 | Area | Local and backend records |
 | --- | --- |
-| Household access | Workspaces, members and invitations define who belongs to a household. The local membership cache links a member to the signed-in Supabase identity. |
+| Household access | Workspaces, members and invitations define who belongs to a household. The local membership cache links a member to the signed-in Finance identity. |
 | Accounting | Accounts classify asset, liability, income, expense and equity balances. Each journal entry has balanced debit and credit lines. Transfers, including cash deposits and card repayments, move balances without adding expenses. |
 | Planning | Budgets, savings goals, bills, recurring rules and investments are separate from the transaction journal. |
-| Privacy | Record visibility and ownership drive the local projection and server-side access controls. The sync service reads redacted account, journal and investment views. |
+| Privacy | Record visibility and ownership drive the local projection and server-side access controls. Private and unshared selective records are withheld from other members. |
 | Local operations | Import batches, merchant mappings, audit records and vault documents support corrections, recovery and offline use. |
 
 ## Local intelligence and recovery

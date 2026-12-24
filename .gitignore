@@ -27,3 +27,11 @@ alpha_finance_flutter/android/.gradle/
 *.afv
 .codegraph/
 graphify-out/cache/
+rust/alpha-cloud/target/
+rust/alpha-cloud/.env
+rust/alpha-server/target/
+*.db-wal
+*.db-shm
+rust/alpha-server/*.db
+__pycache__/
+*.log

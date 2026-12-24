@@ -252,7 +252,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'You can enable Biometric / PIN Lock, Encrypted Backups, and Supabase Cloud Sync anytime in Hub.',
+                  'You can enable Biometric / PIN Lock, Encrypted Backups, and Alpha Cloud Sync anytime in Hub.',
                   style: TextStyle(fontSize: 12.5, color: scheme.onPrimaryContainer, height: 1.3),
                 ),
               ),

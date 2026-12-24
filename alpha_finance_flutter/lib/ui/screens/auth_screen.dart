@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../core/sensitive_data_guard.dart';
-import '../../core/supabase_config.dart';
 import '../../state/app_controller.dart';
+import '../../services/alpha_sync_service.dart';
 import '../theme.dart';
+import '../widgets/cloud_host_login.dart';
 
 /// Modern Welcome, Login, Sign-Up, Password Reset & Offline-First Entry Screen.
-/// Every action is real: Supabase Auth (Sign In / Sign Up / Reset Password)
+/// Alpha Cloud authentication (sign in, sign up and recovery)
 /// or Continue Offline (local-only SQLite mode with zero cloud dependency).
 class AuthScreen extends ConsumerStatefulWidget {
   final VoidCallback onAuthenticated;
@@ -31,8 +31,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   bool _isSignUp = false;
   bool _obscurePass = true;
   bool _busy = false;
-  bool _googleBusy = false;
-  bool _finalizingOAuth = false;
   String? _error;
   String? _info;
 
@@ -44,147 +42,108 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     super.dispose();
   }
 
-  Future<void> _ensureSupabaseReady() async {
-    final supa = ref.read(supabaseProvider);
-    if (!supa.isReady) {
-      final sec = ref.read(securityProvider);
-      final (savedUrl, savedKey) = await sec.getSupabaseConfig();
-      final ok = await supa.initialize(
-        savedUrl?.isNotEmpty == true ? savedUrl : SupabaseConfig.url,
-        savedKey?.isNotEmpty == true ? savedKey : SupabaseConfig.publishableKey,
-      );
-      if (!ok) {
-        throw StateError('Unable to reach cloud service. Check your internet or continue offline.');
-      }
-    }
-    if (mounted && !ref.read(supabaseReadyProvider)) {
-      ref.read(supabaseReadyProvider.notifier).set(true);
-    }
-  }
-
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-      _info = null;
-    });
+    setState(() { _busy = true; _error = null; _info = null; });
     try {
-      await _ensureSupabaseReady();
-      final supa = ref.read(supabaseProvider);
-      final email = _emailCtrl.text.trim();
-      final pass = _passCtrl.text;
-
-      if (_isSignUp) {
-        final res = await supa.signUp(email, pass);
-        if (res?.session == null) {
-          if (mounted) {
-            setState(() {
-              _info = 'Account created! Check $email to confirm, then sign in.';
-              _isSignUp = false;
-              _busy = false;
-            });
-          }
-          return;
-        }
-      } else {
-        final res = await supa.signIn(email, pass);
-        if (res?.session == null) {
-          throw StateError('Sign in did not return a session. Please try again.');
-        }
+      final service = ref.read(alphaSyncProvider);
+      await service.initialize();
+      final session = _isSignUp
+          ? await service.signUp(_emailCtrl.text, _passCtrl.text)
+          : await service.signIn(_emailCtrl.text, _passCtrl.text);
+      if (session.recoveryCode != null && mounted) {
+        await showDialog<void>(context: context, barrierDismissible: false,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Save your recovery code'),
+            content: SelectableText('Keep this code somewhere safe. It is shown once.\n\n${session.recoveryCode}'),
+            actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('I saved it'))],
+          ));
       }
-
-      // Persist auth choice and pull existing family workspaces in background (non-blocking if empty)
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('af_auth_choice_done', true);
-      try {
-        await supa.syncWithRetry(ref.read(databaseProvider), maxAttempts: 2);
-      } catch (_) {
-        // Offline-first safe: local onboarding still proceeds cleanly
-      }
+      await service.syncWithRetry(ref.read(databaseProvider), maxAttempts: 1);
       if (mounted) widget.onAuthenticated();
     } catch (e) {
-      if (mounted) {
-        setState(() => _error = _friendlyAuthError(e));
-      }
+      if (mounted) setState(() => _error = _friendlyAuthError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _signInWithGoogle() async {
-    setState(() {
-      _googleBusy = true;
-      _error = null;
-      _info = null;
-    });
-    try {
-      await _ensureSupabaseReady();
-      final launched = await ref.read(supabaseProvider).signInWithGoogle();
-      if (!launched && mounted) {
-        setState(() => _error = 'Could not open Google sign-in. Please try again or use email.');
-      } else if (mounted) {
-        setState(() => _info = 'Complete sign-in in your browser to return to Alpha Finance.');
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = _friendlyAuthError(e));
-      }
-    } finally {
-      if (mounted) setState(() => _googleBusy = false);
-    }
+  Future<void> _claimMigratedAccount() async {
+    final email = TextEditingController(text: _emailCtrl.text);
+    final code = TextEditingController();
+    final password = TextEditingController();
+    AlphaSession? claimed;
+    await showDialog<void>(context: context, barrierDismissible: false, builder: (ctx) => AlertDialog(
+      title: const Text('Claim migrated account'),
+      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: email, decoration: const InputDecoration(labelText: 'Original email')),
+        TextField(controller: code, obscureText: true, decoration: const InputDecoration(labelText: 'Migration claim code')),
+        TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'New password (12+ characters)')),
+      ])),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () async {
+          try {
+            final service = ref.read(alphaSyncProvider);
+            await service.initialize();
+            claimed = await service.claim(email.text, code.text, password.text);
+            if (ctx.mounted) Navigator.pop(ctx);
+          } catch (_) {
+            if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Claim failed. Check the code and cloud connection.')));
+          }
+        }, child: const Text('Claim account')),
+      ],
+    ));
+    email.dispose(); code.dispose(); password.dispose();
+    if (claimed == null || !mounted) return;
+    await showDialog<void>(context: context, barrierDismissible: false, builder: (ctx) => AlertDialog(
+      title: const Text('Save your recovery code'),
+      content: SelectableText('Keep this code somewhere safe. It is shown once.\n\n${claimed!.recoveryCode}'),
+      actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('I saved it'))],
+    ));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('af_auth_choice_done', true);
+    await ref.read(alphaSyncProvider).syncWithRetry(ref.read(databaseProvider), maxAttempts: 1);
+    if (mounted) widget.onAuthenticated();
   }
 
   Future<void> _handleForgotPassword() async {
-    final resetCtrl = TextEditingController(text: _emailCtrl.text.trim());
-    final sent = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Reset Password'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Enter your registered email and we will send a secure reset link.', style: TextStyle(fontSize: 13)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: resetCtrl,
-              keyboardType: TextInputType.emailAddress,
-              autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Email Address',
-                prefixIcon: Icon(Icons.email_outlined),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () async {
-              final email = resetCtrl.text.trim();
-              if (!email.contains('@')) return;
-              try {
-                await _ensureSupabaseReady();
-                await ref.read(supabaseProvider).sendPasswordReset(email);
-                if (ctx.mounted) Navigator.pop(ctx, true);
-              } catch (e) {
-                if (ctx.mounted) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text(_friendlyAuthError(e))),
-                  );
-                }
-              }
-            },
-            child: const Text('Send Link'),
-          ),
-        ],
-      ),
-    );
-    resetCtrl.dispose();
-    if (sent == true && mounted) {
-      setState(() => _info = 'Password reset link sent. Check your inbox.');
-    }
+    final email = TextEditingController(text: _emailCtrl.text);
+    final code = TextEditingController();
+    final password = TextEditingController();
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Recover Alpha Cloud account'),
+      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: email, decoration: const InputDecoration(labelText: 'Email')),
+        TextField(controller: code, obscureText: true, decoration: const InputDecoration(labelText: 'Recovery code')),
+        TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'New password (12+ characters)')),
+      ])),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () async {
+          try {
+            final service = ref.read(alphaSyncProvider);
+            await service.initialize();
+            await service.recover(email.text, code.text, password.text);
+            if (ctx.mounted) Navigator.pop(ctx);
+            if (mounted) setState(() => _info = 'Password reset. Sign in with your new password.');
+          } catch (e) {
+            if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Recovery failed. Check the code and connection.')));
+          }
+        }, child: const Text('Reset password')),
+      ],
+    ));
+    email.dispose(); code.dispose(); password.dispose();
+  }
+
+  String _friendlyAuthError(Object e) {
+    final s = e.toString().toLowerCase();
+    if (s.contains('invalid login')) return 'Incorrect email or password, or session expired.';
+    if (s.contains('conflict')) return 'This account already exists. Try signing in.';
+    if (s.contains('too many')) return 'Too many attempts. Try again later.';
+    return 'Could not connect to Alpha Cloud. Check the connection and try again.';
   }
 
   Future<void> _continueOffline() async {
@@ -193,60 +152,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     if (mounted) widget.onContinueOffline();
   }
 
-  String _friendlyAuthError(Object e) {
-    final raw = SensitiveDataGuard.redact(e.toString()).toLowerCase();
-    if (raw.contains('invalid login credentials') || raw.contains('invalid_credentials')) {
-      return 'Incorrect email or password. Please check and try again.';
-    }
-    if (raw.contains('email not confirmed')) {
-      return 'Please confirm your email address before signing in.';
-    }
-    if (raw.contains('already registered') || raw.contains('user already exists')) {
-      return 'An account with this email already exists. Try signing in instead.';
-    }
-    if (raw.contains('unsupported provider') || raw.contains('provider is not enabled')) {
-      return 'Google Sign-In is not enabled in Supabase Auth yet. Enable it in Dashboard → Authentication → Providers → Google.';
-    }
-    if (raw.contains('rate limit')) {
-      return 'Too many attempts. Please wait a moment and try again.';
-    }
-    if (raw.contains('socketexception') || raw.contains('failed host lookup') || raw.contains('network')) {
-      return 'No internet connection. You can continue offline anytime.';
-    }
-    if (raw.contains('password')) {
-      return 'Password must be at least 6 characters.';
-    }
-    return 'Unable to complete request. Check your details or continue offline.';
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final anyBusy = _busy || _googleBusy;
-
-    // Automatically finalize onboarding transition when OAuth deep link completes
-    ref.listen<AsyncValue<String?>>(authSessionChangesProvider, (prev, next) async {
-      final userId = next.value ?? ref.read(supabaseProvider).currentUser?.id;
-      if (userId != null && !_finalizingOAuth) {
-        _finalizingOAuth = true;
-        if (mounted) {
-          setState(() {
-            _googleBusy = true;
-            _error = null;
-            _info = 'Signed in with Google! Setting up your workspace…';
-          });
-        }
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setBool('af_auth_choice_done', true);
-        try {
-          await ref.read(supabaseProvider).syncWithRetry(ref.read(databaseProvider), maxAttempts: 2);
-        } catch (_) {
-          // Offline-first safe
-        }
-        if (mounted) widget.onAuthenticated();
-      }
-    });
+    final anyBusy = _busy;
 
     return Scaffold(
       body: Container(
@@ -410,7 +320,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           },
                           decoration: InputDecoration(
                             labelText: 'Password',
-                            hintText: _isSignUp ? 'Minimum 6 characters' : 'Enter your password',
+                            hintText: _isSignUp ? 'Minimum 12 characters' : 'Enter your password',
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               tooltip: _obscurePass ? 'Show password' : 'Hide password',
@@ -419,8 +329,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             ),
                           ),
                           validator: (v) {
-                            if ((v ?? '').length < 6) {
-                              return 'Password must be at least 6 characters';
+                            if ((v ?? '').length < 12) {
+                              return 'Password must be at least 12 characters';
                             }
                             return null;
                           },
@@ -477,34 +387,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        OutlinedButton(
-                          onPressed: anyBusy ? null : _signInWithGoogle,
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: isDark ? AlphaTheme.darkSurfaceElevated : Colors.white,
-                            foregroundColor: isDark ? Colors.white : const Color(0xFF1F1F1F),
-                            side: BorderSide(
-                              color: isDark ? const Color(0xFF3A4945) : const Color(0xFFDADCE0),
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 13),
-                          ),
-                          child: _googleBusy
-                              ? const SizedBox(
-                                  width: 19,
-                                  height: 19,
-                                  child: CircularProgressIndicator(strokeWidth: 2.2),
-                                )
-                              : const Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    _GoogleGIcon(size: 18),
-                                    SizedBox(width: 10),
-                                    Text(
-                                      'Continue with Google',
-                                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5),
-                                    ),
-                                  ],
-                                ),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.cloud_outlined),
+                          label: const Text('Connect Alpha Cloud host'),
+                          onPressed: anyBusy ? null : () => showCloudHostLogin(context, ref),
                         ),
+                          TextButton(
+                            onPressed: anyBusy ? null : _claimMigratedAccount,
+                            child: const Text('Claim migrated account'),
+                          ),
                         const SizedBox(height: 10),
                         OutlinedButton.icon(
                           icon: const Icon(Icons.offline_bolt_outlined, size: 19),
@@ -641,60 +532,4 @@ class _FeedbackBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Crisp vector-rendered 4-color Google "G" emblem (zero network/asset dependency).
-class _GoogleGIcon extends StatelessWidget {
-  final double size;
-  const _GoogleGIcon({this.size = 18});
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: const _GoogleGPainter(),
-    );
-  }
-}
-
-class _GoogleGPainter extends CustomPainter {
-  const _GoogleGPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final center = Offset(w / 2, h / 2);
-    final stroke = w * 0.21;
-    final rect = Rect.fromCircle(center: center, radius: (w - stroke) / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.butt;
-
-    // Red top arc
-    paint.color = const Color(0xFFEA4335);
-    canvas.drawArc(rect, -2.55, 1.85, false, paint);
-    // Yellow left arc
-    paint.color = const Color(0xFFFBBC05);
-    canvas.drawArc(rect, 2.35, 1.38, false, paint);
-    // Green bottom arc
-    paint.color = const Color(0xFF34A853);
-    canvas.drawArc(rect, 0.72, 1.63, false, paint);
-    // Blue right arc
-    paint.color = const Color(0xFF4285F4);
-    canvas.drawArc(rect, -0.1, 0.85, false, paint);
-
-    // Blue horizontal crossbar
-    final barPaint = Paint()
-      ..color = const Color(0xFF4285F4)
-      ..style = PaintingStyle.fill;
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.50, h * 0.405, w * 0.98, h * 0.605),
-      barPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

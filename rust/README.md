@@ -1,3 +1,5 @@
+The live cloud backend is now [Alpha Finance Cloud](alpha-server/README.md). The Supabase integration described below is historical.
+
 # Alpha Finance — Rust Backend Engine & `rust-anything` Migration
 
 Alpha Finance now has **both**:

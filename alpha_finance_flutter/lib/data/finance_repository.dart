@@ -9,6 +9,7 @@ import '../core/money.dart';
 import '../core/privacy_engine.dart';
 import '../core/sensitive_data_guard.dart';
 import '../services/ai_service.dart';
+import '../services/rust_engine_service.dart';
 import '../services/statement_parser.dart';
 import 'app_database.dart';
 import 'repositories/bill_breakdown_repository.dart';
@@ -290,7 +291,7 @@ class FinanceRepository {
     required bool loadSample,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    // UUID-namespaced IDs prevent cross-tenant primary key collisions on Supabase sync!
+    // UUID-namespaced IDs prevent cross-tenant primary key collisions during cloud sync!
     final pId = 'ws_p_${_uuid.v4().substring(0, 12)}';
     final selfMemId = 'mem_${_uuid.v4().substring(0, 12)}';
     await db.into(db.workspaces).insertOnConflictUpdate(WorkspacesCompanion.insert(
@@ -374,6 +375,30 @@ class FinanceRepository {
     Set<String>? sharedWithMemberIds,
   }) async {
     DoubleEntryEngine.validate(entry);
+    // Validate postings in the bundled Rust engine when available. Desktop
+    // development and unsupported platforms retain the Dart validator.
+    final engine = RustEngineService.tryLoad();
+    if (engine != null) {
+      engine.call('validate_entry', {
+        'entry': {
+          'id': entry.id,
+          'workspaceId': entry.workspaceId,
+          'timestampMillis': entry.timestampMillis,
+          'kind': entry.kind.name,
+          'title': entry.title,
+          'lines': [
+            for (final line in entry.lines)
+              {
+                'id': line.id,
+                'entryId': line.entryId,
+                'accountId': line.accountId,
+                'debit': line.debit.paise,
+                'credit': line.credit.paise,
+              },
+          ],
+        },
+      });
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     final fp = DoubleEntryEngine.fingerprint(
       timestampMillis: entry.timestampMillis,
@@ -964,7 +989,7 @@ class FinanceRepository {
   Future<void> restoreDatabaseJson(String jsonStr) async {
     final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
     final schema = decoded['schema'] as int? ?? 0;
-    if (schema < 1) throw const FormatException('Unsupported backup schema version.');
+    if (schema < 1 || schema > 2) throw const FormatException('Unsupported backup schema version.');
 
     final wsRaw = (decoded['workspaces'] as List? ?? []).cast<Map<String, dynamic>>();
     final accRaw = (decoded['accounts'] as List? ?? []).cast<Map<String, dynamic>>();
@@ -996,6 +1021,11 @@ class FinanceRepository {
     }
 
     await db.transaction(() async {
+      // Backups do not contain the encrypted files or their device-local keys.
+      // Never erase existing vault metadata during a ledger restore.
+      if ((await db.select(db.vaultDocuments).get()).isNotEmpty) {
+        throw StateError('Export and remove local vault documents before restoring a ledger backup.');
+      }
       await db.wipeAllData();
       for (final w in wsRaw) {
         await db.into(db.workspaces).insert(Workspace.fromJson(w));
@@ -1329,6 +1359,7 @@ class FinanceRepository {
   }
 
   Future<String> exportDatabaseJson() async {
+    return db.transaction(() async {
     final data = {
       'schema': 2,
       'exported_at': DateTime.now().millisecondsSinceEpoch,
@@ -1348,6 +1379,7 @@ class FinanceRepository {
       'receipt_breakdowns': (await db.select(db.receiptBreakdowns).get()).map((e) => e.toJson()).toList(),
     };
     return jsonEncode(data);
+    });
   }
 
   Future<void> _seedSampleHousehold(String pId, String fId) async {
