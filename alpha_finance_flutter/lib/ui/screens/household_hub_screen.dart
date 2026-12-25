@@ -16,7 +16,9 @@ import '../../core/privacy_engine.dart';
 import '../../services/finance_notifications.dart';
 import '../../services/ai_service.dart';
 import '../../services/export_service.dart';
+import '../../services/llama_cpp_tool_model.dart';
 import '../../services/security_service.dart';
+import '../../services/tool_command_router.dart';
 import '../../state/app_controller.dart';
 import '../theme.dart';
 import '../labels.dart';
@@ -1235,7 +1237,10 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadHistory());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadHistory();
+      _initLocalModel();
+    });
   }
 
   @override
@@ -1367,42 +1372,225 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
     };
   }
 
+  final _localModel = LlamaCppToolModel();
+  late final _router = ToolCommandRouter(model: _localModel);
+  LocalGgufModelRecord? _savedModel;
+
+  Future<void> _initLocalModel() async {
+    final saved = await LocalModelStore.loadSaved();
+    final st = await _localModel.refreshStatus();
+    if (!mounted) return;
+    setState(() => _savedModel = saved);
+    if (st.loaded && saved == null) {
+      await _localModel.unloadModel();
+    }
+  }
+
+  Future<void> _showLocalModelSheet() async {
+    var status = await _localModel.refreshStatus();
+    var saved = await LocalModelStore.loadSaved();
+    var busy = false;
+    String? error;
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, update) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Local AI Model (GGUF)',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              Text(status.note, style: const TextStyle(fontSize: 12.5)),
+              const SizedBox(height: 8),
+              Text(
+                'Runtime: ${status.runtime} • Loaded: ${status.loaded ? "Yes" : "No"} • mmap: on\n'
+                'All totals, balances, and budgets always run in Rust. Writes always ask confirmation.',
+                style: const TextStyle(fontSize: 11.5),
+              ),
+              if (saved != null) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.memory_rounded),
+                    title: Text(saved!.displayName),
+                    subtitle: Text(
+                      '${saved!.formattedSize} • n_ctx ${saved!.contextTokens}'
+                      '${saved!.sha256Digest.isNotEmpty ? "\nSHA-256: ${saved!.sha256Digest.substring(0, 16)}…" : ""}',
+                    ),
+                  ),
+                ),
+              ],
+              if (error != null) ...[
+                const SizedBox(height: 8),
+                Text(error!, style: const TextStyle(color: AlphaTheme.coral, fontSize: 12)),
+              ],
+              const SizedBox(height: 12),
+              if (busy) const LinearProgressIndicator(),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    icon: const Icon(Icons.folder_open),
+                    label: const Text('Import .gguf model'),
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            final picked = await FilePicker.pickFiles(type: FileType.any);
+                            if (picked.isEmpty || picked.first.path == null) return;
+                            update(() { busy = true; error = null; });
+                            try {
+                              final record = await LocalModelStore.importLocalFile(
+                                picked.first.path!,
+                                picked.first.name,
+                              );
+                              final st = await _localModel.loadModel(record);
+                              saved = record;
+                              status = st;
+                              if (mounted) setState(() => _savedModel = record);
+                            } catch (e) {
+                              error = e.toString();
+                            } finally {
+                              update(() => busy = false);
+                            }
+                          },
+                  ),
+                  if (saved != null && !status.loaded)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.play_arrow),
+                      label: const Text('Load'),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              update(() { busy = true; error = null; });
+                              try {
+                                status = await _localModel.loadModel(saved!);
+                              } catch (e) {
+                                error = e.toString();
+                              } finally {
+                                update(() => busy = false);
+                              }
+                            },
+                    ),
+                  if (status.loaded)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.stop),
+                      label: const Text('Unload'),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              update(() { busy = true; error = null; });
+                              status = await _localModel.unloadModel();
+                              update(() => busy = false);
+                            },
+                    ),
+                  if (saved != null)
+                    TextButton.icon(
+                      icon: const Icon(Icons.delete_outline, color: AlphaTheme.coral),
+                      label: const Text('Remove', style: TextStyle(color: AlphaTheme.coral)),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              update(() { busy = true; error = null; });
+                              await _localModel.unloadModel();
+                              await LocalModelStore.clearSaved(deleteFile: true);
+                              status = await _localModel.refreshStatus();
+                              saved = null;
+                              if (mounted) setState(() => _savedModel = null);
+                              update(() => busy = false);
+                            },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _send(String q) async {
     final trimmed = q.trim();
     if (trimmed.isEmpty || thinking) return;
     ctrl.clear();
 
     final learned = ref.read(learnedMappingsProvider).value ?? {};
-    final task = NaturalLanguageTxParser.parseTaskOrNull(trimmed, learned: learned);
-    if (task != null) {
-      final snap = ref.read(householdSnapshotProvider);
-      final accNote = task.transaction != null
-          ? () {
-              final acc = _resolvePaymentAccount(snap, task.transaction!);
-              return acc == null ? '' : '\nAccount: ${acc.name}';
-            }()
-          : '';
-      setState(() {
-        pendingTask = task;
-      });
-      await _appendMessage(true, trimmed);
-      await _appendMessage(false, 'Got it! Ready to save — please confirm:\n${task.summaryLine}$accNote');
-      return;
-    }
-
-    setState(() { thinking = true; });
-    await _appendMessage(true, trimmed);
     final snap = ref.read(householdSnapshotProvider);
-    final sec = ref.read(securityProvider);
-    final requestsGemini = trimmed.toLowerCase().startsWith('ask gemini:');
-    final consent = requestsGemini && await sec.isCloudAiConsentEnabled();
-    final gemKey = consent ? await sec.getGeminiApiKey() : null;
     final allBreakdowns = ref.read(receiptBreakdownsProvider).value ?? const {};
     final visibleIds = snap.entries.map((e) => e.id).toSet();
     final visibleBreakdowns = {
       for (final e in allBreakdowns.entries)
         if (visibleIds.contains(e.key)) e.key: e.value,
     };
+    final budgets = [
+      for (final b in snap.budgetProgress)
+        (category: b.budget.category, period: b.budget.period, limit: b.limit, spent: b.spent),
+    ];
+    final goals = <({String name, Money saved, Money target})>[
+      for (final g in ref.read(goalsProvider).value ?? const [])
+        if (snap.viewerIdentityByWorkspace.containsKey(g.workspaceId))
+          (name: g.name as String, saved: Money(g.savedPaise as int), target: Money(g.targetPaise as int)),
+    ];
+    final unpaidBills = <({String name, DateTime due, Money amount})>[
+      for (final bill in ref.read(billsProvider).value ?? const [])
+        if (!bill.isPaid && snap.viewerIdentityByWorkspace.containsKey(bill.workspaceId))
+          (name: bill.name as String, due: DateTime.fromMillisecondsSinceEpoch(bill.dueDateMillis as int),
+              amount: Money(bill.amountPaise as int)),
+    ];
+
+    setState(() { thinking = true; });
+    await _appendMessage(true, trimmed);
+
+    // Step 1 pipeline: LocalToolModel -> strict Rust validator -> Rust executor.
+    final routed = await _router.route(
+      query: trimmed,
+      workspaceName: snap.workspaceName,
+      accounts: snap.accounts,
+      aggregateEntries: snap.aggregateEntries,
+      visibleEntries: snap.entries,
+      visibleBreakdowns: visibleBreakdowns,
+      budgets: budgets,
+      goals: goals,
+      unpaidBills: unpaidBills,
+      learned: learned,
+    );
+    if (routed.handled) {
+      if (routed.requiresConfirmation && routed.pendingTask != null) {
+        final task = routed.pendingTask!;
+        final accNote = task.transaction != null
+            ? () {
+                final acc = _resolvePaymentAccount(snap, task.transaction!);
+                return acc == null ? '' : '\nAccount: ${acc.name}';
+              }()
+            : '';
+        if (mounted) {
+          setState(() {
+            pendingTask = task;
+            thinking = false;
+          });
+          await _appendMessage(false, 'Got it! Ready to save — please confirm:\n${task.summaryLine}$accNote');
+        }
+        return;
+      }
+      if (mounted) {
+        await _appendMessage(false, routed.message ?? 'Done.');
+        if (mounted) setState(() => thinking = false);
+      }
+      return;
+    }
+
+    final sec = ref.read(securityProvider);
+    final requestsGemini = trimmed.toLowerCase().startsWith('ask gemini:');
+    final consent = requestsGemini && await sec.isCloudAiConsentEnabled();
+    final gemKey = consent ? await sec.getGeminiApiKey() : null;
     final ans = await AiIntelligenceService.askAssistant(
       query: trimmed,
       workspaceName: snap.workspaceName,
@@ -1414,21 +1602,9 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
       investmentTotal: snap.investmentCurrentTotal,
       visibleTransactions: snap.entries,
       receiptBreakdowns: visibleBreakdowns,
-      budgets: [
-        for (final b in snap.budgetProgress)
-          (category: b.budget.category, period: b.budget.period, limit: b.limit, spent: b.spent),
-      ],
-      goals: [
-        for (final g in ref.read(goalsProvider).value ?? [])
-          if (snap.viewerIdentityByWorkspace.containsKey(g.workspaceId))
-            (name: g.name, saved: Money(g.savedPaise), target: Money(g.targetPaise)),
-      ],
-      unpaidBills: [
-        for (final bill in ref.read(billsProvider).value ?? [])
-          if (!bill.isPaid && snap.viewerIdentityByWorkspace.containsKey(bill.workspaceId))
-            (name: bill.name, due: DateTime.fromMillisecondsSinceEpoch(bill.dueDateMillis),
-                amount: Money(bill.amountPaise)),
-      ],
+      budgets: budgets,
+      goals: goals,
+      unpaidBills: unpaidBills,
       geminiApiKey: gemKey,
       cloudAiConsent: consent,
     );
@@ -1633,6 +1809,16 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
       appBar: AppBar(
         title: const Text('Alpha AI Assistant'),
         actions: [
+          IconButton(
+            tooltip: _localModel.status().loaded
+                ? 'Local AI model loaded (${_savedModel?.displayName ?? "GGUF"})'
+                : 'Local AI model (llama.cpp)',
+            icon: Icon(
+              Icons.memory_rounded,
+              color: _localModel.status().loaded ? AlphaTheme.incomeTeal : null,
+            ),
+            onPressed: _showLocalModelSheet,
+          ),
           IconButton(
             tooltip: 'Clear chat history',
             icon: const Icon(Icons.delete_sweep_outlined),

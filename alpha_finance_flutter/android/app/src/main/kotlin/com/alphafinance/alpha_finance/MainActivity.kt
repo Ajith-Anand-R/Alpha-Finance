@@ -105,6 +105,40 @@ class MainActivity : FlutterFragmentActivity() {
         }
 
         MethodChannel(
+            messenger, "com.alphafinance/local-tool-model", StandardMethodCodec.INSTANCE,
+            messenger.makeBackgroundTaskQueue()
+        ).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "status" -> result.success(LocalToolModelBridge.status())
+                    "load" -> result.success(
+                        LocalToolModelBridge.load(
+                            context = applicationContext,
+                            path = call.argument<String>("path") ?: "",
+                            modelId = call.argument<String>("modelId") ?: "local.gguf",
+                            contextTokens = call.argument<Int>("contextTokens") ?: 1024,
+                            threadsOverride = call.argument<Int>("threads")
+                        )
+                    )
+                    "unload" -> {
+                        LocalToolModelBridge.unload()
+                        result.success(LocalToolModelBridge.status())
+                    }
+                    "propose" -> result.success(
+                        LocalToolModelBridge.propose(
+                            prompt = call.argument<String>("prompt") ?: "",
+                            toolSchemasJson = call.argument<String>("toolSchemasJson") ?: "{}",
+                            maxTokens = call.argument<Int>("maxTokens") ?: 192
+                        )
+                    )
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("local_model_error", e.message ?: "Local model call failed", null)
+            }
+        }
+
+        MethodChannel(
             messenger, "com.alphafinance/statement-pdf", StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue()
         ).setMethodCallHandler { call, result ->
@@ -198,7 +232,18 @@ class MainActivity : FlutterFragmentActivity() {
         if (error == null) result?.success(text) else result?.error(error, null, null)
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            Thread({ LocalToolModelBridge.unload() }, "alpha-llama-trim").apply {
+                isDaemon = true
+                start()
+            }
+        }
+    }
+
     override fun onDestroy() {
+        LocalToolModelBridge.unload()
         completeVoice(error = "cancelled")
         super.onDestroy()
     }

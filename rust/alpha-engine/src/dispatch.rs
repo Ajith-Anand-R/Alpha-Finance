@@ -7,7 +7,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap};
 
-use crate::{ai, common, export, ledger, parser, privacy, security, splitwise};
+use crate::{ai, commands, common, export, ledger, parser, privacy, security, splitwise};
 
 pub const ENGINE_VERSION: &str = "1.0.0";
 
@@ -56,7 +56,7 @@ pub fn call_op(op: &str, payload_json: &str) -> Result<Value, String> {
             "allocator": "rusty_alloc",
             "capabilities": [
                 "common", "security", "ledger", "splitwise",
-                "privacy", "parser", "ai", "export"
+                "privacy", "parser", "ai", "commands", "export"
             ]
         })),
 
@@ -413,6 +413,23 @@ pub fn call_op(op: &str, payload_json: &str) -> Result<Value, String> {
             let req: ai::AssistantRequest =
                 serde_json::from_value(v).map_err(|e| format!("invalid assistant request: {e}"))?;
             serde_json::to_value(ai::assistant_answer(&req)?).map_err(|e| e.to_string())
+        }
+
+        // --- structured commands & LocalToolModel (Step 1) ---
+        "validate_command" => {
+            let raw = req_str(&v, "commandJson")?;
+            serde_json::to_value(commands::validate_command_json(raw)?).map_err(|e| e.to_string())
+        }
+        "execute_command" => {
+            let req: commands::CommandExecutionRequest =
+                serde_json::from_value(v).map_err(|e| format!("invalid command request: {e}"))?;
+            serde_json::to_value(commands::execute_command(&req)?).map_err(|e| e.to_string())
+        }
+        "list_command_schemas" => Ok(commands::list_command_schemas()),
+        "local_tool_model_status" => {
+            let model = commands::UnloadedToolModel;
+            serde_json::to_value(commands::LocalToolModel::status(&model))
+                .map_err(|e| e.to_string())
         }
 
         // --- export (CSV / PDF / real 6-sheet XLSX bytes) ---

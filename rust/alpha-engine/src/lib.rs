@@ -3,6 +3,7 @@
 //! privacy, splitwise, and export engines over both C-ABI (`dart:ffi`) and Android JNI.
 
 pub mod ai;
+pub mod commands;
 pub mod common;
 pub mod dispatch;
 pub mod export;
