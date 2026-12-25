@@ -132,7 +132,12 @@ class AlphaSyncService {
     }
     final credential = token ?? (authenticated ? _session?.accessToken : null);
     if (authenticated && credential == null) throw StateError('Sign in to Alpha Cloud first.');
-    if (credential != null) req.headers['Authorization'] = 'Bearer $credential';
+    // Alpha Cloud checks Authorization: Bearer BEFORE Cookie: cloudhub_session.
+    // Sending the Finance token in Authorization breaks every proxied request with HTTP 401.
+    // When connected via Alpha Cloud gateway cookie, pass the Finance token only in JSON body.
+    if (credential != null && _gatewayCookie == null) {
+      req.headers['Authorization'] = 'Bearer $credential';
+    }
     if (body != null) {
       req.headers['Content-Type'] = 'application/json';
       // The Alpha Cloud hosted-app proxy does not forward Authorization headers.
@@ -148,7 +153,13 @@ class AlphaSyncService {
         }
         bytes.addAll(chunk);
       }
-      if (response.statusCode == 401) throw StateError('Invalid login credentials or expired cloud session.');
+      if (response.statusCode == 401) {
+        final rawBody = utf8.decode(bytes, allowMalformed: true);
+        if (rawBody.contains('Session expired') || rawBody.contains('Authentication required')) {
+          throw StateError('Alpha Cloud host session expired. Please reconnect Alpha Cloud in Hub.');
+        }
+        throw StateError('Invalid login credentials or expired Finance session.');
+      }
       if (response.statusCode == 409) throw StateError('Account or record conflict.');
       if (response.statusCode == 403) throw StateError('You do not have permission for this workspace.');
       if (response.statusCode == 429) throw StateError('Too many attempts. Try again later.');
