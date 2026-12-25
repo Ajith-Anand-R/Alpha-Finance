@@ -1214,10 +1214,52 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
 
   final ctrl = TextEditingController();
   final messages = <(bool isUser, String text)>[
-    (false, 'Namaste! Ask questions OR log expenses naturally (e.g. "Spent ₹150 on vegetables using cash today"). Every entry asks for confirmation before saving.'),
+    (false, 'Namaste! Try natural entries & tasks like:\n• "snacks today 120 from gpay"\n• "set grocery budget 8000"\n• "add goal laptop 60000"\n• "last time milk price" / "my budgets"\nEvery action asks for confirmation before saving.'),
   ];
-  NaturalLanguageTxDraft? pendingDraft;
+  AssistantTaskDraft? pendingTask;
   bool thinking = false;
+
+  LedgerAccountModel? _resolvePaymentAccount(
+    HouseholdSnapshot snapshot,
+    NaturalLanguageTxDraft draft,
+  ) {
+    final accounts = snapshot.accounts
+        .where((account) => account.workspaceId == snapshot.workspaceId)
+        .toList();
+    final hint = draft.accountHint?.toLowerCase();
+    if (hint != null && hint.isNotEmpty) {
+      final byName = accounts
+          .where((a) =>
+              a.group == AccountGroup.asset &&
+              a.name.toLowerCase().contains(hint))
+          .firstOrNull;
+      if (byName != null) {
+        return byName;
+      }
+      if (hint == 'gpay' || hint == 'googlepay' || hint == 'phonepe' || hint == 'paytm') {
+        final upi = accounts
+            .where((a) => a.type == AccountType.upiWallet)
+            .firstOrNull;
+        if (upi != null) {
+          return upi;
+        }
+      }
+    }
+    final cash = accounts.where((a) => a.isDefaultCash).firstOrNull ??
+        accounts.where((a) => a.type == AccountType.cashInHand).firstOrNull;
+    final bank = accounts
+        .where((a) =>
+            a.type == AccountType.bankSavings ||
+            a.type == AccountType.bankCurrent)
+        .firstOrNull;
+    final card =
+        accounts.where((a) => a.type == AccountType.creditCard).firstOrNull;
+    return switch (draft.paymentMethod) {
+      PaymentMethod.cash => cash,
+      PaymentMethod.creditCard => card,
+      _ => bank ?? accounts.where((a) => a.type == AccountType.upiWallet).firstOrNull,
+    };
+  }
 
   Future<void> _send(String q) async {
     final trimmed = q.trim();
@@ -1225,12 +1267,19 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
     ctrl.clear();
 
     final learned = ref.read(learnedMappingsProvider).value ?? {};
-    final draft = NaturalLanguageTxParser.parseOrNull(trimmed, learned: learned);
-    if (draft != null) {
+    final task = NaturalLanguageTxParser.parseTaskOrNull(trimmed, learned: learned);
+    if (task != null) {
+      final snap = ref.read(householdSnapshotProvider);
+      final accNote = task.transaction != null
+          ? () {
+              final acc = _resolvePaymentAccount(snap, task.transaction!);
+              return acc == null ? '' : '\nAccount: ${acc.name}';
+            }()
+          : '';
       setState(() {
         messages.add((true, trimmed));
-        pendingDraft = draft;
-        messages.add((false, 'Ready to record? Please confirm:\n${draft.summaryLine}\nConfidence: ${(draft.confidence * 100).round()}%'));
+        pendingTask = task;
+        messages.add((false, 'Got it! Ready to save — please confirm:\n${task.summaryLine}$accNote'));
       });
       return;
     }
@@ -1241,6 +1290,12 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
     final requestsGemini = trimmed.toLowerCase().startsWith('ask gemini:');
     final consent = requestsGemini && await sec.isCloudAiConsentEnabled();
     final gemKey = consent ? await sec.getGeminiApiKey() : null;
+    final allBreakdowns = ref.read(receiptBreakdownsProvider).value ?? const {};
+    final visibleIds = snap.entries.map((e) => e.id).toSet();
+    final visibleBreakdowns = {
+      for (final e in allBreakdowns.entries)
+        if (visibleIds.contains(e.key)) e.key: e.value,
+    };
     final ans = await AiIntelligenceService.askAssistant(
       query: trimmed,
       workspaceName: snap.workspaceName,
@@ -1251,6 +1306,16 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
       memberNames: snap.memberNames,
       investmentTotal: snap.investmentCurrentTotal,
       visibleTransactions: snap.entries,
+      receiptBreakdowns: visibleBreakdowns,
+      budgets: [
+        for (final b in snap.budgetProgress)
+          (category: b.budget.category, period: b.budget.period, limit: b.limit, spent: b.spent),
+      ],
+      goals: [
+        for (final g in ref.read(goalsProvider).value ?? [])
+          if (snap.viewerIdentityByWorkspace.containsKey(g.workspaceId))
+            (name: g.name, saved: Money(g.savedPaise), target: Money(g.targetPaise)),
+      ],
       unpaidBills: [
         for (final bill in ref.read(billsProvider).value ?? [])
           if (!bill.isPaid && snap.viewerIdentityByWorkspace.containsKey(bill.workspaceId))
@@ -1260,13 +1325,111 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
       geminiApiKey: gemKey,
       cloudAiConsent: consent,
     );
-    if (mounted) setState(() { messages.add((false, ans)); thinking = false; });
+    if (mounted) {
+      setState(() {
+        messages.add((false, ans));
+        thinking = false;
+      });
+    }
   }
 
-  Future<void> _confirmDraft(NaturalLanguageTxDraft draft) async {
+  Future<void> _confirmTask(AssistantTaskDraft task) async {
     if (thinking) return;
     final snapshot = ref.read(householdSnapshotProvider);
     final repository = ref.read(repositoryProvider);
+
+    if (task.taskKind == AssistantTaskKind.setBudget) {
+      setState(() => thinking = true);
+      try {
+        await repository.addBudget(
+          snapshot.workspaceId,
+          task.category!,
+          task.period ?? 'MONTHLY',
+          task.amount!,
+        );
+        if (mounted) {
+          setState(() {
+            pendingTask = null;
+            messages.add((false, 'Saved: ${task.summaryLine}'));
+          });
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() => messages.add((false, 'Could not save this budget. Please try again.')));
+        }
+      } finally {
+        if (mounted) setState(() => thinking = false);
+      }
+      return;
+    }
+
+    if (task.taskKind == AssistantTaskKind.addGoal) {
+      setState(() => thinking = true);
+      try {
+        await repository.addGoal(
+          snapshot.workspaceId,
+          task.name!,
+          task.amount!,
+          Money.zero,
+        );
+        if (mounted) {
+          setState(() {
+            pendingTask = null;
+            messages.add((false, 'Saved: ${task.summaryLine}'));
+          });
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() => messages.add((false, 'Could not save this savings goal. Please try again.')));
+        }
+      } finally {
+        if (mounted) setState(() => thinking = false);
+      }
+      return;
+    }
+
+    if (task.taskKind == AssistantTaskKind.addBill) {
+      setState(() => thinking = true);
+      try {
+        final lower = (task.name ?? '').toLowerCase();
+        final cat = lower.contains('electric') || lower.contains('power')
+            ? BillCategory.electricity
+            : lower.contains('rent')
+                ? BillCategory.rent
+                : lower.contains('internet') || lower.contains('wifi') || lower.contains('mobile')
+                    ? BillCategory.internetMobile
+                    : lower.contains('water') || lower.contains('gas')
+                        ? BillCategory.waterGas
+                        : lower.contains('emi')
+                            ? BillCategory.emi
+                            : lower.contains('insurance')
+                                ? BillCategory.insurance
+                                : BillCategory.subscription;
+        await repository.addBill(
+          snapshot.workspaceId,
+          task.name!,
+          cat,
+          task.amount!,
+          task.period ?? 'MONTHLY',
+          task.name!,
+        );
+        if (mounted) {
+          setState(() {
+            pendingTask = null;
+            messages.add((false, 'Saved: ${task.summaryLine}'));
+          });
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() => messages.add((false, 'Could not save this bill. Please try again.')));
+        }
+      } finally {
+        if (mounted) setState(() => thinking = false);
+      }
+      return;
+    }
+
+    final draft = task.transaction!;
     final accounts = snapshot.accounts.where((account) =>
         account.workspaceId == snapshot.workspaceId);
     final cash = accounts.where((account) => account.isDefaultCash).firstOrNull ??
@@ -1274,11 +1437,7 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
     final bank = accounts.where((account) =>
         account.type == AccountType.bankSavings || account.type == AccountType.bankCurrent).firstOrNull;
     final card = accounts.where((account) => account.type == AccountType.creditCard).firstOrNull;
-    final paymentAccount = switch (draft.paymentMethod) {
-      PaymentMethod.cash => cash,
-      PaymentMethod.creditCard => card,
-      _ => bank,
-    };
+    final paymentAccount = _resolvePaymentAccount(snapshot, draft);
     final (from, to) = switch (draft.kind) {
       TransactionKind.cashWithdrawal => (bank, cash),
       TransactionKind.cashDeposit => (cash, bank),
@@ -1338,8 +1497,8 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
       }
       if (mounted) {
         setState(() {
-          pendingDraft = null;
-          messages.add((false, 'Saved to the ledger: ${draft.summaryLine}'));
+          pendingTask = null;
+          messages.add((false, 'Saved to ${paymentAccount?.name ?? "ledger"}: ${draft.summaryLine}'));
         });
       }
     } catch (_) {
@@ -1354,12 +1513,16 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
   @override
   Widget build(BuildContext context) {
     const prompts = [
-      'Spent ₹150 on vegetables using cash today',
+      'snacks today 120 from gpay',
+      'last time milk price',
+      'my budgets',
+      'unpaid bills',
       'Compare my expenses with last month',
-      'How much did our family spend on groceries this year?',
-      'Where can I reduce unnecessary spending?',
-      'Show essential vs discretionary',
+      'recent transactions',
     ];
+    final snap = ref.watch(householdSnapshotProvider);
+    final activeTx = pendingTask?.transaction;
+    final resolvedAcc = activeTx == null ? null : _resolvePaymentAccount(snap, activeTx);
     return Scaffold(
       appBar: AppBar(title: const Text('Alpha AI Assistant')),
       body: Column(
@@ -1386,7 +1549,7 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
               },
             ),
           ),
-          if (pendingDraft != null)
+          if (pendingTask != null)
             Card(
               margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               color: Theme.of(context).colorScheme.primaryContainer,
@@ -1395,13 +1558,43 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Confirm Transaction Draft', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onPrimaryContainer)),
-                    Text(pendingDraft!.summaryLine, style: const TextStyle(fontSize: 13)),
+                    Text(pendingTask!.title, style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onPrimaryContainer)),
+                    Text(pendingTask!.summaryLine, style: const TextStyle(fontSize: 13)),
+                    if (resolvedAcc != null)
+                      Text('Account: ${resolvedAcc.name}', style: const TextStyle(fontSize: 12)),
+                    if (activeTx != null && activeTx.kind == TransactionKind.expense) ...[
+                      const SizedBox(height: 6),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final cat in StandardCategories.expense.take(8))
+                              Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: ChoiceChip(
+                                  visualDensity: VisualDensity.compact,
+                                  label: Text(cat, style: const TextStyle(fontSize: 11)),
+                                  selected: activeTx.category == cat,
+                                  onSelected: (_) => setState(() {
+                                    pendingTask = AssistantTaskDraft.transaction(
+                                      activeTx.copyWith(category: cat),
+                                    );
+                                  }),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Row(children: [
-                      FilledButton.icon(icon: const Icon(Icons.check), label: const Text('Confirm & Record'), onPressed: thinking ? null : () => _confirmDraft(pendingDraft!)),
+                      FilledButton.icon(
+                        icon: const Icon(Icons.check),
+                        label: const Text('Confirm & Save'),
+                        onPressed: thinking ? null : () => _confirmTask(pendingTask!),
+                      ),
                       const SizedBox(width: 8),
-                      TextButton(onPressed: () => setState(() => pendingDraft = null), child: const Text('Discard')),
+                      TextButton(onPressed: () => setState(() => pendingTask = null), child: const Text('Discard')),
                     ]),
                   ],
                 ),
@@ -1416,7 +1609,7 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
           Padding(
             padding: const EdgeInsets.all(12),
             child: Row(children: [
-              Expanded(child: TextField(controller: ctrl, decoration: const InputDecoration(hintText: 'Ask or log expense naturally...', border: OutlineInputBorder(), isDense: true), onSubmitted: _send)),
+              Expanded(child: TextField(controller: ctrl, decoration: const InputDecoration(hintText: 'Log expense, set budget, or ask anything...', border: OutlineInputBorder(), isDense: true), onSubmitted: _send)),
               IconButton(
                 tooltip: listening ? 'Listening on this device' : 'Dictate a draft on this device',
                 onPressed: thinking || listening ? null : _dictate,

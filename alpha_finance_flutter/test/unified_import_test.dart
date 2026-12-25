@@ -7,6 +7,7 @@ import 'package:alpha_finance/data/repositories/bill_breakdown_repository.dart';
 import 'package:alpha_finance/core/money.dart';
 import 'package:alpha_finance/core/domain.dart';
 import 'package:alpha_finance/core/double_entry_engine.dart';
+import 'package:alpha_finance/core/nl_tx_parser.dart';
 import 'package:alpha_finance/domain/models/bill_models.dart';
 import 'package:alpha_finance/services/vault_service.dart';
 import 'package:alpha_finance/services/import_draft_store.dart';
@@ -329,5 +330,56 @@ Processing
     } finally {
       await db.close();
     }
+  });
+
+  test('Intelligent NL assistant parses shorthand entries, tasks, and guards questions', () {
+    final now = DateTime(2026, 12, 26);
+
+    final snacks = NaturalLanguageTxParser.parseTaskOrNull(
+      'snacks today 120 from gpay',
+      referenceDate: now,
+    )!;
+    expect(snacks.taskKind, AssistantTaskKind.transaction);
+    expect(snacks.transaction!.kind, TransactionKind.expense);
+    expect(snacks.transaction!.amount.paise, 12000);
+    expect(snacks.transaction!.merchant, 'Snacks');
+    expect(snacks.transaction!.category, 'Food & Dining');
+    expect(snacks.transaction!.paymentMethod, PaymentMethod.upi);
+    expect(snacks.transaction!.accountHint, 'gpay');
+
+    final chai = NaturalLanguageTxParser.parseOrNull('chai 20 cash', referenceDate: now)!;
+    expect(chai.amount.paise, 2000);
+    expect(chai.merchant, 'Chai');
+    expect(chai.category, 'Food & Dining');
+    expect(chai.paymentMethod, PaymentMethod.cash);
+
+    final saravana = NaturalLanguageTxParser.parseOrNull(
+      'saravana stores 1250 yesterday gpay',
+      referenceDate: now,
+    )!;
+    expect(saravana.amount.paise, 125000);
+    expect(saravana.category, 'Groceries');
+    expect(saravana.date.day, 25);
+
+    final budget = NaturalLanguageTxParser.parseTaskOrNull('set grocery budget 8000', referenceDate: now)!;
+    expect(budget.taskKind, AssistantTaskKind.setBudget);
+    expect(budget.category, 'Groceries');
+    expect(budget.amount!.paise, 800000);
+
+    final goal = NaturalLanguageTxParser.parseTaskOrNull('add goal laptop 60000', referenceDate: now)!;
+    expect(goal.taskKind, AssistantTaskKind.addGoal);
+    expect(goal.name, 'Laptop');
+    expect(goal.amount!.paise, 6000000);
+
+    final bill = NaturalLanguageTxParser.parseTaskOrNull('remind electricity bill 1500', referenceDate: now)!;
+    expect(bill.taskKind, AssistantTaskKind.addBill);
+    expect(bill.name, 'Electricity');
+    expect(bill.amount!.paise, 150000);
+
+    // Questions must NEVER turn into transaction drafts
+    expect(NaturalLanguageTxParser.parseTaskOrNull('how much did I spend today?', referenceDate: now), isNull);
+    expect(NaturalLanguageTxParser.parseTaskOrNull('last time milk price', referenceDate: now), isNull);
+    expect(NaturalLanguageTxParser.parseTaskOrNull('my budgets', referenceDate: now), isNull);
+    expect(NaturalLanguageTxParser.parseTaskOrNull('unpaid bills', referenceDate: now), isNull);
   });
 }

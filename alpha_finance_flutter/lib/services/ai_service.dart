@@ -6,6 +6,8 @@ import '../core/double_entry_engine.dart';
 import '../core/money.dart';
 import '../core/sensitive_data_guard.dart';
 import '../core/untrusted_document_sanitizer.dart';
+import '../domain/models/bill_models.dart';
+import '../data/repositories/bill_breakdown_repository.dart';
 
 class CategoryPrediction {
   final String category;
@@ -31,17 +33,19 @@ class AiCategorizer {
   static const _expenseRules = <String, List<String>>{
     'Groceries': [
       'blinkit', 'zepto', 'instamart', 'bigbasket', 'dmart', 'reliance smart', 'kirana', 'grocery',
-      'vegetables', 'vegetable', 'milk', 'amul', 'supermarket', 'ration',
+      'groceries', 'saravana', 'pothys', 'nilgiris', 'spar', 'fruits', 'rice', 'dal', 'atta', 'sugar', 'eggs',
+      'vegetables', 'vegetable', 'milk', 'amul', 'aavin', 'supermarket', 'ration',
       'किराना', 'सब्जी', 'दूध', 'மளிகை', 'காய்கறி', 'பால்',
     ],
     'Food & Dining': [
       'swiggy', 'zomato', 'dominos', 'mcdonald', 'kfc', 'starbucks', 'cafe', 'restaurant', 'biryani',
-      'food', 'bakery', 'lunch', 'dinner', 'breakfast', 'coffee', 'tea',
-      'भोजन', 'உணவு', 'தேநீர்',
+      'food', 'bakery', 'lunch', 'dinner', 'breakfast', 'coffee', 'tea', 'chai', 'snack', 'snacks',
+      'samosa', 'idli', 'dosa', 'tiffin', 'juice', 'pizza', 'burger', 'shawarma', 'parotta', 'sandwich', 'canteen', 'meals',
+      'भोजन', 'உணவு', 'தேநீர்', 'சிற்றுண்டி',
     ],
     'Fuel & Transport': [
-      'uber', 'ola', 'rapido', 'indianoil', 'bpcl', 'hpcl', 'petrol', 'diesel', 'fuel', 'fastag',
-      'metro', 'toll', 'redbus', 'auto', 'cab',
+      'uber', 'ola', 'rapido', 'namma yatri', 'indianoil', 'bpcl', 'hpcl', 'petrol', 'diesel', 'fuel', 'fastag',
+      'metro', 'toll', 'redbus', 'auto', 'cab', 'bus', 'train', 'parking', 'bike',
       'पेट्रोल', 'பெட்ரோல்', 'டீசல்',
     ],
     'Rent & Housing': [
@@ -526,6 +530,9 @@ class AiIntelligenceService {
     required Money investmentTotal,
     List<({String name, DateTime due, Money amount})> unpaidBills = const [],
     List<JournalEntryModel>? visibleTransactions,
+    Map<String, BillBreakdown> receiptBreakdowns = const {},
+    List<({String category, String period, Money limit, Money spent})> budgets = const [],
+    List<({String name, Money saved, Money target})> goals = const [],
     String? geminiApiKey,
     bool cloudAiConsent = false,
     DateTime? referenceDate,
@@ -558,6 +565,90 @@ class AiIntelligenceService {
         );
 
     final liquid = summary.cashInHand + summary.bankAndUpi;
+    // Receipt item & price lookup (unit-safe, strictly from visible entries).
+    if (receiptBreakdowns.isNotEmpty &&
+        (mentions('price') || mentions('bought') || mentions('buy') || mentions('item') ||
+            mentions('receipt') || mentions('saravana') || mentions('dmart') || mentions('last time'))) {
+      final stop = {'what', 'did', 'i', 'we', 'my', 'our', 'the', 'was', 'is', 'of', 'at', 'from', 'in', 'last', 'time', 'price', 'cost', 'how', 'much', 'bought', 'buy', 'show', 'list', 'find', 'receipt', 'bill', 'item', 'items', 'history', 'compare'};
+      final terms = AiCategorizer.normalizeKey(safeQuery)
+          .split(' ')
+          .where((w) => w.length >= 2 && !stop.contains(w))
+          .toList();
+      if (terms.isNotEmpty) {
+        final visible = (visibleTransactions ?? entries)
+            .where((e) => !e.isDeleted && e.importSource != 'summary_only' && e.merchant != 'Private Item' && receiptBreakdowns.containsKey(e.id))
+            .toList()
+          ..sort((a, b) => b.timestampMillis.compareTo(a.timestampMillis));
+        final hits = <String>[];
+        for (final entry in visible) {
+          final bill = BillBreakdownRepository.hydrateWithEntry(receiptBreakdowns[entry.id]!, entry);
+          final merchantMatch = terms.any((t) => bill.merchant.toLowerCase().contains(t));
+          final dt = DateTime.fromMillisecondsSinceEpoch(entry.timestampMillis);
+          for (final item in bill.items) {
+            final itemMatch = terms.any((t) => item.name.toLowerCase().contains(t));
+            if (itemMatch || merchantMatch) {
+              final unit = item.unit.trim().isEmpty ? 'unit' : item.unit.trim();
+              final up = item.unitPrice ?? (item.quantity > 0 ? Money((item.amount.paise / item.quantity).round()) : item.amount);
+              final qty = item.quantity == item.quantity.roundToDouble() ? item.quantity.round().toString() : item.quantity.toString();
+              hits.add('• ${dt.day}/${dt.month}/${dt.year} ${bill.merchant} — ${item.name} ($qty $unit): ${up.formatIndian(showDecimals: true)}/$unit (line ${item.amount.formatIndian(showDecimals: true)})');
+              if (hits.length >= 10) break;
+            }
+          }
+          if (hits.length >= 10) break;
+        }
+        if (hits.isNotEmpty) {
+          return 'Receipt item matches (units kept separate):\n${hits.join('\n')}';
+        }
+      }
+    }
+    // Live budget status query.
+    if (mentions('budget') && !mentions('shortage')) {
+      if (budgets.isEmpty) {
+        return 'No budgets set yet in $workspaceName. Type “set grocery budget 8000” to create one.';
+      }
+      final lines = budgets.map((b) {
+        final left = b.limit - b.spent;
+        final pct = b.limit.isPositive ? ((b.spent.paise * 100) / b.limit.paise).round() : 0;
+        final status = left.isNegative ? 'OVER by ${left.abs().formatIndian()}' : '${left.formatIndian()} left';
+        return '• ${b.category} (${b.period}): ${b.spent.formatIndian()} / ${b.limit.formatIndian()} ($pct%) — $status';
+      }).join('\n');
+      return 'Budgets ($workspaceName):\n$lines';
+    }
+    // Live savings goals query.
+    if (mentions('goal') || mentions('goals')) {
+      if (goals.isEmpty) {
+        return 'No savings goals yet. Type “add goal laptop 60000” to create one.';
+      }
+      final lines = goals.map((g) {
+        final pct = g.target.isPositive ? ((g.saved.paise * 100) / g.target.paise).round() : 0;
+        return '• ${g.name}: ${g.saved.formatIndian()} / ${g.target.formatIndian()} ($pct%)';
+      }).join('\n');
+      return 'Savings Goals ($workspaceName):\n$lines';
+    }
+    // Unpaid / upcoming bills query.
+    if ((mentions('bill') || mentions('bills')) && !mentions('salary') && !mentions('electricity') && !mentions('power bill')) {
+      if (unpaidBills.isEmpty) {
+        return 'No unpaid bills right now. Type “remind electricity bill 1500” to add one.';
+      }
+      final sorted = [...unpaidBills]..sort((a, b) => a.due.compareTo(b.due));
+      final total = sorted.fold(Money.zero, (t, b) => t + b.amount);
+      final lines = sorted.take(10).map((b) => '• ${b.name}: ${b.amount.formatIndian()} (due ${b.due.day}/${b.due.month}/${b.due.year})').join('\n');
+      return 'Unpaid Bills (${sorted.length}, total ${total.formatIndian()}):\n$lines';
+    }
+    // Recent transactions query.
+    if (mentions('recent') || mentions('last 5') || mentions('last 10') || mentions('latest transactions')) {
+      final list = (visibleTransactions ?? entries)
+          .where((e) => !e.isDeleted && e.importSource != 'summary_only')
+          .toList()
+        ..sort((a, b) => b.timestampMillis.compareTo(a.timestampMillis));
+      if (list.isEmpty) return 'No visible transactions yet in $workspaceName.';
+      final lines = list.take(8).map((e) {
+        final d = DateTime.fromMillisecondsSinceEpoch(e.timestampMillis);
+        final name = e.merchant.isEmpty ? e.title : e.merchant;
+        return '• ${d.day}/${d.month} $name (${e.primaryCategory}): ${e.amount.formatIndian()}';
+      }).join('\n');
+      return 'Recent Transactions:\n$lines';
+    }
     if (mentions('afford') && mentions('next month')) {
       final amountText = RegExp(r'(?:₹|rs\.?|inr)\s*([0-9,]+(?:\.\d{1,2})?)',
         caseSensitive: false).firstMatch(safeQuery)?.group(1);
@@ -854,8 +945,13 @@ class AiIntelligenceService {
       return 'Cash-Flow Forecast (trailing 90d normalized):\n$f\nIncome Stability: ${report.incomeStabilityScore.round()}/100';
     }
     if (!['summary', 'overview', 'health score', 'budget', 'balance'].any(mentions)) {
-      return 'Try “Compare groceries with last month”, “Income in the last 7 days”, '
-          '“Top categories this month”, or “Cash-flow forecast”.';
+      return 'I can log transactions & tasks directly, or answer questions about your ledger:\n'
+          '• “snacks today 120 from gpay”\n'
+          '• “set grocery budget 8000”\n'
+          '• “add goal laptop 60000”\n'
+          '• “remind electricity bill 1500”\n'
+          '• “last time milk price” / “my budgets” / “unpaid bills”\n'
+          '• “compare groceries with last month” / “recent transactions”';
     }
 
     final top = summary.expenseByCategory.entries.take(4).map((e) => '• ${e.key}: ${e.value.formatIndian()}').join('\n');
