@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:alpha_finance/data/app_database.dart';
 import 'package:alpha_finance/data/finance_repository.dart';
@@ -381,5 +382,29 @@ Processing
     expect(NaturalLanguageTxParser.parseTaskOrNull('last time milk price', referenceDate: now), isNull);
     expect(NaturalLanguageTxParser.parseTaskOrNull('my budgets', referenceDate: now), isNull);
     expect(NaturalLanguageTxParser.parseTaskOrNull('unpaid bills', referenceDate: now), isNull);
+  });
+
+  test('Assistant chat history persists scoped by user/workspace and clears on wipe', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    try {
+      await db.customStatement(
+        'INSERT INTO assistant_messages(scope,is_user,text,created_at) VALUES(?,?,?,?)',
+        ['userA/ws1', 1, 'snacks today 120 from gpay', 1],
+      );
+      await db.customStatement(
+        'INSERT INTO assistant_messages(scope,is_user,text,created_at) VALUES(?,?,?,?)',
+        ['userB/ws1', 1, 'private message', 2],
+      );
+      final rowsA = await db.customSelect(
+        'SELECT text FROM assistant_messages WHERE scope=? ORDER BY id ASC',
+        variables: [Variable('userA/ws1')],
+      ).get();
+      expect(rowsA.map((r) => r.read<String>('text')).toList(), ['snacks today 120 from gpay']);
+      await db.wipeAllData();
+      final remaining = await db.customSelect('SELECT COUNT(*) AS cnt FROM assistant_messages').getSingle();
+      expect(remaining.read<int>('cnt'), 0);
+    } finally {
+      await db.close();
+    }
   });
 }

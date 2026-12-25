@@ -330,6 +330,8 @@ class AppDatabase extends _$AppDatabase {
     await customStatement('CREATE TABLE IF NOT EXISTS cloud_document_state (local_id TEXT NOT NULL, remote_id TEXT NOT NULL, user_id TEXT NOT NULL, workspace_id TEXT NOT NULL, PRIMARY KEY(remote_id,user_id))');
     await customStatement('CREATE TABLE IF NOT EXISTS sync_deleted_records (kind TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(kind,id))');
     await customStatement('CREATE TABLE IF NOT EXISTS import_drafts (scope TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL)');
+    await customStatement('CREATE TABLE IF NOT EXISTS assistant_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, scope TEXT NOT NULL, is_user INTEGER NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_assistant_scope_id ON assistant_messages(scope, id DESC)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_je_ws_ts ON journal_entries(workspace_id, timestamp_millis DESC)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_je_ws_del_ts ON journal_entries(workspace_id, is_deleted, timestamp_millis DESC)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_je_ref ON journal_entries(reference_id)');
@@ -347,6 +349,7 @@ class AppDatabase extends _$AppDatabase {
       await customStatement('DELETE FROM sync_deleted_records');
       await customStatement('DELETE FROM import_drafts');
       await customStatement('DELETE FROM import_commit_log');
+      await customStatement('DELETE FROM assistant_messages');
       for (final table in allTables.toList().reversed) {
         await delete(table).go();
       }

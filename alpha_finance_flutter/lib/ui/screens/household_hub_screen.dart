@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:drift/drift.dart' show Variable;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1212,12 +1213,117 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
     }
   }
 
+  static const _welcome =
+      'Namaste! Try natural entries & tasks like:\n• "snacks today 120 from gpay"\n• "set grocery budget 8000"\n• "add goal laptop 60000"\n• "last time milk price" / "my budgets"\nEvery action asks for confirmation before saving.';
+
   final ctrl = TextEditingController();
+  final _scrollCtrl = ScrollController();
   final messages = <(bool isUser, String text)>[
-    (false, 'Namaste! Try natural entries & tasks like:\n• "snacks today 120 from gpay"\n• "set grocery budget 8000"\n• "add goal laptop 60000"\n• "last time milk price" / "my budgets"\nEvery action asks for confirmation before saving.'),
+    (false, _welcome),
   ];
+  String _historyScope = '';
+  bool _loadingHistory = true;
   AssistantTaskDraft? pendingTask;
   bool thinking = false;
+
+  String _currentScope() {
+    final workspace = ref.read(householdSnapshotProvider).workspaceId;
+    final user = ref.read(alphaSyncProvider).currentUser?.id ?? 'offline';
+    return '$user/$workspace';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadHistory());
+  }
+
+  @override
+  void dispose() {
+    ctrl.dispose();
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollCtrl.hasClients) {
+        _scrollCtrl.animateTo(
+          _scrollCtrl.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  Future<void> _loadHistory() async {
+    final scope = _currentScope();
+    final db = ref.read(databaseProvider);
+    final rows = await db.customSelect(
+      'SELECT is_user, text FROM assistant_messages WHERE scope=? ORDER BY id DESC LIMIT 200',
+      variables: [Variable(scope)],
+    ).get();
+    if (!mounted) return;
+    setState(() {
+      _historyScope = scope;
+      _loadingHistory = false;
+      messages
+        ..clear()
+        ..add((false, _welcome));
+      for (final r in rows.reversed) {
+        messages.add((r.read<int>('is_user') == 1, r.read<String>('text')));
+      }
+    });
+    _scrollToBottom();
+  }
+
+  Future<void> _appendMessage(bool isUser, String text) async {
+    final scope = _historyScope.isEmpty ? _currentScope() : _historyScope;
+    setState(() => messages.add((isUser, text)));
+    _scrollToBottom();
+    try {
+      final db = ref.read(databaseProvider);
+      await db.customStatement(
+        'INSERT INTO assistant_messages(scope,is_user,text,created_at) VALUES(?,?,?,?)',
+        [scope, isUser ? 1 : 0, text, DateTime.now().millisecondsSinceEpoch],
+      );
+      await db.customStatement(
+        'DELETE FROM assistant_messages WHERE scope=? AND id NOT IN (SELECT id FROM assistant_messages WHERE scope=? ORDER BY id DESC LIMIT 200)',
+        [scope, scope],
+      );
+    } catch (_) {
+      // Keep UI responsive even if local history persistence fails.
+    }
+  }
+
+  Future<void> _clearHistory() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Clear assistant history?'),
+        content: const Text('This removes your saved chat messages for this workspace only. Your ledger records are untouched.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final scope = _historyScope.isEmpty ? _currentScope() : _historyScope;
+    await ref.read(databaseProvider).customStatement(
+      'DELETE FROM assistant_messages WHERE scope=?',
+      [scope],
+    );
+    if (mounted) {
+      setState(() {
+        pendingTask = null;
+        messages
+          ..clear()
+          ..add((false, _welcome));
+      });
+    }
+  }
 
   LedgerAccountModel? _resolvePaymentAccount(
     HouseholdSnapshot snapshot,
@@ -1277,14 +1383,15 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
             }()
           : '';
       setState(() {
-        messages.add((true, trimmed));
         pendingTask = task;
-        messages.add((false, 'Got it! Ready to save — please confirm:\n${task.summaryLine}$accNote'));
       });
+      await _appendMessage(true, trimmed);
+      await _appendMessage(false, 'Got it! Ready to save — please confirm:\n${task.summaryLine}$accNote');
       return;
     }
 
-    setState(() { messages.add((true, trimmed)); thinking = true; });
+    setState(() { thinking = true; });
+    await _appendMessage(true, trimmed);
     final snap = ref.read(householdSnapshotProvider);
     final sec = ref.read(securityProvider);
     final requestsGemini = trimmed.toLowerCase().startsWith('ask gemini:');
@@ -1326,10 +1433,10 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
       cloudAiConsent: consent,
     );
     if (mounted) {
-      setState(() {
-        messages.add((false, ans));
-        thinking = false;
-      });
+      await _appendMessage(false, ans);
+      if (mounted) {
+        setState(() => thinking = false);
+      }
     }
   }
 
@@ -1348,14 +1455,12 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
           task.amount!,
         );
         if (mounted) {
-          setState(() {
-            pendingTask = null;
-            messages.add((false, 'Saved: ${task.summaryLine}'));
-          });
+          setState(() => pendingTask = null);
+          await _appendMessage(false, 'Saved: ${task.summaryLine}');
         }
       } catch (_) {
         if (mounted) {
-          setState(() => messages.add((false, 'Could not save this budget. Please try again.')));
+          await _appendMessage(false, 'Could not save this budget. Please try again.');
         }
       } finally {
         if (mounted) setState(() => thinking = false);
@@ -1373,14 +1478,12 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
           Money.zero,
         );
         if (mounted) {
-          setState(() {
-            pendingTask = null;
-            messages.add((false, 'Saved: ${task.summaryLine}'));
-          });
+          setState(() => pendingTask = null);
+          await _appendMessage(false, 'Saved: ${task.summaryLine}');
         }
       } catch (_) {
         if (mounted) {
-          setState(() => messages.add((false, 'Could not save this savings goal. Please try again.')));
+          await _appendMessage(false, 'Could not save this savings goal. Please try again.');
         }
       } finally {
         if (mounted) setState(() => thinking = false);
@@ -1414,14 +1517,12 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
           task.name!,
         );
         if (mounted) {
-          setState(() {
-            pendingTask = null;
-            messages.add((false, 'Saved: ${task.summaryLine}'));
-          });
+          setState(() => pendingTask = null);
+          await _appendMessage(false, 'Saved: ${task.summaryLine}');
         }
       } catch (_) {
         if (mounted) {
-          setState(() => messages.add((false, 'Could not save this bill. Please try again.')));
+          await _appendMessage(false, 'Could not save this bill. Please try again.');
         }
       } finally {
         if (mounted) setState(() => thinking = false);
@@ -1496,14 +1597,12 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
         );
       }
       if (mounted) {
-        setState(() {
-          pendingTask = null;
-          messages.add((false, 'Saved to ${paymentAccount?.name ?? "ledger"}: ${draft.summaryLine}'));
-        });
+        setState(() => pendingTask = null);
+        await _appendMessage(false, 'Saved to ${paymentAccount?.name ?? "ledger"}: ${draft.summaryLine}');
       }
     } catch (_) {
       if (mounted) {
-        setState(() => messages.add((false, 'Could not save this draft. Check the selected workspace and try again.')));
+        await _appendMessage(false, 'Could not save this draft. Check the selected workspace and try again.');
       }
     } finally {
       if (mounted) setState(() => thinking = false);
@@ -1521,14 +1620,31 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
       'recent transactions',
     ];
     final snap = ref.watch(householdSnapshotProvider);
+    final currentScope = '${ref.watch(alphaSyncProvider).currentUser?.id ?? 'offline'}/${snap.workspaceId}';
+    if (!_loadingHistory && _historyScope != currentScope) {
+      _loadingHistory = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadHistory();
+      });
+    }
     final activeTx = pendingTask?.transaction;
     final resolvedAcc = activeTx == null ? null : _resolvePaymentAccount(snap, activeTx);
     return Scaffold(
-      appBar: AppBar(title: const Text('Alpha AI Assistant')),
+      appBar: AppBar(
+        title: const Text('Alpha AI Assistant'),
+        actions: [
+          IconButton(
+            tooltip: 'Clear chat history',
+            icon: const Icon(Icons.delete_sweep_outlined),
+            onPressed: messages.length <= 1 ? null : _clearHistory,
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(
             child: ListView.builder(
+              controller: _scrollCtrl,
               padding: const EdgeInsets.all(14),
               itemCount: messages.length,
               itemBuilder: (_, i) {
