@@ -22,6 +22,11 @@
 -keep class com.google.android.odml.** { *; }
 -keep class com.google.android.libraries.vision.** { *; }
 
+# Optional PDFBox JPEG2000 dependency not bundled in this build
+-dontwarn com.gemalto.jp2.**
+-keep class com.tom_roush.pdfbox.** { *; }
+-dontwarn com.tom_roush.pdfbox.**
+
 # Keep AndroidX Biometric, Secure Storage, Tink, WorkManager & app MethodChannels
 -keep class androidx.biometric.** { *; }
 -keep class com.it_nomads.fluttersecurestorage.** { *; }
