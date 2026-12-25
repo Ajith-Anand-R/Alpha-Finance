@@ -11,6 +11,8 @@ import '../core/sensitive_data_guard.dart';
 import '../services/ai_service.dart';
 import '../services/rust_engine_service.dart';
 import '../services/statement_parser.dart';
+import '../services/vault_service.dart';
+import '../domain/models/bill_models.dart';
 import 'app_database.dart';
 import 'repositories/bill_breakdown_repository.dart';
 
@@ -31,7 +33,7 @@ class FinanceRepository {
   Stream<List<WorkspaceInvitation>> watchInvitations() => (db.select(db.workspaceInvitations)..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
   Stream<List<VaultDocument>> watchVaultDocuments() => (db.select(db.vaultDocuments)..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
 
-  Future<void> addVaultDocument({
+  Future<String> addVaultDocument({
     required String workspaceId,
     required String title,
     required String originalFileName,
@@ -48,8 +50,9 @@ class FinanceRepository {
     Set<String> sharedWithMemberIds = const {},
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
+    final documentId = 'vdoc_${_uuid.v4().substring(0, 12)}';
     await db.into(db.vaultDocuments).insert(VaultDocumentsCompanion.insert(
-          id: 'vdoc_${_uuid.v4().substring(0, 12)}',
+          id: documentId,
           workspaceId: workspaceId,
           title: title.trim(),
           originalFileName: originalFileName,
@@ -67,6 +70,7 @@ class FinanceRepository {
           createdAt: now,
           updatedAt: now,
         ));
+    return documentId;
   }
 
   Future<void> updateVaultDocumentPrivacy({
@@ -938,6 +942,18 @@ class FinanceRepository {
       lines: updatedLines,
     );
     await _saveBalanced(updated, 'EDITED', 'Edited to $newMerchant (${newAmount.formatIndian()}, $newCategory)');
+    // Keep any linked receipt breakdown grandTotal consistent with the ledger
+    // entry so Alpha Cloud sync never rejects the entry for a total mismatch.
+    final existingBreakdown = await (db.select(db.receiptBreakdowns)
+          ..where((r) => r.entryId.equals(original.id)))
+        .getSingleOrNull();
+    if (existingBreakdown != null && existingBreakdown.grandTotalPaise != newAmount.paise) {
+      await (db.update(db.receiptBreakdowns)..where((r) => r.entryId.equals(original.id)))
+          .write(ReceiptBreakdownsCompanion(
+        grandTotalPaise: Value(newAmount.paise),
+        updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+      ));
+    }
   }
 
   Future<void> deleteEntry(String entryId) async {
@@ -989,7 +1005,7 @@ class FinanceRepository {
   Future<void> restoreDatabaseJson(String jsonStr) async {
     final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
     final schema = decoded['schema'] as int? ?? 0;
-    if (schema < 1 || schema > 2) throw const FormatException('Unsupported backup schema version.');
+    if (schema < 1 || schema > 3) throw const FormatException('Unsupported backup schema version.');
 
     final wsRaw = (decoded['workspaces'] as List? ?? []).cast<Map<String, dynamic>>();
     final accRaw = (decoded['accounts'] as List? ?? []).cast<Map<String, dynamic>>();
@@ -1005,6 +1021,9 @@ class FinanceRepository {
     final learnRaw = (decoded['merchant_learnings'] as List? ?? []).cast<Map<String, dynamic>>();
     final batchRaw = (decoded['import_batches'] as List? ?? []).cast<Map<String, dynamic>>();
     final breakdownsRaw = (decoded['receipt_breakdowns'] as List? ?? []).cast<Map<String, dynamic>>();
+    final vaultRaw = (decoded['vault_documents'] as List? ?? []).cast<Map<String, dynamic>>();
+    final linksRaw = (decoded['document_links'] as List? ?? []).cast<Map<String, dynamic>>();
+    final deletionsRaw = (decoded['deleted_records'] as List? ?? []).cast<Map<String,dynamic>>();
 
     // Validate double-entry balance for every restored entry before wiping live DB!
     final linesByEntry = <String, List<Map<String, dynamic>>>{};
@@ -1020,12 +1039,29 @@ class FinanceRepository {
       }
     }
 
-    await db.transaction(() async {
-      // Backups do not contain the encrypted files or their device-local keys.
-      // Never erase existing vault metadata during a ledger restore.
-      if ((await db.select(db.vaultDocuments).get()).isNotEmpty) {
-        throw StateError('Export and remove local vault documents before restoring a ledger backup.');
+    final previousDocuments = await db.select(db.vaultDocuments).get();
+    if (schema < 3 && previousDocuments.isNotEmpty) {
+      throw StateError('This older backup does not include originals. Export a complete backup before replacing this device.');
+    }
+    final restoredDocuments = <VaultDocument>[];
+    final stagedFiles = <String>[];
+    var totalBytes = 0;
+    try {
+      for (final raw in vaultRaw) {
+        final metadata = Map<String, dynamic>.from(raw['metadata'] as Map);
+        final bytes = base64Decode(raw['content'] as String);
+        totalBytes += bytes.length;
+        if (totalBytes > 100 * 1024 * 1024) throw const FormatException('Document backup exceeds 100 MB.');
+        if (sha256.convert(bytes).toString() != metadata['sha256Digest']) {
+          throw const FormatException('Original document checksum failed.');
+        }
+        final stored = await VaultService.encryptAndStoreFile(
+          sourceFileName: metadata['originalFileName'] as String, plainBytes: Uint8List.fromList(bytes));
+        stagedFiles.add(stored.filePath);
+        restoredDocuments.add(VaultDocument.fromJson({...metadata, 'encryptedFilePath': stored.filePath}));
       }
+    await db.transaction(() async {
+      // Files have been verified and re-encrypted with this device's vault key.
       await db.wipeAllData();
       for (final w in wsRaw) {
         await db.into(db.workspaces).insert(Workspace.fromJson(w));
@@ -1069,7 +1105,25 @@ class FinanceRepository {
       for (final rb in breakdownsRaw) {
         await db.into(db.receiptBreakdowns).insertOnConflictUpdate(ReceiptBreakdown.fromJson(rb));
       }
+      for (final document in restoredDocuments) {
+        await db.into(db.vaultDocuments).insert(document);
+      }
+      for (final link in linksRaw) {
+        await db.customStatement('INSERT INTO import_document_links(document_id,entry_id) VALUES(?,?)',
+          [link['document_id'], link['entry_id']]);
+      }
+      for (final deleted in deletionsRaw) {
+        await db.customStatement('INSERT INTO sync_deleted_records(kind,id,data) VALUES(?,?,?)',
+          [deleted['kind'], deleted['id'], deleted['data']]);
+      }
     });
+    } catch (_) {
+      for (final path in stagedFiles) { await VaultService.deleteEncryptedFile(path); }
+      rethrow;
+    }
+    for (final document in previousDocuments) {
+      await VaultService.deleteEncryptedFile(document.encryptedFilePath);
+    }
   }
 
   Future<void> markReconciled(String entryId) async {
@@ -1078,6 +1132,29 @@ class FinanceRepository {
           updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
         ));
   }
+
+  Future<void> attachReceiptToPayment({
+    required String entryId, required String workspaceId, required BillBreakdown breakdown,
+    required Set<String> ownerIds, String? documentId,
+  }) => db.transaction(() async {
+    final entry = await (db.select(db.journalEntries)..where((e) => e.id.equals(entryId))).getSingle();
+    if (entry.workspaceId != workspaceId || entry.isDeleted || entry.kind != TransactionKind.expense.name ||
+        (entry.ownerMemberId.isNotEmpty && !ownerIds.contains(entry.ownerMemberId))) {
+      throw StateError('This payment cannot be edited by the current member.');
+    }
+    final lines = await (db.select(db.journalLines)..where((l) => l.entryId.equals(entryId))).get();
+    final total = lines.fold<int>(0, (sum, l) => sum + l.debitPaise);
+    if (total != breakdown.grandTotal.paise) throw StateError('Receipt total must equal the selected payment.');
+    await db.into(db.receiptBreakdowns).insertOnConflictUpdate(
+      BillBreakdownRepository.toCompanion(entryId, breakdown));
+    if (documentId != null) {
+      await db.customStatement('INSERT OR IGNORE INTO import_document_links(document_id,entry_id) VALUES(?,?)',
+        [documentId, entryId]);
+    }
+    await (db.update(db.journalEntries)..where((e) => e.id.equals(entryId))).write(
+      JournalEntriesCompanion(updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+        syncState: const Value('PENDING_UPLOAD')));
+  });
 
   Future<int> commitImport(
     String wsId,
@@ -1089,6 +1166,8 @@ class FinanceRepository {
     String? transferAccountId,
     VisibilityLevel visibility = VisibilityLevel.fullyShared,
     Set<String> sharedWithMemberIds = const {},
+    Map<String, String> sourceDocumentIds = const {},
+    String? commitId,
   }) async {
     final selected = items.where((item) => item.selected && !item.isFailedOrPending).toList();
     if (selected.any((item) => !item.amount.isPositive || item.dateMillis <= 0)) {
@@ -1096,6 +1175,17 @@ class FinanceRepository {
     }
     var count = 0;
     await db.transaction(() async {
+      final normalizedCommitId = commitId?.trim();
+      if (normalizedCommitId != null && normalizedCommitId.isNotEmpty) {
+        final previous = await db.customSelect(
+          'SELECT imported_count FROM import_commit_log WHERE commit_id=?',
+          variables: [Variable(normalizedCommitId)],
+        ).getSingleOrNull();
+        if (previous != null) {
+          count = previous.read<int>('imported_count');
+          return;
+        }
+      }
       final targets = await (db.select(db.accounts)
         ..where((account) => account.workspaceId.equals(wsId) & account.isActive.equals(true))).get();
       final target = targets.where((account) => account.id == targetBankId).firstOrNull;
@@ -1205,6 +1295,11 @@ class FinanceRepository {
                   BillBreakdownRepository.toCompanion(createdEntryId, bd),
                 );
           }
+          final documentId = sourceDocumentIds[item.id];
+          if (documentId != null) {
+            await db.customStatement('INSERT OR IGNORE INTO import_document_links(document_id,entry_id) VALUES(?,?)',
+              [documentId, createdEntryId]);
+          }
         }
         count++;
       }
@@ -1219,6 +1314,12 @@ class FinanceRepository {
             visibility: Value(visibility.code),
             createdAt: DateTime.now().millisecondsSinceEpoch,
           ));
+      if (normalizedCommitId != null && normalizedCommitId.isNotEmpty) {
+        await db.customStatement(
+          'INSERT INTO import_commit_log(commit_id,workspace_id,imported_count,created_at) VALUES(?,?,?,?)',
+          [normalizedCommitId, wsId, count, DateTime.now().millisecondsSinceEpoch],
+        );
+      }
     });
     return count;
   }
@@ -1238,7 +1339,7 @@ class FinanceRepository {
       db.into(db.budgets).insert(BudgetsCompanion.insert(
             id: _uuid.v4(), workspaceId: wsId, category: category, period: period, limitPaise: limit.paise, updatedAt: DateTime.now().millisecondsSinceEpoch,
           ));
-  Future<void> deleteBudget(String id) => (db.delete(db.budgets)..where((b) => b.id.equals(id))).go();
+  Future<void> deleteBudget(String id) => _deletePlanning('budgets', 'budgets', id);
 
   Future<void> addGoal(String wsId, String name, Money target, Money saved, {DateTime? targetDate}) =>
       db.into(db.savingsGoals).insert(SavingsGoalsCompanion.insert(
@@ -1262,7 +1363,7 @@ class FinanceRepository {
     });
   }
 
-  Future<void> deleteGoal(String id) => (db.delete(db.savingsGoals)..where((g) => g.id.equals(id))).go();
+  Future<void> deleteGoal(String id) => _deletePlanning('goals', 'savings_goals', id);
 
   Future<void> addBill(String wsId, String name, BillCategory cat, Money amount,
       String frequency, String party, {DateTime? dueDate}) async {
@@ -1310,7 +1411,7 @@ class FinanceRepository {
     });
   }
 
-  Future<void> deleteBill(String id) => (db.delete(db.billsDebts)..where((b) => b.id.equals(id))).go();
+  Future<void> deleteBill(String id) => _deletePlanning('bills', 'bills_debts', id);
 
   Future<void> addInvestment(
     String wsId,
@@ -1340,7 +1441,24 @@ class FinanceRepository {
             sharedWithCsv: Value(sharedWithMemberIds.join(',')),
             updatedAt: DateTime.now().millisecondsSinceEpoch,
           ));
-  Future<void> deleteInvestment(String id) => (db.delete(db.investments)..where((i) => i.id.equals(id))).go();
+  Future<void> deleteInvestment(String id) => _deletePlanning('investments', 'investments', id);
+
+  Future<void> _deletePlanning(String kind, String table, String id) => db.transaction(() async {
+    const tables = {'budgets', 'savings_goals', 'bills_debts', 'investments'};
+    if (!tables.contains(table)) throw ArgumentError('Invalid planning table.');
+    final record = await db.customSelect('SELECT * FROM $table WHERE id=?',
+      variables: [Variable(id)]).getSingleOrNull();
+    if (record == null) return;
+    final data = record.data;
+    final tombstone = {'id': id, 'workspaceId': data['workspace_id'],
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+      'ownerMemberId': data['owner_member_id'] ?? '',
+      'visibility': data['visibility'] ?? 'FULLY_SHARED',
+      'sharedWithCsv': data['shared_with_csv'] ?? '', '_deleted': true};
+    await db.customStatement('INSERT OR REPLACE INTO sync_deleted_records(kind,id,data) VALUES(?,?,?)',
+      [kind, id, jsonEncode(tombstone)]);
+    await db.customStatement('DELETE FROM $table WHERE id=?', [id]);
+  });
 
   Future<(bool, int)> verifyAuditIntegrity() async {
     final rows = await db.select(db.auditLogs).get();
@@ -1360,8 +1478,22 @@ class FinanceRepository {
 
   Future<String> exportDatabaseJson() async {
     return db.transaction(() async {
+    final documents = <Map<String, dynamic>>[];
+    var totalBytes = 0;
+    for (final document in await db.select(db.vaultDocuments).get()) {
+      final bytes = await VaultService.readAndDecrypt(encryptedFilePath: document.encryptedFilePath,
+        expectedSha256: document.sha256Digest);
+      totalBytes += bytes.length;
+      if (totalBytes > 100 * 1024 * 1024) throw StateError('Document backup exceeds 100 MB. Export originals separately.');
+      documents.add({'metadata': document.toJson(), 'content': base64Encode(bytes)});
+    }
     final data = {
-      'schema': 2,
+      'schema': 3,
+      'vault_documents': documents,
+      'document_links': (await db.customSelect('SELECT document_id,entry_id FROM import_document_links').get())
+          .map((r) => r.data).toList(),
+      'deleted_records': (await db.customSelect('SELECT kind,id,data FROM sync_deleted_records').get())
+          .map((r) => r.data).toList(),
       'exported_at': DateTime.now().millisecondsSinceEpoch,
       'workspaces': (await db.select(db.workspaces).get()).map((e) => e.toJson()).toList(),
       'members': (await db.select(db.familyMembers).get()).map((e) => e.toJson()).toList(),

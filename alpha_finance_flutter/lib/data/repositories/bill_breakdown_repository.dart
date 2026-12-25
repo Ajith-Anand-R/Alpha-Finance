@@ -55,9 +55,33 @@ class BillBreakdownRepository {
       );
 
   Future<void> saveBreakdown(String entryId, BillBreakdown breakdown) async {
-    await db
-        .into(db.receiptBreakdowns)
-        .insertOnConflictUpdate(toCompanion(entryId, breakdown));
+    await db.transaction(() async {
+      final entry = await (db.select(db.journalEntries)
+            ..where((e) => e.id.equals(entryId)))
+          .getSingleOrNull();
+      if (entry != null) {
+        final lines = await (db.select(db.journalLines)
+              ..where((l) => l.entryId.equals(entryId)))
+            .get();
+        final debitTotal = lines.fold<int>(0, (sum, l) => sum + l.debitPaise);
+        if (debitTotal > 0 && breakdown.grandTotal.paise != debitTotal) {
+          throw StateError(
+            'Receipt grand total must match the ledger transaction amount (${Money(debitTotal).formatIndian(showDecimals: true)}).',
+          );
+        }
+      }
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await db.into(db.receiptBreakdowns).insertOnConflictUpdate(
+            toCompanion(entryId, breakdown, updatedAtMillis: now),
+          );
+      if (entry != null) {
+        await (db.update(db.journalEntries)..where((e) => e.id.equals(entryId)))
+            .write(JournalEntriesCompanion(
+          updatedAt: Value(now),
+          syncState: const Value('PENDING_UPLOAD'),
+        ));
+      }
+    });
   }
 
   Future<BillBreakdown?> getBreakdown(

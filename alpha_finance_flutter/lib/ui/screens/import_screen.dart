@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -15,11 +16,15 @@ import '../../domain/use_cases/parse_bill_use_case.dart';
 import '../../services/finance_notifications.dart';
 import '../../services/ocr_service.dart';
 import '../../services/statement_parser.dart';
+import '../../services/pdf_import_service.dart';
+import '../../services/import_document_service.dart';
+import '../../services/import_draft_store.dart';
 import '../../state/app_controller.dart';
 import '../features/bill_import/view_models/bill_import_view_model.dart';
 import '../theme.dart';
 import '../widgets/alpha_components.dart';
 import '../widgets/bill_breakdown_sheet.dart';
+import 'receipt_history_screen.dart';
 
 class ImportScreen extends ConsumerStatefulWidget {
   const ImportScreen({super.key});
@@ -29,7 +34,6 @@ class ImportScreen extends ConsumerStatefulWidget {
 }
 
 class ImportScreenState extends ConsumerState<ImportScreen> {
-  static const _pdfChannel = MethodChannel('com.alphafinance/statement-pdf');
   static const _shareChannel = MethodChannel('com.alphafinance/share');
   final _ocr = OcrService();
   final _imgPicker = ImagePicker();
@@ -37,6 +41,13 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
   bool _groupByCategory = false;
   bool _geminiAvailable = false;
   String? _geminiKey;
+  Timer? _draftTimer;
+  String _draftScope = '';
+  bool _loadingDraft = true;
+  bool _draftSaveFailed = false;
+  Future<void> _draftWrites = Future.value();
+  String? _lastOriginalId;
+  bool _cancelImport = false;
 
   @override
   void initState() {
@@ -46,10 +57,59 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
       groupBillsUseCase: ref.read(groupBillsUseCaseProvider),
       repository: ref.read(repositoryProvider),
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    _vm.addListener(_scheduleDraft);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _switchDraft();
+      if (!mounted) return;
       _refreshGeminiAvailability();
       consumeSharedIntent();
     });
+  }
+
+  String _currentDraftScope() {
+    final workspace = ref.read(householdSnapshotProvider).workspaceId;
+    final user = ref.read(alphaSyncProvider).currentUser?.id ?? 'offline';
+    return '$user/$workspace';
+  }
+
+  void _scheduleDraft() {
+    if (_loadingDraft || _vm.isBusy || _draftSaveFailed) return;
+    _draftTimer?.cancel();
+    _draftTimer = Timer(const Duration(milliseconds: 350), _saveDraft);
+  }
+
+  void _saveDraft() {
+    if (_draftScope.isEmpty) return;
+    final store = ImportDraftStore(ref.read(databaseProvider));
+    final scope = _draftScope;
+    final draft = ImportDraft(List.of(_vm.items), Map.of(_vm.sourceDocumentIds),
+      List.of(_vm.warnings), _vm.detectedLabel ?? 'Import draft', _vm.sourceName);
+    _draftWrites = _draftWrites.then((_) => store.save(scope, draft)).catchError((Object _) {
+      _draftSaveFailed = true;
+      if (mounted) _vm.addWarnings(['The review draft could not be saved. Keep this screen open until you save the import.']);
+    });
+  }
+
+  Future<void> _switchDraft() async {
+    if (!_loadingDraft) _saveDraft();
+    _loadingDraft = true;
+    _draftTimer?.cancel();
+    final scope = _currentDraftScope();
+    _cancelImport = false;
+    final store = ImportDraftStore(ref.read(databaseProvider));
+    await _draftWrites;
+    final draft = await store.load(scope);
+    if (!mounted) return;
+    _draftScope = scope;
+    _vm.clear();
+    if (draft != null) {
+      _vm.sourceDocumentIds = draft.sources;
+      _vm.applyBatchResults(detectedLabel: draft.label, sourceName: draft.source,
+        proposedItems: draft.items, warnings: [...draft.warnings, 'Restored your unsaved import review.'],
+        existingEntries: ref.read(householdSnapshotProvider).entries);
+    }
+    _loadingDraft = false;
+    _draftSaveFailed = false;
   }
 
   Future<void> _refreshGeminiAvailability() async {
@@ -66,6 +126,9 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
 
   @override
   void dispose() {
+    _draftTimer?.cancel();
+    _vm.removeListener(_scheduleDraft);
+    if (!_loadingDraft) _saveDraft();
     _vm.dispose();
     _ocr.dispose();
     super.dispose();
@@ -107,6 +170,7 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
           }
           final lower = path.toLowerCase();
           final bytes = await f.readAsBytes();
+          final documentId = await _retainOriginal(path, path.split(RegExp(r'[/\\]')).last);
           ParseResult result;
           if (lower.endsWith('.pdf')) {
             result = await _readPdf(bytes, learned);
@@ -129,6 +193,7 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
             lastQuality = out.ocrResult.quality;
             result = out.parseResult;
           }
+          for (final item in result.items) { _vm.sourceDocumentIds[item.id] = documentId; }
           allItems.addAll(result.items);
           allWarnings.addAll(result.warnings);
           label = result.detectedLabel;
@@ -163,80 +228,126 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
+  Future<String> _retainOriginal(String path, String name) {
+    final snapshot = ref.read(householdSnapshotProvider);
+    return ImportDocumentService(ref.read(repositoryProvider)).retain(
+      path, name, snapshot.workspaceId, snapshot.viewerMemberId).then((id) {
+        _lastOriginalId = id;
+        return id;
+      });
+  }
+
+  Future<void> _readWithAlphaCloud() async {
+    final document = _lastOriginalId ?? _vm.sourceDocumentIds.values.firstOrNull;
+    if (document == null || _vm.isBusy) return;
+    final scope = _currentDraftScope();
+    _cancelImport = false;
+    _vm.setBusy(true, status: 'Reading the original with private Alpha Cloud OCR…');
+    try {
+      final raw = await ref.read(alphaSyncProvider).readReceiptWithCloud(ref.read(databaseProvider), document,
+        isCancelled: () => !mounted || _cancelImport);
+      if (!mounted || _currentDraftScope() != scope) return;
+      final result = _vm.parseText(raw, learned: ref.read(learnedMappingsProvider).value ?? {});
+      if (result.items.isEmpty) {
+        _vm.applyBatchResults(detectedLabel: _vm.detectedLabel ?? 'Receipt',
+          sourceName: _vm.sourceName, proposedItems: _vm.items,
+          warnings: [..._vm.warnings, 'Alpha Cloud returned text but no verified total. Review the source or paste the corrected text.'],
+          existingEntries: ref.read(householdSnapshotProvider).entries, rawOcrText: raw);
+        return;
+      }
+      final remaining = _vm.items.where((item) => _vm.sourceDocumentIds[item.id] != document).toList();
+      for (final item in result.items) { _vm.sourceDocumentIds[item.id] = document; }
+      _vm.applyBatchResults(detectedLabel: result.detectedLabel, sourceName: 'alpha_cloud_ocr',
+        proposedItems: [...remaining, ...result.items], warnings: result.warnings,
+        existingEntries: ref.read(householdSnapshotProvider).entries, rawOcrText: raw);
+    } catch (e) {
+      if (mounted) _vm.addWarnings([e is StateError ? e.message.toString() : 'Private Cloud OCR is unavailable. Your local review is retained.']);
+    } finally {
+      if (mounted) _vm.setBusy(false);
+    }
+  }
+
+  Future<void> _enhanceItemWithGemini({required String itemId, required String apiKey}) async {
+    final item = _vm.items.where((item) => item.id == itemId).firstOrNull;
+    if (item == null) return;
+    final agreed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Send this document to Google Gemini?'),
+      content: Text(item.sourceImagePath.isNotEmpty
+        ? 'Google Gemini will receive this receipt image and extracted text to improve its item breakdown.'
+        : 'Google Gemini will receive the extracted text for this document to improve its item breakdown.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep local result')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Send this document')),
+      ],
+    ));
+    if (agreed == true) await _vm.enhanceItemWithGemini(itemId: itemId, apiKey: apiKey);
+  }
+
+  Future<void> _attachReceipt(ParsedTransaction item) async {
+    final breakdown = item.billBreakdown;
+    if (breakdown == null) return;
+    final snapshot = ref.read(householdSnapshotProvider);
+    final ownerIds = {snapshot.viewerMemberId, if (ref.read(alphaSyncProvider).currentUser != null)
+      ref.read(alphaSyncProvider).currentUser!.id};
+    final candidates = snapshot.entries.where((entry) =>
+      entry.kind == TransactionKind.expense && entry.amount.paise == item.amount.paise &&
+      (entry.timestampMillis - item.dateMillis).abs() <= 7 * 86400000).toList();
+    final selected = await showDialog<String>(context: context, builder: (ctx) => SimpleDialog(
+      title: const Text('Attach to an existing payment'),
+      children: [
+        if (candidates.isEmpty) const Padding(padding: EdgeInsets.all(16),
+          child: Text('No payment with the same amount was found within seven days.')),
+        for (final entry in candidates) SimpleDialogOption(
+          onPressed: () => Navigator.pop(ctx, entry.id),
+          child: Text('${entry.merchant.isEmpty ? entry.title : entry.merchant} · '
+            '${DateTime.fromMillisecondsSinceEpoch(entry.timestampMillis).toString().substring(0, 10)} · '
+            '${entry.amount.formatIndian(showDecimals: true)}')),
+      ],
+    ));
+    if (selected == null) return;
+    try {
+      await ref.read(repositoryProvider).attachReceiptToPayment(entryId: selected,
+        workspaceId: snapshot.workspaceId, breakdown: breakdown, ownerIds: ownerIds,
+        documentId: _vm.sourceDocumentIds[item.id]);
+      _vm.removeAttachedItem(item.id);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Receipt attached to the existing payment.')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not attach this receipt. Check the payment owner and total.')));
+    }
+  }
+
   Future<ParseResult> _readPdf(
     Uint8List bytes,
     Map<String, String> learned,
   ) async {
-    final result = StatementParser.parsePdf(bytes, learned: learned);
-    if (!result.isPasswordProtectedPdf || !mounted) {
-      return result;
-    }
-    for (var attempt = 0; attempt < 3; attempt++) {
-      if (!mounted) {
-        return result;
-      }
-      var password = '';
-      final entered = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Statement password'),
-          content: TextField(
-            obscureText: true,
-            enableSuggestions: false,
-            autocorrect: false,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: 'PDF password',
-              helperText: attempt == 0
-                  ? 'Used on this device only'
-                  : 'The previous password did not open the PDF',
-            ),
-            onChanged: (value) => password = value,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, password),
-              child: const Text('Unlock'),
-            ),
-          ],
-        ),
-      );
-      if (entered == null || entered.isEmpty || !mounted) {
-        return result;
-      }
-      try {
-        final text = await _pdfChannel
-            .invokeMethod<String>('read', {'bytes': bytes, 'password': entered});
-        return StatementParser.parseExtractedPdfText(text ?? '', learned: learned);
-      } on MissingPluginException {
-        return result;
-      } on PlatformException catch (error) {
-        if (error.code == 'unsupported') {
-          return result;
-        }
-        if (error.code != 'password') {
-          return const ParseResult(
-            source: ImportSource.pdf,
-            detectedLabel: 'Protected PDF',
-            items: [],
-            warnings: [
-              'The PDF could not be extracted. Try a bank CSV or Excel export.',
+    return PdfImportService(_ocr).read(bytes, learned: learned,
+      isCancelled: () => !mounted || _cancelImport,
+      onProgress: (page, total) {
+        if (mounted) _vm.setBusy(true, status: 'Reading PDF page $page of $total…');
+      },
+      requestPassword: (attempt) async {
+        if (!mounted) return null;
+        final controller = TextEditingController();
+        try {
+          return await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+            title: const Text('PDF password'),
+            content: TextField(controller: controller, obscureText: true,
+              enableSuggestions: false, autocorrect: false, autofocus: true,
+              decoration: InputDecoration(helperText: attempt == 0
+                ? 'Used on this device to open the PDF'
+                : 'The previous password did not open this PDF')),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+              FilledButton(onPressed: () => Navigator.pop(ctx, controller.text),
+                child: const Text('Unlock')),
             ],
-          );
+          ));
+        } finally {
+          controller.dispose();
         }
-      }
-    }
-    return const ParseResult(
-      source: ImportSource.pdf,
-      detectedLabel: 'Protected PDF',
-      items: [],
-      warnings: [
-        'The password did not unlock the statement. No transactions were imported.',
-      ],
+      },
     );
   }
 
@@ -247,18 +358,19 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
     final selectedWorkspace = ref.read(householdSnapshotProvider).workspaceId;
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['csv', 'xlsx', 'pdf', 'txt'],
+      allowedExtensions: ['csv', 'xlsx', 'pdf', 'txt', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
     );
     if (!mounted || files.isEmpty || _vm.isBusy) {
       return;
     }
     _vm.setBusy(true, status: 'Parsing statement files...');
+    _cancelImport = false;
     try {
       final learned = ref.read(learnedMappingsProvider).value ?? {};
       final parsedFiles = <ParseResult>[];
       final problems = <String>[];
       for (final file in files.take(12)) {
-        if (!mounted) {
+        if (!mounted || _cancelImport) {
           return;
         }
         final path = file.path;
@@ -267,25 +379,35 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
           continue;
         }
         final lower = file.name.toLowerCase();
+        final isImage = RegExp(r'\.(jpg|jpeg|png|webp|heic|heif)$').hasMatch(lower);
         final limit = lower.endsWith('.pdf')
             ? FileSecurityValidator.maxPdfBytes
             : lower.endsWith('.xlsx')
                 ? FileSecurityValidator.maxExcelBytes
-                : FileSecurityValidator.maxCsvBytes;
+                : isImage
+                    ? FileSecurityValidator.maxImageBytes
+                    : FileSecurityValidator.maxCsvBytes;
         try {
           if (await File(path).length() > limit) {
             problems.add('A selected file exceeded the local size limit.');
             continue;
           }
           final bytes = await File(path).readAsBytes();
+          if (isImage) {
+            FileSecurityValidator.validateImage(bytes);
+          }
+          final documentId = await _retainOriginal(path, file.name);
           final result = lower.endsWith('.xlsx')
               ? StatementParser.parseExcel(bytes, learned: learned)
               : lower.endsWith('.pdf')
                   ? await _readPdf(bytes, learned)
-                  : StatementParser.parseCsv(
-                      utf8.decode(bytes, allowMalformed: true),
-                      learned: learned,
-                    );
+                  : isImage
+                      ? (await _vm.scanImageFile(path, learned: learned)).parseResult
+                      : StatementParser.parseCsv(
+                          utf8.decode(bytes, allowMalformed: true),
+                          learned: learned,
+                        );
+          for (final item in result.items) { _vm.sourceDocumentIds[item.id] = documentId; }
           parsedFiles.add(result);
         } catch (_) {
           problems.add('A selected file could not be parsed.');
@@ -330,9 +452,6 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
     await _refreshGeminiAvailability();
     try {
       final picked = await _imgPicker.pickMultiImage(
-        maxWidth: 2048,
-        maxHeight: 2048,
-        imageQuality: 95,
       );
       if (picked.isEmpty) {
         return;
@@ -347,7 +466,9 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
         try {
           final bytes = await File(img.path).readAsBytes();
           FileSecurityValidator.validateImage(bytes);
+          final documentId = await _retainOriginal(img.path, img.name);
           final out = await _vm.scanImageFile(img.path, learned: learned);
+          for (final item in out.parseResult.items) { _vm.sourceDocumentIds[item.id] = documentId; }
           if (out.ocrResult.text.trim().isNotEmpty) {
             rawBuf.writeln('--- ${img.name} ---');
             rawBuf.writeln(out.ocrResult.text.trim());
@@ -402,9 +523,6 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
     try {
       final picked = await _imgPicker.pickImage(
         source: ImageSource.camera,
-        maxWidth: 2048,
-        maxHeight: 2048,
-        imageQuality: 95,
       );
       if (picked == null) {
         return;
@@ -413,11 +531,13 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
       FileSecurityValidator.validateImage(bytes);
       final learned = ref.read(learnedMappingsProvider).value ?? {};
       final snap = ref.read(householdSnapshotProvider);
+      final documentId = await _retainOriginal(picked.path, picked.name);
       await _vm.scanSingleImage(
         imagePath: picked.path,
         learned: learned,
         existingEntries: snap.entries,
       );
+      for (final item in _vm.items) { _vm.sourceDocumentIds[item.id] = documentId; }
     } catch (e) {
       if (mounted) {
         _vm.addWarnings(['Camera OCR failed: $e']);
@@ -498,7 +618,7 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
       onChanged: (updated) => _vm.updateItemBreakdown(item.id, updated),
       onEnhanceWithGemini: (_geminiAvailable && _geminiKey != null)
           ? () async {
-              await _vm.enhanceItemWithGemini(
+              await _enhanceItemWithGemini(
                 itemId: item.id,
                 apiKey: _geminiKey!,
               );
@@ -514,6 +634,13 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
   @override
   Widget build(BuildContext context) {
     final snap = ref.watch(householdSnapshotProvider);
+    if (!_loadingDraft && _draftScope != _currentDraftScope()) {
+      _saveDraft();
+      _loadingDraft = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _switchDraft();
+      });
+    }
     final batches = ref.watch(importBatchesProvider).value ?? [];
     final bankAccounts = snap.accounts
         .where((a) =>
@@ -637,14 +764,29 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
                     ),
                   ],
                 ),
+                TextButton.icon(
+                  icon: const Icon(Icons.history),
+                  label: const Text('Previous bills and shopping items'),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReceiptHistoryScreen())),
+                ),
+                if (_lastOriginalId != null || _vm.sourceDocumentIds.isNotEmpty)
+                  TextButton.icon(
+                    icon: const Icon(Icons.cloud_outlined),
+                    label: const Text('Read latest receipt with Alpha Cloud'),
+                    onPressed: _vm.isBusy ? null : _readWithAlphaCloud,
+                  ),
+                if (_vm.isBusy && ((_vm.statusMessage ?? '').contains('PDF page') ||
+                    (_vm.statusMessage ?? '').contains('private Alpha Cloud OCR')))
+                  TextButton(onPressed: () => setState(() => _cancelImport = true),
+                    child: const Text('Stop reading')),
                 const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
                       child: _importCard(
                         Icons.description_outlined,
-                        'Statement',
-                        'PDF, CSV or Excel',
+                        'Import files',
+                        'PDF, photos, CSV, Excel',
                         AlphaTheme.emerald,
                         _pickStatement,
                       ),
@@ -763,7 +905,7 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
                                   icon: const Icon(Icons.auto_awesome_rounded,
                                       size: 16),
                                   label: const Text('Enhance with Gemini'),
-                                  onPressed: () => _vm.enhanceItemWithGemini(
+                                  onPressed: () => _enhanceItemWithGemini(
                                     itemId: items.first.id,
                                     apiKey: _geminiKey!,
                                   ),
@@ -1220,6 +1362,26 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
                   ),
                 ),
               if (bd != null &&
+                  !item.isCredit &&
+                  !item.isFailedOrPending &&
+                  !(bd.hasComponents ||
+                      item.taxAmount != null ||
+                      item.discountAmount != null))
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.link, size: 16),
+                      label: const Text(
+                        'Attach to existing payment',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      onPressed: () => _attachReceipt(item),
+                    ),
+                  ),
+                ),
+              if (bd != null &&
                   (bd.hasComponents ||
                       item.taxAmount != null ||
                       item.discountAmount != null)) ...[
@@ -1299,6 +1461,11 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
                           style: const TextStyle(fontSize: 12),
                         ),
                         onPressed: () => _openBreakdownEditor(item),
+                      ),
+                      IconButton(
+                        tooltip: 'Attach to an existing payment',
+                        icon: const Icon(Icons.link),
+                        onPressed: () => _attachReceipt(item),
                       ),
                       const Spacer(),
                       if (bd.supportsMultiCategorySplit)

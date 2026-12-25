@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import '../domain/models/bill_models.dart';
 
@@ -69,6 +71,48 @@ class OcrService {
   }
 
   Future<OcrExtractionResult> recognizeStructuredImage(String filePath) async {
+    List<dynamic> tiles = const [];
+    try {
+      tiles = await const MethodChannel('com.alphafinance/receipt-image')
+          .invokeListMethod<dynamic>('tiles', {'path': filePath}) ?? const [];
+    } on MissingPluginException {
+      // Non-Android callers use the recognizer directly.
+    }
+    if (tiles.isEmpty) return _recognizeOne(filePath);
+    final rows = <OcrRowData>[];
+    final scripts = <String>{};
+    try {
+      for (final tile in tiles) {
+        final extracted = await _recognizeOne(tile['path'] as String);
+        scripts.add(extracted.quality.scriptDetected);
+        final offset = (tile['offset'] as num).toDouble();
+        for (final row in extracted.rowData) {
+          final top = row.top + offset;
+          if (rows.any((previous) => (previous.top - top).abs() < row.avgHeight &&
+              previous.text.trim() == row.text.trim())) continue;
+          rows.add(OcrRowData(text: row.text, cells: row.cells, top: top,
+            bottom: row.bottom + offset, avgHeight: row.avgHeight, relativeHeight: row.relativeHeight));
+        }
+      }
+      rows.sort((a, b) => a.top.compareTo(b.top));
+      final text = rows.map((r) => r.text).join('\n');
+      return OcrExtractionResult(text: text, rows: rows.map((r) => r.text).toList(),
+        rowData: rows, rawLineCount: rows.length, isLowQuality: text.length < 24,
+        quality: OcrQualityReport(rawLineCount: rows.length, reconstructedRowCount: rows.length,
+          scriptDetected: scripts.length == 1 ? scripts.single : 'mixed',
+          isLowQuality: text.length < 24,
+          recommendedAction: text.length < 24 ? 'Very little text could be read. Review the original or retake the photo.' : null));
+    } finally {
+      for (final tile in tiles) {
+        final image = File(tile['path'] as String);
+        if (await image.exists()) await image.delete();
+      }
+      final folder = File(tiles.first['path'] as String).parent;
+      if (await folder.exists()) await folder.delete();
+    }
+  }
+
+  Future<OcrExtractionResult> _recognizeOne(String filePath) async {
     final inputImage = InputImage.fromFilePath(filePath);
     _latinRecognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
     final latinResult = await _latinRecognizer!.processImage(inputImage);

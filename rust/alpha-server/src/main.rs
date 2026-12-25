@@ -1,3 +1,4 @@
+mod documents;
 use argon2::{
     Argon2, PasswordHash, PasswordHasher, PasswordVerifier,
     password_hash::{SaltString, rand_core::OsRng},
@@ -609,6 +610,8 @@ fn redact_amount_only(kind: &str, value: &mut Value) {
             row["symbolOrFolio"] = json!("");
         }
         "entries" => {
+            row.as_object_mut()
+                .map(|row| row.remove("receiptBreakdown"));
             row["title"] = json!("Private Item");
             for key in [
                 "merchant",
@@ -654,6 +657,25 @@ async fn sync(
             .await
             .map_err(internal)?;
         if exists {
+            let role: Option<String> =
+                sqlx::query_scalar("SELECT role FROM members WHERE workspace_id=? AND user_id=?")
+                    .bind(wid)
+                    .bind(&uid)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(internal)?;
+            if matches!(role.as_deref(), Some("owner" | "admin")) {
+                sqlx::query(
+                    "UPDATE workspaces SET data=?,updated_at=? WHERE id=? AND updated_at<?",
+                )
+                .bind(w.data.to_string())
+                .bind(t)
+                .bind(wid)
+                .bind(t)
+                .execute(&mut *tx)
+                .await
+                .map_err(internal)?;
+            }
             continue;
         }
         sqlx::query("INSERT INTO workspaces(id,data,updated_at) VALUES(?,?,?)")
@@ -732,7 +754,29 @@ async fn sync(
             return Err(bad());
         }
         if c.kind == "entries" {
+            let receipt = c.data.get("receiptBreakdown").filter(|v| !v.is_null());
+            if let Some(receipt) = receipt {
+                if field(receipt, "entryId")? != rid || receipt.to_string().len() > 2 * 1024 * 1024
+                {
+                    return Err(bad());
+                }
+                if receipt["grandTotalPaise"].as_i64().is_none_or(|v| v <= 0) {
+                    return Err(bad());
+                }
+            }
             validate_lines(&c.lines, &rid)?;
+            if let Some(receipt) = receipt {
+                let debit = c
+                    .lines
+                    .iter()
+                    .try_fold(0i64, |sum, line| {
+                        sum.checked_add(line["debitPaise"].as_i64().unwrap_or(0))
+                    })
+                    .ok_or_else(bad)?;
+                if receipt["grandTotalPaise"].as_i64() != Some(debit) {
+                    return Err(bad());
+                }
+            }
             for l in &c.lines {
                 let aid = field(l, "accountId")?;
                 let account: Option<(String,String,String)> = sqlx::query_as(
@@ -966,6 +1010,23 @@ async fn backups(db: SqlitePool, directory: String) {
         let result: std::result::Result<(), Box<dyn std::error::Error + Send + std::marker::Sync>> =
             async {
                 std::fs::create_dir_all(&directory)?;
+                if let Ok(key_path) = env::var("DOCUMENT_KEY_PATH") {
+                    let src = std::path::Path::new(&key_path);
+                    let key_backup = std::path::Path::new(&directory).join("document-key.bin");
+                    if src.exists() && !key_backup.exists() {
+                        let tmp = std::path::Path::new(&directory).join("document-key.bin.tmp");
+                        std::fs::copy(src, &tmp)?;
+                        #[cfg(unix)]
+                        {
+                            use std::os::unix::fs::PermissionsExt;
+                            std::fs::set_permissions(
+                                &tmp,
+                                std::fs::Permissions::from_mode(0o600),
+                            )?;
+                        }
+                        std::fs::rename(&tmp, &key_backup)?;
+                    }
+                }
                 let target =
                     std::path::Path::new(&directory).join(format!("finance-{}.db", now() / 86400));
                 if !target.exists() {
@@ -1001,6 +1062,7 @@ async fn backups(db: SqlitePool, directory: String) {
 }
 #[tokio::main]
 async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    documents::initialize_key()?;
     tracing_subscriber::fmt().with_env_filter("info").init();
     let path = env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite://alpha-finance.db".into());
     let opts = SqliteConnectOptions::from_str(&path)?
@@ -1014,6 +1076,8 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         .connect_with(opts)
         .await?;
     sqlx::migrate!().run(&db).await?;
+    sqlx::query("UPDATE document_ocr_jobs SET status='failed',error='OCR was interrupted by a server restart. Retry.',updated_at=? WHERE status='running'")
+        .bind(now()).execute(&db).await?;
     if let Ok(directory) = env::var("BACKUP_DIR") {
         tokio::spawn(backups(db.clone(), directory));
     }
@@ -1024,6 +1088,7 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     };
     let router = Router::new()
         .route("/api/alpha-finance/v1/health", get(health))
+        .route("/api/alpha-finance/v1/documents", post(documents::handle))
         .route("/api/alpha-finance/v1/auth/register", post(register))
         .route("/api/alpha-finance/v1/auth/login", post(login))
         .route("/api/alpha-finance/v1/auth/claim", post(claim))
@@ -1076,11 +1141,12 @@ mod tests {
         assert!(can_view("a", "AMOUNT_ONLY", "", "b", "m"));
         assert!(!can_read("a", "AMOUNT_ONLY", "", "b", "m"));
         assert!(!can_view("a", "SUMMARY_ONLY", "", "b", "m"));
-        let mut value = json!({"row":{"title":"Secret","merchant":"Shop","notes":"Note"},
+        let mut value = json!({"row":{"title":"Secret","merchant":"Shop","notes":"Note","receiptBreakdown":{"entryId":"e","grandTotalPaise":100}},
             "lines":[{"memo":"Secret","category":"Private","memberId":"m","debitPaise":100}]});
         redact_amount_only("entries", &mut value);
         assert_eq!(value["row"]["title"], "Private Item");
         assert_eq!(value["row"]["merchant"], "");
+        assert!(value["row"].get("receiptBreakdown").is_none());
         assert_eq!(value["lines"][0]["memo"], "");
         assert_eq!(value["lines"][0]["debitPaise"], 100);
     }
@@ -1180,5 +1246,71 @@ mod tests {
         assert_eq!(response["records"].as_array().unwrap().len(), 0);
         assert_eq!(response["summaries"][0]["expensePaise"], 123);
         assert_eq!(response["summaries"][0]["entryCount"], 1);
+    }
+    #[tokio::test]
+    async fn sync_accepts_null_receipt_and_rejects_mismatched_total() {
+        let db = SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await
+            .unwrap();
+        sqlx::migrate!().run(&db).await.unwrap();
+        sqlx::query(
+            "INSERT INTO users(id,email,password_hash,recovery_hash) VALUES('u','u@example.invalid','!','x')",
+        )
+        .execute(&db)
+        .await
+        .unwrap();
+        sqlx::query("INSERT INTO workspaces(id,data,updated_at) VALUES('ws','{}',0)")
+            .execute(&db)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO members(workspace_id,user_id,member_id,name,role) VALUES('ws','u','m','U','owner')",
+        )
+        .execute(&db)
+        .await
+        .unwrap();
+        let token = secret();
+        sqlx::query("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,'u',?)")
+            .bind(hash(&token))
+            .bind(now() + 60)
+            .execute(&db)
+            .await
+            .unwrap();
+        let app = App {
+            db,
+            password_slots: Arc::new(Semaphore::new(2)),
+            attempts: Arc::new(Mutex::new(HashMap::new())),
+        };
+        let make_sync = |receipt: Value| {
+            let lines = vec![
+                json!({"id":"l1","entryId":"e1","accountId":"a_exp","debitPaise":500,"creditPaise":0}),
+                json!({"id":"l2","entryId":"e1","accountId":"a_bank","debitPaise":0,"creditPaise":500}),
+            ];
+            Sync {
+                access_token: Some(token.clone()),
+                workspaces: vec![],
+                changes: vec![
+                    Change {
+                        kind: "accounts".into(),
+                        data: json!({"id":"a_exp","workspaceId":"ws","updatedAt":10,"visibility":"FULLY_SHARED"}),
+                        lines: vec![],
+                    },
+                    Change {
+                        kind: "accounts".into(),
+                        data: json!({"id":"a_bank","workspaceId":"ws","updatedAt":10,"visibility":"FULLY_SHARED"}),
+                        lines: vec![],
+                    },
+                    Change {
+                        kind: "entries".into(),
+                        data: json!({"id":"e1","workspaceId":"ws","updatedAt":10,"visibility":"PRIVATE","receiptBreakdown":receipt}),
+                        lines,
+                    },
+                ],
+            }
+        };
+        assert!(sync(State(app.clone()), HeaderMap::new(), Json(make_sync(json!({"entryId":"e1","grandTotalPaise":999})))).await.is_err());
+        assert!(sync(State(app), HeaderMap::new(), Json(make_sync(Value::Null))).await.is_ok());
     }
 }

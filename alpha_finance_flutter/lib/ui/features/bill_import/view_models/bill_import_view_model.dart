@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/double_entry_engine.dart';
 import '../../../../core/money.dart';
 import '../../../../core/privacy_engine.dart';
@@ -21,6 +22,20 @@ class BillImportViewModel extends ChangeNotifier {
   final ParseBillUseCase parseBillUseCase;
   final GroupBillsUseCase groupBillsUseCase;
   final FinanceRepository repository;
+  Map<String, String> sourceDocumentIds = {};
+  String _commitId = '';
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   bool _isBusy = false;
   bool get isBusy => _isBusy;
@@ -254,6 +269,12 @@ class BillImportViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void removeAttachedItem(String itemId) {
+    _items = _items.where((item) => item.id != itemId).toList();
+    sourceDocumentIds.remove(itemId);
+    notifyListeners();
+  }
+
   void toggleItemSelection(String itemId, bool selected) {
     final idx = _items.indexWhere((i) => i.id == itemId);
     if (idx < 0) {
@@ -319,6 +340,8 @@ class BillImportViewModel extends ChangeNotifier {
   }
 
   void clear() {
+    sourceDocumentIds = {};
+    _commitId = '';
     _items = const [];
     _warnings = const [];
     _lastOcrText = '';
@@ -336,6 +359,9 @@ class BillImportViewModel extends ChangeNotifier {
   }) async {
     setBusy(true, status: 'Saving balanced entries & bill breakdowns...');
     try {
+      if (_commitId.isEmpty) {
+        _commitId = 'imp_${const Uuid().v4()}';
+      }
       final count = await repository.commitImport(
         workspaceId,
         targetBankId,
@@ -345,6 +371,8 @@ class BillImportViewModel extends ChangeNotifier {
         _ownerMemberId ?? fallbackMemberId,
         transferAccountId: transferAccountId,
         visibility: _importVisibility,
+        sourceDocumentIds: sourceDocumentIds,
+        commitId: _commitId,
       );
       clear();
       return count;

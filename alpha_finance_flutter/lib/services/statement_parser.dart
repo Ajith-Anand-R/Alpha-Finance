@@ -330,7 +330,7 @@ class StatementParser {
         source: ImportSource.pdf,
         detectedLabel: 'PDF Statement',
         items: [],
-        warnings: ['No embedded text found (scanned/blurry PDF). Try Camera/Gallery OCR or CSV/Excel.'],
+        warnings: ['The basic PDF reader could not extract text. Open this file on Android to use page rendering and OCR.'],
       );
     }
     final res = _parsePdfTextLines(sanitized.sanitizedText, learned);
@@ -353,6 +353,15 @@ class StatementParser {
   }
 
   static ParseResult _parsePdfTextLines(String text, Map<String, String> learned) {
+    if (RegExp(r'(tax\s*invoice|cash\s*memo|qty|quantity|retail\s*invoice)', caseSensitive: false).hasMatch(text) &&
+        RegExp(r'(grand\s*total|net\s*(?:amount|payable)|bill\s*total)', caseSensitive: false).hasMatch(text) &&
+        !RegExp(r'(account\s*statement|transaction\s*statement|google\s*pay)', caseSensitive: false).hasMatch(text)) {
+      return parseOcrText(text, learned: learned, extractionSource: BillExtractionSource.textPaste);
+    }
+    if (RegExp(r'google\s*pay|gpay', caseSensitive: false).hasMatch(text) &&
+        RegExp(r'paid to|sent to|received from', caseSensitive: false).hasMatch(text)) {
+      return _parsePaymentStatement(text, learned);
+    }
     final bank = _detectIndianBank(text);
     final items = <ParsedTransaction>[];
     final amtReg = RegExp(r'(?:₹|Rs\.?|INR)?\s*([\d,]+\.\d{2})', caseSensitive: false);
@@ -397,6 +406,96 @@ class StatementParser {
       items: items,
       warnings: items.isEmpty ? ['Extracted PDF text, but no structured transaction lines matched.'] : [],
     );
+  }
+
+  static ParseResult _parsePaymentStatement(String text, Map<String, String> learned) {
+    final pageHeaderFooter = RegExp(
+      r'^(?:page\s+\d+\s*(?:of|/)\s*\d+|generated\s+on\b|transaction\s+statement\s+period\b)',
+      caseSensitive: false,
+    );
+    final startsDatePat = RegExp(
+      r'^(?:\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})\b',
+    );
+    final paymentCue = RegExp(r'paid to|sent to|received from', caseSensitive: false);
+    final pendingPat = RegExp(r'\b(?:processing|pending\s+(?:at\s+bank|confirmation)|in\s+progress)\b', caseSensitive: false);
+    final currencyAmtPat = RegExp(r'(?:₹|INR|Rs\.?)[ \t]*([\d,]+(?:\.\d{1,2})?)', caseSensitive: false);
+    final fallbackAmtPat = RegExp(r'(?<![\d/:.-])([\d]{1,3}(?:,\d{2,3})*\.\d{2}|\d+\.\d{2})(?![\d])');
+    final lines = text
+        .split('\n')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty && !pageHeaderFooter.hasMatch(s))
+        .toList();
+    final blocks = <String>[];
+    var current = <String>[];
+    for (final line in lines) {
+      if (startsDatePat.hasMatch(line) && current.isNotEmpty) {
+        if (current.any((s) => paymentCue.hasMatch(s))) {
+          blocks.add(current.join('\n'));
+        }
+        current = [];
+      }
+      current.add(line);
+    }
+    if (current.isNotEmpty) blocks.add(current.join('\n'));
+    final items = <ParsedTransaction>[];
+    var unread = 0;
+    for (final block in blocks) {
+      if (!paymentCue.hasMatch(block)) continue;
+      final date = _extractDate(block);
+      var amounts = currencyAmtPat.allMatches(block).toList();
+      var usedFallbackAmount = false;
+      if (amounts.isEmpty) {
+        amounts = fallbackAmtPat.allMatches(block).toList();
+        usedFallbackAmount = amounts.isNotEmpty;
+      }
+      if (date == null || amounts.isEmpty) {
+        unread++;
+        continue;
+      }
+      final amount = Money.parseOrNull(amounts.first.group(1));
+      if (amount == null || !amount.isPositive) {
+        unread++;
+        continue;
+      }
+      final credit = RegExp(r'received from', caseSensitive: false).hasMatch(block);
+      final merchant = MerchantNormalizer.normalize(_extractMerchant(block, credit));
+      final predicted = AiCategorizer.categorize(merchant, isIncome: credit, learned: learned);
+      final failed = _failedPaymentPattern.hasMatch(block);
+      final pending = !failed && pendingPat.hasMatch(block);
+      final excluded = failed || pending;
+      final reference = _extractRef(block);
+      items.add(ParsedTransaction(
+        id: _uuid.v4(),
+        dateMillis: date.millisecondsSinceEpoch,
+        amount: amount,
+        isCredit: credit,
+        detectedKind: AiCategorizer.detectKind(block, credit),
+        merchant: merchant,
+        description: SensitiveDataGuard.redact(block),
+        category: predicted.category,
+        paymentMethod: PaymentMethod.upi,
+        referenceId: reference,
+        source: ImportSource.gpay,
+        confidence: usedFallbackAmount ? 0.65 : 0.8,
+        uncertainFields: [
+          if (usedFallbackAmount || amounts.length > 1) 'amount',
+          if (reference.isEmpty) 'referenceId',
+          if (pending) 'status',
+        ],
+        status: failed
+            ? 'FAILED_PAYMENT'
+            : pending
+                ? 'PENDING_PAYMENT'
+                : 'UNCERTAIN',
+        selected: !excluded,
+        isFailedOrPending: excluded,
+      ));
+    }
+    return ParseResult(source: ImportSource.gpay, detectedLabel: 'Google Pay statement',
+      items: items, warnings: [
+        if (unread > 0) '$unread payment blocks need manual review because a date or amount could not be read.',
+        if (items.isEmpty) 'No complete Google Pay payment records were found. Review the source pages.',
+      ]);
   }
 
   static void _extractPdfOperators(String stream, StringBuffer out) {
@@ -992,6 +1091,13 @@ class StatementParser {
       var y = int.parse(m3.group(3)!);
       if (y < 100) y += 2000;
       if (mo != null) return checkedDate(y, mo, int.parse(m3.group(1)!));
+    }
+    final m4 = RegExp(r'\b([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{2,4})\b').firstMatch(text);
+    if (m4 != null) {
+      final mo = months[m4.group(1)!.substring(0, 3).toLowerCase()];
+      var y = int.parse(m4.group(3)!);
+      if (y < 100) y += 2000;
+      if (mo != null) return checkedDate(y, mo, int.parse(m4.group(2)!));
     }
     return null;
   }

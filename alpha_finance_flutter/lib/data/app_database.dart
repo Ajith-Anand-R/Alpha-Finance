@@ -274,7 +274,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -311,6 +311,9 @@ class AppDatabase extends _$AppDatabase {
           if (from < 6) {
             await m.createTable(receiptBreakdowns);
           }
+          if (from < 7) {
+            await _createPerformanceIndices();
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -322,6 +325,11 @@ class AppDatabase extends _$AppDatabase {
       );
 
   Future<void> _createPerformanceIndices() async {
+    await customStatement('CREATE TABLE IF NOT EXISTS import_document_links (document_id TEXT NOT NULL REFERENCES vault_documents(id) ON DELETE CASCADE, entry_id TEXT NOT NULL REFERENCES journal_entries(id) ON DELETE CASCADE, PRIMARY KEY(document_id,entry_id))');
+    await customStatement('CREATE TABLE IF NOT EXISTS import_commit_log (commit_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, imported_count INTEGER NOT NULL, created_at INTEGER NOT NULL)');
+    await customStatement('CREATE TABLE IF NOT EXISTS cloud_document_state (local_id TEXT NOT NULL, remote_id TEXT NOT NULL, user_id TEXT NOT NULL, workspace_id TEXT NOT NULL, PRIMARY KEY(remote_id,user_id))');
+    await customStatement('CREATE TABLE IF NOT EXISTS sync_deleted_records (kind TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(kind,id))');
+    await customStatement('CREATE TABLE IF NOT EXISTS import_drafts (scope TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_je_ws_ts ON journal_entries(workspace_id, timestamp_millis DESC)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_je_ws_del_ts ON journal_entries(workspace_id, is_deleted, timestamp_millis DESC)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_je_ref ON journal_entries(reference_id)');
@@ -335,6 +343,10 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> wipeAllData() async {
     await transaction(() async {
+      await customStatement('DELETE FROM cloud_document_state');
+      await customStatement('DELETE FROM sync_deleted_records');
+      await customStatement('DELETE FROM import_drafts');
+      await customStatement('DELETE FROM import_commit_log');
       for (final table in allTables.toList().reversed) {
         await delete(table).go();
       }

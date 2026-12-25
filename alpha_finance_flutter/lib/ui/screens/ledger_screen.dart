@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +14,7 @@ import '../../state/app_controller.dart';
 import '../theme.dart';
 import '../widgets/alpha_components.dart';
 import '../widgets/bill_breakdown_sheet.dart';
+import 'original_document_screen.dart';
 
 class LedgerScreen extends ConsumerStatefulWidget {
   const LedgerScreen({super.key});
@@ -527,6 +529,53 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
     );
   }
 
+  Future<void> _openOriginalForEntry(
+    BuildContext context,
+    WidgetRef ref,
+    HouseholdSnapshot snap,
+    String entryId,
+  ) async {
+    final db = ref.read(databaseProvider);
+    final links = await db.customSelect(
+      'SELECT document_id FROM import_document_links WHERE entry_id=?',
+      variables: [Variable(entryId)],
+    ).get();
+    final ids = links.map((r) => r.read<String>('document_id')).toSet();
+    final documents = (await db.select(db.vaultDocuments).get())
+        .where((doc) =>
+            (ids.contains(doc.id) || doc.linkedEntryId == entryId) &&
+            snap.canReadDocument(doc))
+        .toList();
+    if (!context.mounted) return;
+    if (documents.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No original document is linked to this entry.')),
+      );
+      return;
+    }
+    final document = documents.length == 1
+        ? documents.single
+        : await showDialog<VaultDocument>(
+            context: context,
+            builder: (ctx) => SimpleDialog(
+              title: const Text('Original documents'),
+              children: [
+                for (final doc in documents)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(ctx, doc),
+                    child: Text(doc.originalFileName),
+                  ),
+              ],
+            ),
+          );
+    if (document != null && context.mounted) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => OriginalDocumentScreen(document: document)),
+      );
+    }
+  }
+
   void _showDetailSheet(
     BuildContext context,
     WidgetRef ref,
@@ -644,7 +693,15 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                         masked: ref.read(privacyMaskedProvider),
                         subtitle: e.referenceId.isNotEmpty ? 'Ref ${e.referenceId}' : null,
                         onChanged: isOwner
-                            ? (updated) => ref.read(billBreakdownRepositoryProvider).saveBreakdown(e.id, updated)
+                            ? (updated) async {
+                                try {
+                                  await ref.read(billBreakdownRepositoryProvider).saveBreakdown(e.id, updated);
+                                } on StateError catch (err) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err.message)));
+                                  }
+                                }
+                              }
                             : null,
                       );
                     },
@@ -652,6 +709,18 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                 ),
                 const SizedBox(height: 8),
               ],
+              if (isOwner)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.description_outlined, size: 18),
+                    label: const Text('View original document(s)'),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _openOriginalForEntry(context, ref, snap, e.id);
+                    },
+                  ),
+                ),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),

@@ -476,10 +476,10 @@ Grand Total   ₹525.00
       final byCat = grouper.groupEntriesByCategory(entries, {dmart.id: storedBd});
       expect(byCat.map((g) => g.category), containsAll(['Groceries', 'Personal Care']));
 
-      // Backup v2 preserves receipt_breakdowns
+      // Complete backups preserve receipt breakdowns and support older schemas.
       final jsonV2 = await repo.exportDatabaseJson();
       final decodedV2 = jsonDecode(jsonV2) as Map<String, dynamic>;
-      expect(decodedV2['schema'], 2);
+      expect(decodedV2['schema'], 3);
       expect((decodedV2['receipt_breakdowns'] as List).length, 1);
 
       await db.wipeAllData();

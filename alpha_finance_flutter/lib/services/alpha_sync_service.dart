@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../data/app_database.dart';
+import 'vault_service.dart';
 
 class AlphaUser {
   final String id;
@@ -34,12 +37,15 @@ class SyncReport {
 
 /// Alpha Cloud owns authentication and sync. Tokens are stored in platform secure storage.
 class AlphaSyncService {
-  static const origin = String.fromEnvironment('ALPHA_CLOUD_ORIGIN',
-    defaultValue: 'https://hostel-lawyers-asus-defeat.trycloudflare.com');
+  static const defaultOrigin = String.fromEnvironment('ALPHA_CLOUD_ORIGIN',
+    defaultValue: 'https://organisations-bookstore-clips-budapest.trycloudflare.com');
+  String _origin = defaultOrigin;
+  String get origin => _origin;
   static const gatewayPath = String.fromEnvironment('ALPHA_CLOUD_GATEWAY_PATH', defaultValue: '/api/finance/v1');
   static const _storage = FlutterSecureStorage();
   static const _sessionKey = 'alpha_finance_cloud_session_v1';
   static const _gatewayKey = 'alpha_finance_cloud_gateway_v1';
+  static const _serverKey = 'alpha_finance_cloud_origin_v1';
   final _events = StreamController<String?>.broadcast();
   final _summaryEvents = StreamController<int>.broadcast();
   List<Map<String, dynamic>> _summaries = const [];
@@ -64,7 +70,9 @@ class AlphaSyncService {
     yield* _events.stream;
   }
 
-  Uri _uri(String path) {
+  Uri _uri(String path) => _uriFor(origin, path);
+
+  Uri _uriFor(String origin, String path) {
     final u = Uri.parse(origin);
     if (u.scheme != 'https' || u.host.isEmpty || u.userInfo.isNotEmpty ||
         (u.path.isNotEmpty && u.path != '/') || u.hasQuery || u.hasFragment) {
@@ -73,8 +81,9 @@ class AlphaSyncService {
     return u.replace(path: '$gatewayPath/$path');
   }
 
-  Future<void> connectHost(String username, String password, {String totp = ''}) async {
-    final originUri = _uri('health').replace(path: '/api/auth/login');
+  Future<void> connectHost(String username, String password, {String totp = '', String? serverOrigin}) async {
+    final candidate = (serverOrigin ?? origin).trim().replaceFirst(RegExp(r'/$'), '');
+    final originUri = _uriFor(candidate, 'health').replace(path: '/api/auth/login');
     final client = http.Client();
     try {
       final request = http.Request('POST', originUri)..followRedirects = false;
@@ -88,11 +97,21 @@ class AlphaSyncService {
       final data = jsonDecode(response.body) as Map;
       final csrf = data['csrf_token'] as String?;
       if (cookie == null || csrf == null || csrf.isEmpty) throw StateError('Cloud host session was not returned.');
-      final probe = http.Request('GET', _uri('health'))..followRedirects = false;
+      final probe = http.Request('GET', _uriFor(candidate, 'health'))..followRedirects = false;
       probe.headers['Cookie'] = 'cloudhub_session=$cookie';
       final access = await http.Response.fromStream(await client.send(probe).timeout(const Duration(seconds: 20)));
       if (access.statusCode == 403) throw StateError('This Cloud account does not have Finance access.');
       if (access.statusCode != 200) throw StateError('Finance gateway is unavailable.');
+      final health = jsonDecode(access.body) as Map;
+      if (health['service'] != 'alpha-finance') throw StateError('This address does not provide Alpha Finance.');
+      if (candidate != origin) {
+        _session = null;
+        await _storage.delete(key: _sessionKey);
+        _events.add(null);
+        _setSummaries(const []);
+      }
+      _origin = candidate;
+      await _storage.write(key: _serverKey, value: candidate);
       await _storage.write(key: _gatewayKey, value: jsonEncode({'origin': origin, 'cookie': cookie, 'csrf': csrf}));
       _gatewayCookie = cookie;
       _csrf = csrf;
@@ -142,6 +161,7 @@ class AlphaSyncService {
 
   Future<bool> initialize() async {
     if (_ready) return true;
+    _origin = await _storage.read(key: _serverKey) ?? defaultOrigin;
     _uri('health');
     final gateway = await _storage.read(key: _gatewayKey);
     if (gateway != null) {
@@ -269,20 +289,36 @@ class AlphaSyncService {
       return owner.isEmpty || owner == member.id || owner == uid;
     }
     void add(String kind, Map<String, dynamic> row, [List<Map<String, dynamic>> lines = const []]) {
-      if (canSend(row)) changes.add({'kind': kind, 'data': row, 'lines': lines});
+      final member = owned[row['workspaceId']];
+      final sharedPlanning = const {'budgets', 'goals', 'bills'}.contains(kind) &&
+          member != null && member.role.toLowerCase() != 'viewer';
+      if (sharedPlanning || canSend(row)) changes.add({'kind': kind, 'data': row, 'lines': lines});
     }
     for (final r in await db.select(db.accounts).get()) { add('accounts', r.toJson()); }
     final lines = <String, List<Map<String, dynamic>>>{};
     for (final l in await db.select(db.journalLines).get()) {
       lines.putIfAbsent(l.entryId, () => []).add(l.toJson());
     }
+    final receipts = {for (final r in await db.select(db.receiptBreakdowns).get()) r.entryId: r};
     for (final r in await db.select(db.journalEntries).get()) {
-      add('entries', r.toJson(), lines[r.id] ?? const []);
+      final receipt = receipts[r.id];
+      add('entries', {...r.toJson(),
+        if (receipt != null) 'receiptBreakdown': receipt.toJson(),
+        if (receipt != null && receipt.updatedAt > r.updatedAt) 'updatedAt': receipt.updatedAt,
+      }, lines[r.id] ?? const []);
     }
     for (final r in await db.select(db.budgets).get()) { add('budgets', r.toJson()); }
     for (final r in await db.select(db.savingsGoals).get()) { add('goals', r.toJson()); }
     for (final r in await db.select(db.billsDebts).get()) { add('bills', r.toJson()); }
     for (final r in await db.select(db.investments).get()) { add('investments', r.toJson()); }
+    final deletions = await db.customSelect('SELECT kind,id,data FROM sync_deleted_records').get();
+    final deletedTimes = <String,int>{};
+    for (final deletion in deletions) {
+      final row = Map<String,dynamic>.from(jsonDecode(deletion.read<String>('data')) as Map);
+      final kind = deletion.read<String>('kind');
+      deletedTimes['$kind/${row['id']}'] = row['updatedAt'] as int;
+      add(kind, row);
+    }
     final result = await _request('sync', body: {'workspaces': creates, 'changes': changes});
     if (currentUser?.id != uid) throw StateError('Account changed during sync.');
     var pulled = 0;
@@ -304,6 +340,20 @@ class AlphaSyncService {
       for (final record in records) {
         final row = Map<String, dynamic>.from(record['data'] as Map);
         final id = row['id'] as String;
+        final deletionTime = deletedTimes['${record['kind']}/$id'];
+        if (deletionTime != null && deletionTime > (row['updatedAt'] as int)) continue;
+        if (row['_deleted'] == true) {
+          final table = switch (record['kind']) {
+            'budgets' => 'budgets', 'goals' => 'savings_goals',
+            'bills' => 'bills_debts', 'investments' => 'investments', _ => null,
+          };
+          if (table != null) {
+            await db.customStatement('DELETE FROM $table WHERE id=?', [id]);
+            await db.customStatement('DELETE FROM sync_deleted_records WHERE kind=? AND id=?',
+              [record['kind'], id]);
+          }
+          continue;
+        }
         final localTime = switch (record['kind']) {
           'accounts' => (await (db.select(db.accounts)..where((r) => r.id.equals(id))).getSingleOrNull())?.updatedAt,
           'entries' => (await (db.select(db.journalEntries)..where((r) => r.id.equals(id))).getSingleOrNull())?.updatedAt,
@@ -314,6 +364,8 @@ class AlphaSyncService {
           _ => null,
         };
         if (localTime != null && localTime > (row['updatedAt'] as int)) continue;
+        await db.customStatement('DELETE FROM sync_deleted_records WHERE kind=? AND id=?',
+          [record['kind'], id]);
         switch (record['kind']) {
           case 'accounts':
             await db.into(db.accounts).insertOnConflictUpdate(Account.fromJson({...row, 'syncState': 'SYNCED'}));
@@ -323,6 +375,13 @@ class AlphaSyncService {
             await (db.delete(db.journalLines)..where((l) => l.entryId.equals(entry.id))).go();
             for (final line in record['lines'] as List) {
               await db.into(db.journalLines).insert(JournalLine.fromJson(Map<String, dynamic>.from(line as Map)));
+            }
+            final receipt = row['receiptBreakdown'];
+            if (receipt is Map && receipt['entryId'] == entry.id) {
+              await db.into(db.receiptBreakdowns).insertOnConflictUpdate(
+                ReceiptBreakdown.fromJson(Map<String, dynamic>.from(receipt)));
+            } else {
+              await (db.delete(db.receiptBreakdowns)..where((r) => r.entryId.equals(entry.id))).go();
             }
           case 'budgets':
             await db.into(db.budgets).insertOnConflictUpdate(Budget.fromJson(row));
@@ -340,8 +399,160 @@ class AlphaSyncService {
       _setSummaries(((result['summaries'] as List?) ?? const [])
           .map((s) => Map<String, dynamic>.from(s as Map)).toList(growable: false));
     }
+    var documentMessage = '';
+    try {
+      final latestMembers = await db.select(db.familyMembers).get();
+      final latestOwned = {for (final member in latestMembers)
+        if (member.isActive && member.authUserId == uid) member.workspaceId: member};
+      await _syncDocuments(db, uid, latestOwned);
+    } catch (_) {
+      documentMessage = ' Original document sync is pending. Your local originals are retained.';
+    }
     return SyncReport(pushedCount: result['pushed'] as int, pulledCount: pulled, conflictsResolved: 0,
-      message: 'Alpha Cloud synced: ${result['pushed']} uploaded, $pulled received.');
+      message: 'Alpha Cloud synced: ${result['pushed']} uploaded, $pulled received.$documentMessage');
+  }
+
+  Future<void> _syncDocuments(AppDatabase db, String uid, Map<String, FamilyMember> owned) async {
+    void checkSession() {
+      if (currentUser?.id != uid) throw StateError('Account changed during document sync.');
+    }
+    final states = await db.customSelect('SELECT * FROM cloud_document_state WHERE user_id=?',
+      variables: [Variable(uid)]).get();
+    final initialListing = await _request('documents', body: {'action': 'list'});
+    checkSession();
+    final remoteIds = (initialListing['documents'] as List).map((r) => r['id'] as String).toSet();
+    final removedLocal = <String>{};
+    final documents = await db.select(db.vaultDocuments).get();
+    final byId = {for (final d in documents) d.id: d};
+    for (final state in states) {
+      checkSession();
+      if (!byId.containsKey(state.read<String>('local_id'))) {
+        if (remoteIds.contains(state.read<String>('remote_id'))) {
+          await _request('documents', body: {'action': 'delete', 'id': state.read<String>('remote_id')});
+        }
+        checkSession();
+        await db.customStatement('DELETE FROM cloud_document_state WHERE remote_id=? AND user_id=?',
+          [state.read<String>('remote_id'), uid]);
+      } else if (!remoteIds.contains(state.read<String>('remote_id'))) {
+        final local = byId[state.read<String>('local_id')]!;
+        await (db.delete(db.vaultDocuments)..where((d) => d.id.equals(local.id))).go();
+        await db.customStatement('DELETE FROM cloud_document_state WHERE remote_id=? AND user_id=?',
+          [state.read<String>('remote_id'), uid]);
+        removedLocal.add(local.id);
+        await VaultService.deleteEncryptedFile(local.encryptedFilePath);
+      }
+    }
+    for (final document in documents) {
+      checkSession();
+      if (removedLocal.contains(document.id)) continue;
+      final member = owned[document.workspaceId];
+      if (member == null || member.role.toLowerCase() == 'viewer' ||
+          (document.ownerMemberId.isNotEmpty && document.ownerMemberId != member.id && document.ownerMemberId != uid)) continue;
+      if (!await File(document.encryptedFilePath).exists()) continue;
+      final linked = await db.customSelect('SELECT entry_id FROM import_document_links WHERE document_id=?',
+        variables: [Variable(document.id)]).get();
+      final initialized = await _request('documents', body: {
+        'action': 'init', 'workspace_id': document.workspaceId,
+        'metadata': {'name': document.originalFileName, 'title': document.title,
+          'category': document.category, 'mimeType': document.mimeType,
+          'size': document.fileSizeBytes, 'sha256': document.sha256Digest,
+          'entryIds': linked.map((r) => r.read<String>('entry_id')).toList(),
+          'linkedEntryId': document.linkedEntryId},
+      });
+      checkSession();
+      final remote = initialized['id'] as String;
+      if (initialized['complete'] != true) {
+        final bytes = await VaultService.readAndDecrypt(encryptedFilePath: document.encryptedFilePath,
+          expectedSha256: document.sha256Digest);
+        final chunkSize = initialized['chunk_size'] as int;
+        if (chunkSize <= 0 || chunkSize > 1024 * 1024) throw StateError('Invalid chunk size.');
+        final received = (initialized['received'] as List).cast<int>().toSet();
+        for (var offset = 0, index = 0; offset < bytes.length; offset += chunkSize, index++) {
+          checkSession();
+          if (received.contains(index)) continue;
+          final end = (offset + chunkSize).clamp(0, bytes.length);
+          await _request('documents', body: {'action': 'put', 'id': remote, 'index': index,
+            'data': base64UrlEncode(bytes.sublist(offset, end)).replaceAll('=', '')});
+        }
+        await _request('documents', body: {'action': 'finalize', 'id': remote});
+      }
+      checkSession();
+      await db.customStatement('INSERT OR REPLACE INTO cloud_document_state(local_id,remote_id,user_id,workspace_id) VALUES(?,?,?,?)',
+        [document.id, remote, uid, document.workspaceId]);
+    }
+    final listing = await _request('documents', body: {'action': 'list'});
+    checkSession();
+    for (final raw in listing['documents'] as List) {
+      final record = Map<String, dynamic>.from(raw as Map);
+      final remote = record['id'] as String;
+      final wid = record['workspace_id'] as String;
+      final member = owned[wid];
+      if (member == null) continue;
+      final tracked = await db.customSelect('SELECT local_id FROM cloud_document_state WHERE remote_id=? AND user_id=?',
+        variables: [Variable(remote), Variable(uid)]).getSingleOrNull();
+      if (tracked != null) continue;
+      final meta = Map<String, dynamic>.from(record['metadata'] as Map);
+      final size = meta['size'] as int;
+      final name = meta['name'] as String;
+      VaultService.validateUpload(fileName: name, byteLength: size);
+      final bytes = BytesBuilder(copy: false);
+      for (var index = 0; index < (size / (256 * 1024)).ceil(); index++) {
+        checkSession();
+        final chunk = await _request('documents', body: {'action': 'get', 'id': remote, 'index': index});
+        bytes.add(base64Url.decode(base64Url.normalize(chunk['data'] as String)));
+        if (bytes.length > size) throw StateError('Document exceeds expected length.');
+      }
+      checkSession();
+      final stored = await VaultService.encryptAndStoreFile(sourceFileName: name, plainBytes: bytes.takeBytes());
+      if (stored.originalSizeBytes != size || stored.sha256Digest != meta['sha256']) {
+        await VaultService.deleteEncryptedFile(stored.filePath);
+        throw StateError('Downloaded document failed verification.');
+      }
+      final local = 'cloud_$remote';
+      await db.transaction(() async {
+        checkSession();
+        await db.into(db.vaultDocuments).insertOnConflictUpdate(VaultDocument(
+          id: local, workspaceId: wid, title: meta['title'] as String? ?? name,
+          originalFileName: name, category: meta['category'] as String? ?? 'receipt',
+          mimeType: meta['mimeType'] as String? ?? 'application/octet-stream',
+          encryptedFilePath: stored.filePath, fileSizeBytes: size, sha256Digest: stored.sha256Digest,
+          linkedEntryId: meta['linkedEntryId'] as String?, expiryDateMillis: null,
+          notes: 'Recovered from Alpha Cloud', ownerMemberId: member.id, visibility: 'PRIVATE',
+          sharedWithCsv: '', createdAt: (record['created_at'] as int) * 1000,
+          updatedAt: DateTime.now().millisecondsSinceEpoch));
+        await db.customStatement('INSERT OR REPLACE INTO cloud_document_state(local_id,remote_id,user_id,workspace_id) VALUES(?,?,?,?)',
+          [local, remote, uid, wid]);
+        for (final entryId in (meta['entryIds'] as List? ?? const [])) {
+          final entry = await (db.select(db.journalEntries)..where((e) => e.id.equals(entryId as String)
+            & e.workspaceId.equals(wid))).getSingleOrNull();
+          if (entry != null) {
+            await db.customStatement('INSERT OR IGNORE INTO import_document_links(document_id,entry_id) VALUES(?,?)',
+              [local, entry.id]);
+          }
+        }
+      });
+    }
+  }
+
+  Future<String> readReceiptWithCloud(AppDatabase db, String localDocumentId, {bool Function()? isCancelled}) async {
+    final uid = currentUser?.id;
+    if (uid == null) throw StateError('Connect Alpha Cloud and sign in to Finance first.');
+    await syncBidirectional(db);
+    final state = await db.customSelect(
+      'SELECT remote_id FROM cloud_document_state WHERE local_id=? AND user_id=?',
+      variables: [Variable(localDocumentId), Variable(uid)]).getSingleOrNull();
+    if (state == null) throw StateError('The original has not finished uploading. Retry sync first.');
+    final remote = state.read<String>('remote_id');
+    await _request('documents', body: {'action': 'ocr_start', 'id': remote});
+    for (var attempt = 0; attempt < 70; attempt++) {
+      if (isCancelled?.call() == true) throw StateError('Receipt reading cancelled. Your original is retained.');
+      if (currentUser?.id != uid) throw StateError('Account changed while reading the receipt.');
+      final result = await _request('documents', body: {'action': 'ocr_status', 'id': remote});
+      if (result['status'] == 'complete') return result['text'] as String;
+      if (result['status'] == 'failed') throw StateError(result['error'] as String);
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    throw StateError('OCR is still running. You can retry to collect its result.');
   }
 
   /// Explicitly link legacy owner workspaces to this new account after user confirmation.

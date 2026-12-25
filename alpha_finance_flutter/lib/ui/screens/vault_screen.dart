@@ -4,13 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../core/privacy_engine.dart';
 import '../../data/app_database.dart';
 import '../../services/vault_service.dart';
 import '../../state/app_controller.dart';
 import '../theme.dart';
+import 'original_document_screen.dart';
 
 /// Zero-knowledge encrypted Digital Financial Vault (AES-256-CBC + HMAC-SHA256).
 /// Privacy-first: defaults every uploaded document to `PRIVATE` so even family admins
@@ -30,7 +29,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
   Future<void> _addFromFile() async {
     final picked = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'csv', 'xlsx', 'txt'],
+      allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'heic', 'heif', 'csv', 'xlsx', 'txt'],
     );
     if (picked.isEmpty || picked.first.path == null || !mounted) return;
     final f = picked.first;
@@ -155,25 +154,8 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     );
   }
 
-  Future<void> _openDecryptedCopy(VaultDocument doc) async {
-    setState(() => busy = true);
-    try {
-      final bytes = await VaultService.readAndDecrypt(
-        encryptedFilePath: doc.encryptedFilePath,
-        expectedSha256: doc.sha256Digest,
-      );
-      final tmpDir = await getTemporaryDirectory();
-      final tmpFile = File('${tmpDir.path}/vault_view_${doc.originalFileName}');
-      await tmpFile.writeAsBytes(bytes, flush: true);
-      await SharePlus.instance.share(
-        ShareParams(files: [XFile(tmpFile.path, mimeType: doc.mimeType)], text: doc.title),
-      );
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Decrypt failed: $e')));
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
+  Future<void> _openDecryptedCopy(VaultDocument doc) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => OriginalDocumentScreen(document: doc)));
 
   @override
   Widget build(BuildContext context) {

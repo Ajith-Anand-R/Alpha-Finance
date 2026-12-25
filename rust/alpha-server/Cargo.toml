@@ -7,13 +7,14 @@ publish = false
 [dependencies]
 axum = "0.8"
 argon2 = "0.5"
+chacha20poly1305 = "0.10"
 base64 = "0.22"
 rand = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "process", "io-util"] }
 tower-http = { version = "0.6", features = ["set-header"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 tracing = "0.1"

@@ -25,6 +25,7 @@ import '../widgets/quick_add_sheet.dart';
 import 'auth_screen.dart';
 import 'splitwise_screen.dart';
 import 'vault_screen.dart';
+import 'receipt_history_screen.dart';
 
 class HouseholdHubScreen extends ConsumerWidget {
   const HouseholdHubScreen({super.key});
@@ -140,6 +141,12 @@ class HouseholdHubScreen extends ConsumerWidget {
           AlphaGroupCard(
             header: 'Household & Money',
             children: [
+              ListTile(
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: const Text('Receipt history and shopping items'),
+                subtitle: const Text('Open the last bill from each shop'),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReceiptHistoryScreen())),
+              ),
               ListTile(
                 leading: const AlphaIconBadge(icon: Icons.payments_outlined, color: AlphaTheme.incomeTeal),
                 title: const Text('Cash Management & Reconciliation', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),

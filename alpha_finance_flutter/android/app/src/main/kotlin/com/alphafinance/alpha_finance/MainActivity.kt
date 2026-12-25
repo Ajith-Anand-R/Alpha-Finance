@@ -90,27 +90,46 @@ class MainActivity : FlutterFragmentActivity() {
         }
 
         MethodChannel(
+            messenger, "com.alphafinance/receipt-image", StandardMethodCodec.INSTANCE,
+            messenger.makeBackgroundTaskQueue()
+        ).setMethodCallHandler { call, result ->
+            if (call.method != "tiles") {
+                result.notImplemented()
+            } else {
+                try {
+                    result.success(ReceiptImage.tiles(cacheDir, call.argument<String>("path") ?: ""))
+                } catch (_: Exception) {
+                    result.success(emptyList<Map<String, Any>>())
+                }
+            }
+        }
+
+        MethodChannel(
             messenger, "com.alphafinance/statement-pdf", StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue()
         ).setMethodCallHandler { call, result ->
-            when {
-                call.method != "read" -> result.notImplemented()
-                Build.VERSION.SDK_INT < 35 -> result.error("unsupported", null, null)
-                else -> {
-                    val bytes = call.argument<ByteArray>("bytes")
-                    val password = call.argument<String>("password")
-                    if (bytes == null || password.isNullOrEmpty()) {
-                        result.error("invalid_input", null, null)
-                    } else {
-                        try {
-                            result.success(StatementPdfText.read(cacheDir, bytes, password))
-                        } catch (_: SecurityException) {
-                            result.error("password", null, null)
-                        } catch (_: Exception) {
-                            result.error("unreadable", null, null)
-                        }
+            try {
+                when (call.method) {
+                    "open" -> {
+                        val bytes = call.argument<ByteArray>("bytes")
+                        require(bytes != null)
+                        result.success(StatementPdfText.open(applicationContext, bytes,
+                            call.argument<String>("password") ?: ""))
                     }
+                    "page" -> result.success(StatementPdfText.page(
+                        call.argument<String>("id") ?: error("Missing PDF session"),
+                        call.argument<Int>("index") ?: 0,
+                        call.argument<Boolean>("render") ?: false))
+                    "close" -> {
+                        StatementPdfText.close(call.argument<String>("id") ?: "")
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
                 }
+            } catch (_: com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException) {
+                result.error("password", "PDF password required or incorrect", null)
+            } catch (error: Exception) {
+                result.error("unreadable", error.message ?: "Could not read this PDF", null)
             }
         }
 
