@@ -19,7 +19,7 @@ import java.io.FileOutputStream
 
 /**
  * - Uses FlutterFragmentActivity (required by local_auth BiometricPrompt).
- * - Enforces FLAG_SECURE by default against screenshots/recents leaks.
+ * - Allows screenshots by default (user-toggleable FLAG_SECURE via SecurityService).
  * - Handles Android Share Sheet (ACTION_SEND / ACTION_SEND_MULTIPLE) for direct
  *   import of UPI screenshots, bills, PDF/CSV statements, and payment SMS text.
  */
@@ -35,7 +35,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         captureShareIntent(intent)
     }
 
@@ -57,7 +57,7 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "setFlagSecure" -> {
-                        val enabled = call.argument<Boolean>("enabled") ?: true
+                        val enabled = call.argument<Boolean>("enabled") ?: false
                         if (enabled) {
                             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         } else {

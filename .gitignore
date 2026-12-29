@@ -1,37 +1,60 @@
+# Build & IDE artifacts
 *.iml
 .gradle
 .kotlin/
-/local.properties
-alpha_finance_flutter/android/local.properties
-alpha_finance_flutter/android/key.properties
-key.properties
 /.idea
 .DS_Store
+Thumbs.db
 build/
 app/build/
 core/*/build/
 core/*/bin/
-alpha_finance_flutterbuild/
-app/build/
-core/*/build/
-core/*/bin//
 alpha_finance_flutter/.dart_tool/
 alpha_finance_flutter/.flutter-plugins-dependencies
 alpha_finance_flutter/android/.gradle/
 /captures
 .externalNativeBuild
 .cxx
-*.jks
-*.keystore
-*.afbak
-*.afv
+*.apk
+*.aab
+*.log
+
+# Rust build caches (all crates including alpha-engine, alpha-server, alpha-cloud)
+rust/*/target/
+target/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Local tool / graph caches
 .codegraph/
 graphify-out/cache/
-rust/alpha-cloud/target/
+
+# Secrets, signing keys, and local config
+/local.properties
+alpha_finance_flutter/android/local.properties
+alpha_finance_flutter/android/key.properties
+key.properties
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+.env.*
+!.env.example
 rust/alpha-cloud/.env
-rust/alpha-server/target/
+
+# Local databases, encrypted backups, and vault files
+*.db
 *.db-wal
 *.db-shm
-rust/alpha-server/*.db
-__pycache__/
-*.log
+*.sqlite
+*.sqlite3
+*.afbak
+*.afv
+
+# Local AI model weights (imported into device storage, never committed)
+*.gguf
+*.ggml
+*.bin.part

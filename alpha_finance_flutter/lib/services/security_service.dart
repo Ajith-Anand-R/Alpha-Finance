@@ -41,7 +41,7 @@ class SecurityService {
 
   Future<bool> isFlagSecureEnabled() async {
     final raw = await _storage.read(key: _flagSecureKey);
-    return raw == null || raw == 'true';
+    return raw == 'true';
   }
 
   Future<bool> canUseBiometrics() async {
