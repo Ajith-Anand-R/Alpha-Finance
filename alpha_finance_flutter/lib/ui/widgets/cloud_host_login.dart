@@ -39,10 +39,12 @@ Future<void> showCloudHostLogin(BuildContext context, WidgetRef ref) async {
               connected = true;
               if (ctx.mounted) Navigator.pop(ctx);
             } catch (e) {
-              if (ctx.mounted) update(() {
+              if (ctx.mounted) {
+                update(() {
                 busy = false;
                 error = e is StateError ? e.message.toString() : 'Host sign-in failed. Check credentials and network.';
               });
+              }
             }
           }, child: const Text('Connect')),
         ],

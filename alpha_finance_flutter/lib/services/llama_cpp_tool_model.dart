@@ -223,7 +223,7 @@ class LlamaCppToolModel implements LocalToolModel {
       'path': record.filePath,
       'modelId': record.displayName,
       'contextTokens': record.contextTokens,
-      if (threads != null) 'threads': threads,
+      'threads': ?threads,
     });
     return refreshStatus();
   }

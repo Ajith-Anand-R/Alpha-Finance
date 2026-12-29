@@ -310,11 +310,15 @@ class ImportScreenState extends ConsumerState<ImportScreen> {
         workspaceId: snapshot.workspaceId, breakdown: breakdown, ownerIds: ownerIds,
         documentId: _vm.sourceDocumentIds[item.id]);
       _vm.removeAttachedItem(item.id);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Receipt attached to the existing payment.')));
+      }
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not attach this receipt. Check the payment owner and total.')));
+      }
     }
   }
 

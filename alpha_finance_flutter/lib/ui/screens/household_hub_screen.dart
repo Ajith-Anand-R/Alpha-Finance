@@ -385,11 +385,15 @@ class HouseholdHubScreen extends ConsumerWidget {
           try {
             final revoked = await ref.read(alphaSyncProvider).revokeInvitation(workspaceId, code.text);
             if (ctx.mounted) Navigator.pop(ctx);
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(revoked ? 'Invitation revoked.' : 'Invitation not found or already used.')));
+            }
           } catch (_) {
-            if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(
+            if (ctx.mounted) {
+              ScaffoldMessenger.of(ctx).showSnackBar(
               const SnackBar(content: Text('Could not revoke invitation. Check your connection and role.')));
+            }
           }
         }, child: const Text('Revoke')),
       ],
@@ -451,8 +455,10 @@ class HouseholdHubScreen extends ConsumerWidget {
                         try {
                           code = await ref.read(alphaSyncProvider).createInvitation(snap.workspaceId, inviteRole.name);
                         } catch (_) {
-                          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Sync this workspace and sign in as its owner first.')));
+                          }
                           return;
                         }
                         inviteCtrl.clear();
@@ -634,10 +640,12 @@ class HouseholdHubScreen extends ConsumerWidget {
                     await service.deleteCloudAccount();
                     if (dialogContext.mounted) Navigator.pop(dialogContext, true);
                   } catch (_) {
-                    if (dialogContext.mounted) update(() {
+                    if (dialogContext.mounted) {
+                      update(() {
                       deleting = false;
                       error = 'Account deletion was not confirmed. Check your connection and session.';
                     });
+                    }
                   }
                 },
                 child: const Text('Permanently delete'),
@@ -697,9 +705,11 @@ class HouseholdHubScreen extends ConsumerWidget {
                         }
                         if (ctx.mounted) Navigator.pop(ctx);
                       } catch (_) {
-                        if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
                           const SnackBar(content: Text('Notification settings are unavailable.')),
                         );
+                        }
                       }
                     } : null,
                   ),
@@ -994,10 +1004,12 @@ class _CashPage extends ConsumerWidget {
                     memberId: snap.viewerMemberId.isEmpty ? null : snap.viewerMemberId,
                   );
                   if (ctx.mounted) Navigator.pop(ctx);
-                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text(change.isZero ? 'Cash matches the ledger.' :
                         'Recorded cash adjustment: ${change.formatIndian(showSign: true)}'),
                   ));
+                  }
                 } on StateError catch (e) {
                   if (ctx.mounted) update(() { busy = false; error = e.message; });
                 } catch (_) {
@@ -1201,15 +1213,19 @@ class _AssistantPageState extends ConsumerState<_AssistantPage> {
         ctrl.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
       }
     } on PlatformException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(error.code == 'permission'
             ? 'Allow microphone access to dictate a draft.'
             : 'On-device speech is unavailable or did not recognize the request. You can type it instead.'),
       ));
+      }
     } on MissingPluginException {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('On-device speech is available on compatible Android phones.')),
       );
+      }
     } finally {
       if (mounted) setState(() => listening = false);
     }

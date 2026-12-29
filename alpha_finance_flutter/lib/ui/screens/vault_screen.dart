@@ -277,7 +277,9 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
                                     final current = ref.read(householdSnapshotProvider);
                                     if (!current.ownsRecord(PrivacyMeta(
                                       ownerMemberId: current.memberAuthIdentities[d.ownerMemberId] ?? d.ownerMemberId,
-                                    ), d.workspaceId)) return;
+                                    ), d.workspaceId)) {
+                                      return;
+                                    }
                                     await VaultService.deleteEncryptedFile(d.encryptedFilePath);
                                     await ref.read(repositoryProvider).deleteVaultDocument(d.id);
                                   },

@@ -118,12 +118,14 @@ class InsightsScreen extends ConsumerWidget {
                           showModalBottomSheet<void>(context: context, showDragHandle: true,
                             builder: (sheetContext) => SafeArea(
                               child: ListView.builder(itemCount: matches.length + 1, itemBuilder: (context, index) {
-                                if (index == 0) return ListTile(
+                                if (index == 0) {
+                                  return ListTile(
                                   title: Text(category),
                                   subtitle: Text(matches.isEmpty
                                       ? 'No individually visible transactions in this period.'
                                       : 'Visible ledger postings for the selected period'),
                                 );
+                                }
                                 final (entry, amount) = matches[index - 1];
                                 return ListTile(
                                   title: Text(entry.merchant.isEmpty ? entry.title : entry.merchant),

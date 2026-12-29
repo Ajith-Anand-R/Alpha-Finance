@@ -3,10 +3,10 @@ name: Alpha Finance CI & Release Gate
 on:
   push:
     branches: [main]
-    paths: ["alpha_finance_flutter/**"]
+    paths: ["alpha_finance_flutter/**", ".github/workflows/alpha_finance_ci.yml"]
   pull_request:
     branches: [main]
-    paths: ["alpha_finance_flutter/**"]
+    paths: ["alpha_finance_flutter/**", ".github/workflows/alpha_finance_ci.yml"]
 
 jobs:
   verify:
@@ -16,7 +16,7 @@ jobs:
       run:
         working-directory: alpha_finance_flutter
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

@@ -774,7 +774,9 @@ class AiIntelligenceService {
       for (final entry in entries) {
         if (entry.isDeleted || entry.importSource == 'summary_only' ||
             entry.timestampMillis < start.millisecondsSinceEpoch ||
-            entry.timestampMillis > end.millisecondsSinceEpoch) continue;
+            entry.timestampMillis > end.millisecondsSinceEpoch) {
+          continue;
+        }
         for (final line in entry.lines) {
           final accountName = expenseAccounts[line.accountId];
           if (accountName == null) continue;

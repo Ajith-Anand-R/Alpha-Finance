@@ -89,7 +89,9 @@ class OcrService {
         for (final row in extracted.rowData) {
           final top = row.top + offset;
           if (rows.any((previous) => (previous.top - top).abs() < row.avgHeight &&
-              previous.text.trim() == row.text.trim())) continue;
+              previous.text.trim() == row.text.trim())) {
+            continue;
+          }
           rows.add(OcrRowData(text: row.text, cells: row.cells, top: top,
             bottom: row.bottom + offset, avgHeight: row.avgHeight, relativeHeight: row.relativeHeight));
         }

@@ -70,10 +70,12 @@ class _OriginalDocumentScreenState extends State<OriginalDocumentScreen> {
       if (data == null) return const Center(child: CircularProgressIndicator());
       final name = widget.document.originalFileName.toLowerCase();
       if (name.endsWith('.pdf')) {
-        if (pdfId == null) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (pdfId == null) {
+          return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (error != null) Text(error!),
           FilledButton(onPressed: () => openPdf(data), child: const Text('Open PDF')),
         ]));
+        }
         return ListView.builder(itemCount: pages, itemBuilder: (context, index) => _PdfPage(
           key: ValueKey('$pdfId-$index'), id: pdfId!, index: index));
       }

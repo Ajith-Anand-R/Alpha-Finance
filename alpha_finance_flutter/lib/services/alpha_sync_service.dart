@@ -141,7 +141,7 @@ class AlphaSyncService {
     if (body != null) {
       req.headers['Content-Type'] = 'application/json';
       // The Alpha Cloud hosted-app proxy does not forward Authorization headers.
-      req.body = jsonEncode({...body, if (credential != null) 'access_token': credential});
+      req.body = jsonEncode({...body, 'access_token': ?credential});
     }
     final client = http.Client();
     try {
@@ -274,8 +274,10 @@ class AlphaSyncService {
 
   Future<SyncReport> _sync(AppDatabase db) async {
     final uid = currentUser?.id;
-    if (uid == null) return const SyncReport(pushedCount: 0, pulledCount: 0, conflictsResolved: 0,
+    if (uid == null) {
+      return const SyncReport(pushedCount: 0, pulledCount: 0, conflictsResolved: 0,
       message: 'Offline mode. Sign in to Alpha Cloud to sync.');
+    }
     final members = await db.select(db.familyMembers).get();
     final owned = <String, FamilyMember>{};
     final allowed = <String>{};
@@ -458,7 +460,9 @@ class AlphaSyncService {
       if (removedLocal.contains(document.id)) continue;
       final member = owned[document.workspaceId];
       if (member == null || member.role.toLowerCase() == 'viewer' ||
-          (document.ownerMemberId.isNotEmpty && document.ownerMemberId != member.id && document.ownerMemberId != uid)) continue;
+          (document.ownerMemberId.isNotEmpty && document.ownerMemberId != member.id && document.ownerMemberId != uid)) {
+        continue;
+      }
       if (!await File(document.encryptedFilePath).exists()) continue;
       final linked = await db.customSelect('SELECT entry_id FROM import_document_links WHERE document_id=?',
         variables: [Variable(document.id)]).get();

@@ -212,7 +212,7 @@ class ToolCommandRouter {
       }
       return {
         'action': 'calculate_spending',
-        if (cat != null) 'category': cat,
+        'category': ?cat,
         'period': period,
       };
     }
